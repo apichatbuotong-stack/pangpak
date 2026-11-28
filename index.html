@@ -271,6 +271,350 @@ th{color:var(--mut);font-size:.75rem;font-weight:700}
 @media(max-width:520px){.veg-main{grid-template-columns:minmax(0,1fr);}.veg-quantity{grid-column:1}.veg-main .order-photo{float:left}.veg-main .veg-info{width:100%}.veg-quantity .qty{display:inline-flex}.veg-quantity .moneybar{display:flex;flex-wrap:wrap}}
 .order-history-item{border-bottom:1px dashed #ddd;padding:9px 0}.order-history-item:last-child{border:0}
 </style>
+<style>
+
+/* ===== แผงผัก: ปรับโทนสีเขียวกลมกลืนและรองรับมือถือ ===== */
+:root{
+  --pp-teal:#2e7d32;
+  --pp-teal-dark:#1b5e20;
+  --pp-coral:#66bb6a;
+  --pp-cream:#fff8f0;
+  --pp-ink:#1b2a1d;
+}
+body.pp-mode{
+  max-width:520px;
+  background:var(--bg);
+  box-shadow:0 0 30px rgba(0,0,0,.07);
+}
+.pp-mode header{
+  background:linear-gradient(135deg,var(--g),var(--g2));
+  color:#fff;
+}
+.pp-mode nav{max-width:520px}
+#ppMarket{
+  color:var(--pp-ink);
+  position:relative;
+  border-radius:13px;
+  padding:12px;
+  margin-bottom:10px;
+  background:#fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.pp-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.pp-brand{
+  font-size:1.15rem;
+  font-weight:800;
+  color:var(--g);
+}
+.pp-brand em{
+  display:block;
+  font-size:.72rem;
+  color:var(--mut);
+  font-style:normal;
+  font-weight:400;
+  margin-top:2px;
+}
+.pp-sticker{
+  background:var(--g);
+  color:#fff;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.pp-tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:10px;
+}
+.pp-tools input{
+  margin:0;
+  flex:1 1 150px;
+  min-width:0;
+  background:#fff;
+  border:1.5px solid #dfe7df;
+  border-radius:9px;
+  padding:9px;
+  font:400 .9rem 'Noto Sans Thai';
+}
+.pp-btn{
+  appearance:none;
+  border:0;
+  border-radius:10px;
+  padding:11px 12px;
+  min-height:41px;
+  background:var(--g);
+  color:white;
+  font:600 .9rem 'Noto Sans Thai';
+  cursor:pointer;
+  touch-action:manipulation;
+  text-align:center;
+}
+.pp-btn:hover{background:var(--g2)}
+.pp-btn.coral{background:var(--or);color:#fff}
+.pp-btn.light{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.pp-filter{
+  background:#fff;
+  color:var(--mut);
+  border:1.5px solid #dfe7df;
+  border-radius:20px;
+  padding:6px 12px;
+  font-size:.82rem;
+  font-weight:600;
+}
+.pp-filter.active{
+  background:var(--g);
+  color:white;
+  border-color:var(--g);
+}
+.pp-layout{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.pp-shelf{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.pp-product{
+  border:1.5px solid #dfe7df;
+  background:#fafcfa;
+  border-radius:12px;
+  position:relative;
+  padding:10px;
+  text-align:center;
+  color:var(--tx);
+  font:inherit;
+  cursor:pointer;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.pp-pan{
+  padding:6px;
+  border-radius:10px;
+  background:#f1f6f1;
+}
+.pp-pan-inner{
+  height:65px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  background:#fff;
+}
+.pp-product.selected{
+  border-color:var(--g);
+  background:#eef8ee;
+}
+.pp-produce{
+  font-size:38px;
+  line-height:1;
+}
+.pp-produce img{
+  display:block;
+  width:50px;
+  height:45px;
+  object-fit:contain;
+  border-radius:8px;
+}
+.pp-tag{
+  display:block;
+  position:relative;
+  margin-top:6px;
+  padding:4px 6px;
+  border-radius:8px;
+  background:#e8f5e9;
+  color:var(--g);
+  font-size:.8rem;
+  line-height:1.3;
+  font-weight:700;
+}
+.pp-product.used .pp-tag{background:#e3f2fd;color:var(--bl)}
+.pp-tag small{display:block;font-size:.7rem;font-weight:400;color:var(--mut);margin-top:1px}
+.pp-stock{
+  display:block;
+  font-size:.72rem;
+  font-weight:600;
+  margin-top:4px;
+  color:var(--mut);
+}
+.pp-stock.low{color:var(--rd)}
+.pp-basket{
+  position:relative;
+  padding:12px;
+  border-radius:13px;
+  background:linear-gradient(135deg,#1b5e20,#388e3c);
+  color:#fff;
+  box-shadow:0 1px 5px rgba(0,0,0,.1);
+}
+.pp-basket-title{
+  font-size:1.05rem;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.pp-liner{
+  min-height:90px;
+  border-radius:10px;
+  padding:8px;
+  background:#fff;
+  color:var(--tx);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.06);
+}
+.pp-empty{
+  text-align:center;
+  color:var(--mut);
+  padding:16px 8px;
+  font-size:.85rem;
+  line-height:1.6;
+}
+.pp-empty span{font-size:2rem;display:block;margin-bottom:4px}
+.pp-basket-items{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  max-height:240px;
+  overflow:auto;
+}
+.pp-basket-item{
+  text-align:center;
+  position:relative;
+  border-radius:9px;
+  padding:8px 6px;
+  background:#f7fbf7;
+  border:1px solid #dfe7df;
+}
+.pp-basket-item .pp-produce{font-size:30px}
+.pp-basket-item .pp-produce img{
+  width:40px;height:35px;margin:auto;
+}
+.pp-basket-item b{
+  display:block;
+  font-size:.8rem;
+  line-height:1.3;
+  margin:3px 0;
+  word-break:break-word;
+}
+.pp-item-qty{font-size:.72rem;color:var(--mut)}
+.pp-qty{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  margin-top:5px;
+}
+.pp-qty button{
+  width:26px;height:26px;
+  border:1.5px solid #dfe7df;
+  border-radius:7px;
+  color:var(--g);
+  background:white;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.pp-remove{
+  position:absolute;
+  top:4px;right:4px;
+  width:22px;height:22px;
+  border:0;border-radius:50%;
+  background:#ffebee;
+  color:var(--rd);
+  cursor:pointer;
+  font-size:12px;
+  display:grid;place-items:center;
+}
+.pp-summary{
+  background:#fff;
+  margin-top:10px;
+  padding:12px;
+  border-radius:13px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.pp-total-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.pp-total{
+  font:800 1.3rem 'Noto Sans Thai';
+  color:var(--g);
+}
+.pp-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pp-actions .pp-btn{flex:1}
+.pp-hint{font-size:.75rem;color:var(--mut);line-height:1.5;margin-top:8px}
+.pp-original-toggle{margin:10px 0;width:100%}
+.pp-mode #p3.pp-simple>#vlist,
+.pp-mode #p3.pp-simple>#vfilters,
+.pp-mode #p3.pp-simple>h2,
+.pp-mode #p3.pp-simple>.slwrap,
+.pp-mode #p3.pp-simple>.bar.o{
+  display:none;
+}
+#ppGhost{
+  position:fixed;
+  z-index:150;
+  pointer-events:none;
+  width:80px;
+  transform:translate(-50%,-40%) rotate(-6deg);
+  text-align:center;
+  filter:drop-shadow(0 10px 8px rgba(0,0,0,.3));
+}
+#ppGhost .pp-produce{font-size:45px}
+#ppGhost .pp-produce img{width:60px;height:55px;margin:auto}
+#ppGhost small{
+  background:var(--g);color:#white;
+  padding:2px 6px;border-radius:6px;
+  display:inline-block;font-size:.7rem;font-weight:700;
+}
+#ppGlove{display:none}
+#ppReceipt{
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--tx);
+  width:min(370px,95vw);
+}
+#ppReceipt::backdrop{
+  background:rgba(0,0,0,.6);
+}
+.pp-paper{
+  background:#fff;
+  padding:16px;
+  border-radius:15px;
+  box-shadow:0 10px 40px rgba(0,0,0,.3);
+}
+.pp-paper h2{
+  font-size:1.1rem;
+  color:var(--tx);
+  margin-bottom:8px;
+}
+.pp-paper-sub{font-size:.78rem;color:var(--mut);margin-bottom:12px}
+.pp-receipt-line{
+  display:flex;justify-content:space-between;gap:8px;
+  font-size:.82rem;padding:6px 0;border-bottom:1px dashed var(--ln);
+}
+.pp-receipt-line small{display:block;color:var(--mut);font-size:.72rem}
+.pp-announce{
+  position:fixed;bottom:75px;left:50%;
+  transform:translateX(-50%);
+  z-index:160;
+  padding:10px 16px;border-radius:22px;
+  background:#263238;color:#fff;
+  font-size:.85rem;font-weight:600;
+  max-width:92vw;
+  text-align:center;
+}
+</style>
 </head>
 <body>
 
@@ -2730,6 +3074,1403 @@ if(cloud)cloud.auth.onAuthStateChange((_event,session)=>{
  if(cloudUser){setTimeout(refreshCloud,0);setTimeout(loadBuyerProfile,0);setTimeout(refreshOrderHistory,0);setTimeout(refreshDishes,0)}else{buyerStatus('ยังไม่เข้าสู่ระบบคลาวด์');const h=document.getElementById('orderHistory');if(h)h.textContent='กรุณาเข้าสู่ระบบคลาวด์'}
 });
 setTimeout(refreshDishes,0);
+</script>
+<script>
+
+(function(){
+
+"use strict";
+
+
+if(typeof S==="undefined" || typeof itm!=="function"){
+
+  console.warn("Interactive market: original app is unavailable.");
+
+  return;
+
+}
+
+
+const $=id=>document.getElementById(id);
+
+const page=$("p3");
+
+if(!page)return;
+
+
+const stateFields=["cart","prep","linePick","buyStore","sentLine"];
+
+const copy=o=>JSON.parse(JSON.stringify(o));
+
+const currency=n=>new Intl.NumberFormat("th-TH",{
+
+  style:"currency",currency:"THB",
+
+  minimumFractionDigits:2,maximumFractionDigits:2
+
+}).format(n);
+
+const amount=n=>new Intl.NumberFormat("th-TH",{
+
+  maximumFractionDigits:2
+
+}).format(n);
+
+
+let category="all",search="",held=null,drag=null;
+
+let history=[],restoring=false,frame=0,noticeTimer,printTimer;
+
+let previousFocus=null;
+
+const fine=matchMedia("(pointer:fine)");
+
+const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)");
+
+
+function snapshot(){
+
+  const out={};
+
+  stateFields.forEach(k=>out[k]=copy(S[k]||{}));
+
+  return out;
+
+}
+
+let tracked=snapshot();
+
+let trackedKey=JSON.stringify(tracked);
+
+
+const market=document.createElement("section");
+
+market.id="ppMarket";
+
+market.setAttribute("aria-label","หยิบผักใส่ตะกร้า");
+
+market.innerHTML=`
+
+  <div class="pp-head">
+
+    <div class="pp-brand">
+
+      แผงผัก
+
+      <em>หยิบความสด ใส่ตะกร้าของคุณ</em>
+
+    </div>
+
+    <div class="pp-sticker">สดใหม่ เลือกเองได้!</div>
+
+  </div>
+
+  <div class="pp-tools">
+
+    <label class="pp-sr" for="ppSearch">ค้นหาสินค้า</label>
+
+    <input id="ppSearch" type="search" placeholder="ค้นหาผักที่อยากได้…">
+
+    <button class="pp-btn light" id="ppHelp" type="button">วิธีหยิบผัก ?</button>
+
+  </div>
+
+  <div class="pp-tools" id="ppFilters"></div>
+
+  <div class="pp-layout">
+
+    <div>
+
+      <div class="pp-shelf" id="ppShelf"></div>
+
+      <p class="pp-hint">
+
+        ลากจากรูปผักลงตะกร้า หรือแตะผักแล้วแตะตะกร้า
+
+        บนมือถือสามารถเลื่อนหน้าเพื่อดูสินค้าได้ตามปกติ
+
+      </p>
+
+    </div>
+
+    <div class="pp-right">
+
+      <div class="pp-basket" id="ppBasket" tabindex="0"
+
+           role="button" aria-label="ตะกร้า: วางสินค้าที่หยิบไว้">
+
+        <div class="pp-basket-title">ตะกร้าความสด</div>
+
+        <div class="pp-liner" id="ppLiner"></div>
+
+      </div>
+
+      <div class="pp-summary">
+
+        <div class="pp-total-row">
+
+          <div>
+
+            <b id="ppCount">0 รายการ</b>
+
+            <div class="mini" id="ppSaving">เลือกรายการที่ต้องการ</div>
+
+          </div>
+
+          <output class="pp-total" id="ppTotal">฿0.00</output>
+
+        </div>
+
+        <div class="pp-actions">
+
+          <button class="pp-btn coral" id="ppReview" type="button">
+
+            สรุปตะกร้า ↗
+
+          </button>
+
+          <button class="pp-btn light" id="ppUndo" type="button">
+
+            ↶ ย้อนกลับ
+
+          </button>
+
+        </div>
+
+        <div class="pp-hint">
+
+          เพิ่มครั้งละ 0.5 กก. สำหรับสินค้าหน่วยกิโลกรัม
+
+          หรือ 1 หน่วยสำหรับสินค้าอื่น
+
+          ปรับจำนวนละเอียด บริการเตรียม และร้านผู้ขายได้ด้านล่าง
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>`;
+
+
+page.prepend(market);
+
+page.classList.add("pp-simple");
+
+
+const toggle=document.createElement("button");
+
+toggle.type="button";
+
+toggle.className="pp-btn light pp-original-toggle";
+
+toggle.textContent="แสดงรายการแบบละเอียด";
+
+market.after(toggle);
+
+
+toggle.onclick=()=>{
+
+  const simple=page.classList.toggle("pp-simple");
+
+  toggle.textContent=simple?"แสดงรายการแบบละเอียด":"ซ่อนรายการแบบละเอียด";
+
+};
+
+
+const ghost=document.createElement("div");
+
+ghost.id="ppGhost";
+
+ghost.hidden=true;
+
+ghost.setAttribute("aria-hidden","true");
+
+document.body.append(ghost);
+
+
+const glove=document.createElement("div");
+
+glove.id="ppGlove";
+
+glove.hidden=true;
+
+glove.setAttribute("aria-hidden","true");
+
+glove.innerHTML=`<svg viewBox="0 0 58 62" width="48" height="55">
+
+  <path d="M16 57 12 45 9 31Q8 25 13 24L17 29 16 19
+
+    Q16 14 21 14L26 19Q26 13 31 15L36 21Q38 15 42 19
+
+    L46 26Q52 23 53 30L50 45 41 57Z"
+
+    fill="#f2766a" stroke="#a8392f" stroke-width="2.2"
+
+    stroke-linejoin="round"/>
+
+  <path d="M13 32Q23 24 31 29L37 35Q38 39 34 41L24 36"
+
+    fill="none" stroke="#a8392f" stroke-width="2.2"/>
+
+</svg>`;
+
+document.body.append(glove);
+
+
+const notice=document.createElement("div");
+
+notice.className="pp-announce";
+
+notice.hidden=true;
+
+notice.setAttribute("role","status");
+
+notice.setAttribute("aria-live","polite");
+
+document.body.append(notice);
+
+
+const receipt=document.createElement("dialog");
+
+receipt.id="ppReceipt";
+
+receipt.setAttribute("aria-labelledby","ppReceiptTitle");
+
+receipt.innerHTML=`
+
+  <div class="pp-paper">
+
+    <h2 id="ppReceiptTitle">แผงผัก</h2>
+
+    <div class="pp-paper-sub">ความสดเต็มตะกร้า · สรุปรายการที่เลือกส่ง</div>
+
+    <div id="ppReceiptLines"></div>
+
+    <div class="pp-total-row" style="margin-top:18px">
+
+      <b>ยอดรวม</b>
+
+      <output class="pp-total" id="ppReceiptTotal"></output>
+
+    </div>
+
+    <label for="ppBuyer">ชื่อผู้สั่งซื้อ</label>
+
+    <input id="ppBuyer" autocomplete="name" maxlength="100"
+
+           placeholder="กรอกชื่อผู้สั่งซื้อ">
+
+    <p class="pp-hint">
+
+      ขั้นตอนถัดไปใช้ระบบเดิม: บันทึกคำสั่งซื้อบน Supabase
+
+      แล้วเปิดหน้าต่างแชร์ LINE คุณต้องเลือกผู้รับและกดส่งเอง
+
+      ไม่ใช่การยืนยันชำระเงินหรือยืนยันการจัดส่ง
+
+    </p>
+
+    <div class="pp-actions">
+
+      <button id="ppSend" class="pp-btn" type="button">
+
+        บันทึกแล้วแชร์ LINE ↗
+
+      </button>
+
+      <button id="ppCloseReceipt" class="pp-btn light" type="button">
+
+        กลับไปเลือกผัก
+
+      </button>
+
+    </div>
+
+  </div>`;
+
+document.body.append(receipt);
+
+
+function announce(text){
+
+  clearTimeout(noticeTimer);
+
+  notice.textContent=text;
+
+  notice.hidden=false;
+
+  noticeTimer=setTimeout(()=>notice.hidden=true,1800);
+
+}
+
+
+/* All product/user strings are inserted as text, not HTML. */
+
+function produce(it){
+
+  const node=document.createElement("div");
+
+  node.className="pp-produce";
+
+  const index=typeof lastPhoto==="function"?lastPhoto(it.id):-1;
+
+  const url=index>=0 && S.buys[index]?S.buys[index].ph:null;
+
+
+  if(typeof url==="string" &&
+
+     /^(https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(url)){
+
+    const img=document.createElement("img");
+
+    img.src=url;
+
+    img.alt="";
+
+    img.loading="lazy";
+
+    img.draggable=false;
+
+    img.onerror=()=>{
+
+      node.replaceChildren(document.createTextNode(it.ic||"🥬"));
+
+    };
+
+    node.append(img);
+
+  }else{
+
+    node.textContent=it.ic||"🥬";
+
+  }
+
+  return node;
+
+}
+
+
+function visibleItems(){
+
+  return S.V.filter(it=>{
+
+    if(it.ok!==1)return false;
+
+    if(category!=="all" && it.c!==category)return false;
+
+    return !search || String(it.n).toLowerCase().includes(search);
+
+  });
+
+}
+
+
+function cartItems(){
+
+  return Object.keys(S.cart||{})
+
+    .map(id=>({it:itm(id),order:S.cart[id]}))
+
+    .filter(x=>x.it && Number(x.order?.q)>0);
+
+}
+
+
+function renderFilters(){
+
+  $("ppFilters").replaceChildren();
+
+  [["all","ผักทั้งหมด"],["G","ผักทั่วไป"],["S","ผักปรุงรส"],["L","ผักพื้นบ้าน"]]
+
+    .forEach(([key,name])=>{
+
+      const button=document.createElement("button");
+
+      button.type="button";
+
+      button.className="pp-btn pp-filter"+(category===key?" active":"");
+
+      button.textContent=name;
+
+      button.setAttribute("aria-pressed",String(category===key));
+
+      button.onclick=()=>{
+
+        category=key;
+
+        renderFilters();
+
+        renderShelf();
+
+      };
+
+      $("ppFilters").append(button);
+
+    });
+
+}
+
+
+function renderShelf(){
+
+  const shelf=$("ppShelf");
+
+  shelf.replaceChildren();
+
+
+  const list=visibleItems();
+
+  if(!list.length){
+
+    const empty=document.createElement("p");
+
+    empty.textContent="ไม่พบสินค้าในหมวดหรือคำค้นนี้";
+
+    shelf.append(empty);
+
+    return;
+
+  }
+
+
+  list.forEach(it=>{
+
+    const button=document.createElement("button");
+
+    button.type="button";
+
+    button.dataset.product=it.id;
+
+    button.className="pp-product"+
+
+      (S.cart[it.id]?" used":"")+
+
+      (held===it.id?" selected":"");
+
+    button.setAttribute("aria-label",
+
+      `หยิบ ${it.n} ราคา ${pz(it)} บาทต่อ ${it.u}`);
+
+    button.setAttribute("aria-pressed",String(held===it.id));
+
+
+    const pan=document.createElement("div");
+
+    pan.className="pp-pan";
+
+    const inner=document.createElement("div");
+
+    inner.className="pp-pan-inner";
+
+    inner.append(produce(it));
+
+    pan.append(inner);
+
+
+    const tag=document.createElement("span");
+
+    tag.className="pp-tag";
+
+    const name=document.createElement("b");
+
+    name.textContent=it.n;
+
+    const price=document.createElement("small");
+
+    price.textContent=currency(pz(it))+" / "+it.u+
+
+      (it.clr>0 && it.clr<it.p?" · ลดราคา":"");
+
+    tag.append(name,price);
+
+
+    const stock=document.createElement("span");
+
+    stock.className="pp-stock"+(it.s<=0?" low":"");
+
+    stock.textContent=it.s<=0?
+
+      "สต๊อก 0 · ยังเปิดรับสั่ง":
+
+      "คงเหลือ "+amount(it.s)+" "+it.u;
+
+
+    button.append(pan,tag,stock);
+
+    shelf.append(button);
+
+  });
+
+}
+
+
+function animateTotal(value){
+
+  const output=$("ppTotal");
+
+  cancelAnimationFrame(output._raf);
+
+  const start=output._value||0;
+
+  const started=performance.now();
+
+  function tick(time){
+
+    const p=reduceMotion.matches?1:Math.min(1,(time-started)/450);
+
+    output._value=start+(value-start)*(1-Math.pow(1-p,3));
+
+    output.textContent=currency(output._value);
+
+    if(p<1)output._raf=requestAnimationFrame(tick);
+
+  }
+
+  output._raf=requestAnimationFrame(tick);
+
+}
+
+
+function adjust(id,delta){
+
+  const it=itm(id);
+
+  if(!it)return;
+
+  qc(id,delta);
+
+  scheduleRender();
+
+}
+
+
+function renderBasket(){
+
+  const items=cartItems();
+
+  const liner=$("ppLiner");
+
+  const focused=document.activeElement;
+
+  const focusId=liner.contains(focused)?focused.dataset.id:null;
+
+  const focusAction=liner.contains(focused)?focused.dataset.action:null;
+
+  liner.replaceChildren();
+
+
+  if(!items.length){
+
+    const empty=document.createElement("div");
+
+    empty.className="pp-empty";
+
+    const icon=document.createElement("span");
+
+    icon.textContent="🧺";
+
+    empty.append(icon,document.createTextNode(
+
+      held?"แตะที่นี่เพื่อวางผักที่หยิบไว้":"ตะกร้ายังว่าง หยิบผักที่ชอบได้เลย"));
+
+    liner.append(empty);
+
+  }else{
+
+    const grid=document.createElement("div");
+
+    grid.className="pp-basket-items";
+
+
+    items.forEach(({it,order})=>{
+
+      const tile=document.createElement("div");
+
+      tile.className="pp-basket-item";
+
+      tile.append(produce(it));
+
+
+      const name=document.createElement("b");
+
+      name.textContent=it.n;
+
+      const quantity=document.createElement("div");
+
+      quantity.className="pp-item-qty";
+
+      quantity.textContent=amount(order.q)+" "+it.u;
+
+
+      const controls=document.createElement("div");
+
+      controls.className="pp-qty";
+
+      [-1,1].forEach(delta=>{
+
+        const btn=document.createElement("button");
+
+        btn.type="button";
+
+        btn.textContent=delta===1?"+":"−";
+
+        btn.dataset.id=it.id;
+
+        btn.dataset.action=delta===1?"plus":"minus";
+
+        btn.setAttribute("aria-label",
+
+          (delta===1?"เพิ่ม ":"ลด ")+it.n);
+
+        btn.onclick=e=>{
+
+          e.stopPropagation();
+
+          if(held)cancelHeld();
+
+          adjust(it.id,delta);
+
+        };
+
+        controls.append(btn);
+
+      });
+
+
+      const remove=document.createElement("button");
+
+      remove.type="button";
+
+      remove.className="pp-remove";
+
+      remove.textContent="×";
+
+      remove.dataset.id=it.id;
+
+      remove.dataset.action="remove";
+
+      remove.setAttribute("aria-label","นำ "+it.n+" ออกจากตะกร้า");
+
+      remove.onclick=e=>{
+
+        e.stopPropagation();
+
+        cancelHeld();
+
+        delCart(it.id);
+
+        announce("นำ "+it.n+" ออกแล้ว");
+
+      };
+
+
+      tile.append(name,quantity,controls,remove);
+
+      grid.append(tile);
+
+    });
+
+    liner.append(grid);
+
+  }
+
+
+  const total=items.reduce((sum,x)=>sum+pz(x.it)*x.order.q,0);
+
+  const saving=items.reduce((sum,x)=>
+
+    sum+Math.max(0,x.it.p-pz(x.it))*x.order.q,0);
+
+  $("ppCount").textContent=items.length+" รายการ";
+
+  $("ppSaving").textContent=saving>0?
+
+    "ประหยัด "+currency(saving):
+
+    "บริการเตรียมและร้านผู้ขาย: ตั้งค่าด้านล่าง";
+
+  $("ppReview").disabled=!items.length;
+
+  $("ppUndo").disabled=!history.length;
+
+  animateTotal(total);
+
+
+  if(focusId && focusAction){
+
+    const next=[...liner.querySelectorAll("button")].find(btn=>
+
+      btn.dataset.id===focusId && btn.dataset.action===focusAction);
+
+    if(next)next.focus({preventScroll:true});
+
+    else $("ppBasket").focus({preventScroll:true});
+
+  }
+
+}
+
+
+function render(){
+
+  document.body.classList.toggle("pp-mode",page.classList.contains("on"));
+
+  renderShelf();
+
+  renderBasket();
+
+}
+
+
+function scheduleRender(){
+
+  if(frame)return;
+
+  frame=requestAnimationFrame(()=>{
+
+    frame=0;
+
+    render();
+
+  });
+
+}
+
+
+/* Track cart-related state only; Undo never restores stock or cloud orders. */
+
+const originalSave=window.save;
+
+window.save=function(){
+
+  const next=snapshot();
+
+  const key=JSON.stringify(next);
+
+  if(key!==trackedKey){
+
+    if(!restoring){
+
+      history.push(tracked);
+
+      if(history.length>40)history.shift();
+
+    }
+
+    tracked=next;
+
+    trackedKey=key;
+
+  }
+
+  const result=originalSave.apply(this,arguments);
+
+  scheduleRender();
+
+  return result;
+
+};
+
+
+function undoCart(){
+
+  if(!history.length)return;
+
+  if(receipt.open)receipt.close();
+
+  cancelHeld();
+
+  const old=history.pop();
+
+  restoring=true;
+
+  try{
+
+    stateFields.forEach(k=>S[k]=copy(old[k]||{}));
+
+    /* Do not restore references to products removed by cloud refresh. */
+
+    Object.keys(S.cart).forEach(id=>{
+
+      if(!itm(id)){
+
+        stateFields.forEach(k=>delete S[k][id]);
+
+      }
+
+    });
+
+    save();
+
+    cartList();
+
+    vlist();
+
+    badge();
+
+    vslideRender();
+
+  }finally{
+
+    restoring=false;
+
+  }
+
+  render();
+
+  announce("ย้อนกลับการเปลี่ยนแปลงตะกร้าแล้ว");
+
+}
+
+
+function isInsideBasket(x,y){
+
+  const rect=$("ppBasket").getBoundingClientRect();
+
+  return x>=rect.left && x<=rect.right &&
+
+    y>=rect.top && y<=rect.bottom;
+
+}
+
+
+function moveGhost(x,y,type){
+
+  ghost.style.left=x+"px";
+
+  ghost.style.top=y+"px";
+
+  glove.style.left=x+"px";
+
+  glove.style.top=y+"px";
+
+  glove.hidden=type==="touch" || !fine.matches;
+
+  $("ppBasket").classList.toggle("hover",isInsideBasket(x,y));
+
+}
+
+
+function selectProduct(id,x,y,type){
+
+  const it=itm(id);
+
+  if(!it || it.ok!==1)return;
+
+  cancelHeld();
+
+  held=id;
+
+  ghost.replaceChildren(produce(it));
+
+  const caption=document.createElement("small");
+
+  caption.textContent=it.n;
+
+  ghost.append(caption);
+
+  ghost.hidden=false;
+
+  moveGhost(x,y,type);
+
+  renderShelf();
+
+}
+
+
+function cancelHeld(){
+
+  held=null;
+
+  drag=null;
+
+  ghost.hidden=true;
+
+  glove.hidden=true;
+
+  $("ppBasket").classList.remove("hover");
+
+  $("ppShelf").querySelectorAll(".selected").forEach(node=>{
+
+    node.classList.remove("selected");
+
+    node.setAttribute("aria-pressed","false");
+
+  });
+
+}
+
+
+function addHeld(){
+
+  if(!held)return;
+
+  const id=held,it=itm(id);
+
+  cancelHeld();
+
+  if(!it || it.ok!==1){
+
+    announce("สินค้านี้ไม่ได้เปิดขายแล้ว");
+
+    return;
+
+  }
+
+  adjust(id,1);
+
+  announce("ใส่ "+it.n+" ลงตะกร้าแล้ว");
+
+}
+
+
+function armDrag(){
+
+  if(!drag || drag.active)return;
+
+  const d=drag;
+
+  d.active=true;
+
+  d.source.style.touchAction="none";
+
+  selectProduct(d.id,d.lastX,d.lastY,d.type);
+
+  /* selectProduct clears gesture state; restore this gesture. */
+
+  drag=d;
+
+  try{d.source.setPointerCapture(d.pointerId)}catch(e){}
+
+}
+
+
+$("ppShelf").addEventListener("pointerdown",e=>{
+
+  const source=e.target.closest("[data-product]");
+
+  if(!source || e.button!==0)return;
+
+  const gesture={
+
+    id:source.dataset.product,source,pointerId:e.pointerId,
+
+    x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,
+
+    type:e.pointerType,active:false,timer:null
+
+  };
+
+  drag=gesture;
+
+  if(e.pointerType==="touch"){
+
+    /* Hold briefly to drag; quick swipes remain native page scrolling. */
+
+    gesture.timer=setTimeout(armDrag,220);
+
+  }else{
+
+    armDrag();
+
+    e.preventDefault();
+
+  }
+
+});
+
+
+window.addEventListener("pointermove",e=>{
+
+  if(drag && e.pointerId===drag.pointerId){
+
+    drag.lastX=e.clientX;
+
+    drag.lastY=e.clientY;
+
+    const distance=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);
+
+    if(!drag.active && distance>8){
+
+      clearTimeout(drag.timer);
+
+      drag=null;
+
+      return;
+
+    }
+
+    if(drag.active){
+
+      if(e.cancelable)e.preventDefault();
+
+      moveGhost(e.clientX,e.clientY,e.pointerType);
+
+    }
+
+  }else if(held && e.pointerType!=="touch"){
+
+    moveGhost(e.clientX,e.clientY,e.pointerType);
+
+  }
+
+},{passive:false});
+
+
+window.addEventListener("pointerup",e=>{
+
+  if(!drag || drag.pointerId!==e.pointerId)return;
+
+  const d=drag;
+
+  clearTimeout(d.timer);
+
+  d.source.style.touchAction="pan-y";
+
+  drag=null;
+
+
+  const moved=Math.hypot(e.clientX-d.x,e.clientY-d.y)>8;
+
+  if(d.active && moved){
+
+    if(isInsideBasket(e.clientX,e.clientY))addHeld();
+
+    else{
+
+      cancelHeld();
+
+      announce("วางลงในตะกร้าทางด้านขวาหรือด้านล่าง");
+
+    }
+
+  }else if(!d.active){
+
+    selectProduct(d.id,e.clientX,e.clientY,e.pointerType);
+
+    announce("หยิบแล้ว แตะตะกร้าเพื่อวาง");
+
+  }else{
+
+    announce("หยิบแล้ว แตะตะกร้าเพื่อวาง");
+
+  }
+
+});
+
+
+window.addEventListener("pointercancel",()=>{
+
+  if(drag){
+
+    clearTimeout(drag.timer);
+
+    drag.source.style.touchAction="pan-y";
+
+  }
+
+  cancelHeld();
+
+});
+
+
+$("ppShelf").addEventListener("click",e=>{
+
+  /* Keyboard and assistive-technology activation. */
+
+  if(e.detail!==0)return;
+
+  const source=e.target.closest("[data-product]");
+
+  if(!source)return;
+
+  const rect=source.getBoundingClientRect();
+
+  selectProduct(source.dataset.product,
+
+    rect.left+rect.width/2,rect.top+rect.height/2,"keyboard");
+
+  announce("หยิบแล้ว เลื่อนไปที่ตะกร้าและกด Enter เพื่อวาง");
+
+});
+
+
+$("ppBasket").addEventListener("click",e=>{
+
+  if(e.target.closest("button"))return;
+
+  if(held)addHeld();
+
+});
+
+
+$("ppBasket").addEventListener("keydown",e=>{
+
+  if(e.target!==$("ppBasket"))return;
+
+  if((e.key==="Enter" || e.key===" ") && held){
+
+    e.preventDefault();
+
+    addHeld();
+
+  }
+
+});
+
+
+$("ppSearch").addEventListener("input",e=>{
+
+  search=e.target.value.trim().toLowerCase();
+
+  renderShelf();
+
+});
+
+
+$("ppHelp").onclick=()=>{
+
+  say("วิธีหยิบผักใส่ตะกร้า",
+
+    "คอมพิวเตอร์: ลากรูปผักลงตะกร้า หรือคลิกผักแล้วคลิกตะกร้า\n\n"+
+
+    "มือถือ: แตะผักแล้วแตะตะกร้า หรือแตะค้างประมาณครู่หนึ่งเพื่อเริ่มลาก\n\n"+
+
+    "กด + / − ในตะกร้าเพื่อปรับจำนวน\n"+
+
+    "ตั้งค่าน้ำหนักละเอียด บริการเตรียม และร้านผู้ขายในรายการด้านล่าง\n\n"+
+
+    "สต๊อกที่แสดงเป็นข้อมูลอ้างอิง การใส่ตะกร้าไม่จองหรือตัดสต๊อก");
+
+};
+
+
+function selectedOrderItems(){
+
+  return cartItems().filter(x=>lineIsPicked(x.it.id));
+
+}
+
+
+function review(){
+
+  cancelHeld();
+
+  const items=selectedOrderItems();
+
+  if(!items.length){
+
+    announce("กรุณาติ๊กรายการที่จะส่งในรายการด้านล่างก่อน");
+
+    $("cartBox").scrollIntoView({behavior:"smooth",block:"start"});
+
+    return;
+
+  }
+
+  previousFocus=document.activeElement;
+
+  clearInterval(printTimer);
+
+  $("ppReceiptLines").replaceChildren();
+
+  $("ppReceiptTotal").textContent=currency(
+
+    items.reduce((sum,x)=>sum+pz(x.it)*x.order.q,0));
+
+  $("ppBuyer").value=$("orderBuyerName").value||"";
+
+  receipt.showModal();
+
+
+  let index=0;
+
+  const print=()=>{
+
+    if(!receipt.open || index>=items.length){
+
+      clearInterval(printTimer);
+
+      return;
+
+    }
+
+    const {it,order}=items[index++];
+
+    const row=document.createElement("div");
+
+    row.className="pp-receipt-line";
+
+
+    const left=document.createElement("div");
+
+    left.textContent=it.n;
+
+    const detail=document.createElement("small");
+
+    const prep=prepOf(it.id);
+
+    detail.textContent=amount(order.q)+" "+it.u+
+
+      " · "+defaultBuyStore(it)+
+
+      (prep?" · "+PREP[prep]:"");
+
+    left.append(detail);
+
+
+    const right=document.createElement("b");
+
+    right.textContent=currency(pz(it)*order.q);
+
+    row.append(left,right);
+
+    $("ppReceiptLines").append(row);
+
+  };
+
+  print();
+
+  printTimer=setInterval(print,110);
+
+}
+
+
+$("ppReview").onclick=review;
+
+$("ppUndo").onclick=undoCart;
+
+$("ppCloseReceipt").onclick=()=>receipt.close();
+
+
+receipt.addEventListener("close",()=>{
+
+  clearInterval(printTimer);
+
+  previousFocus?.focus({preventScroll:true});
+
+});
+
+
+receipt.addEventListener("click",e=>{
+
+  if(e.target===receipt){
+
+    const r=receipt.getBoundingClientRect();
+
+    if(e.clientX<r.left || e.clientX>r.right ||
+
+       e.clientY<r.top || e.clientY>r.bottom)receipt.close();
+
+  }
+
+});
+
+
+$("ppSend").onclick=async()=>{
+
+  const input=$("ppBuyer");
+
+  const name=input.value.trim();
+
+  if(!name){
+
+    input.focus();
+
+    announce("กรุณากรอกชื่อผู้สั่งซื้อ");
+
+    return;
+
+  }
+
+  if(typeof cloud==="undefined" || !cloud || !cloudUser){
+
+    announce("เข้าสู่ระบบคลาวด์จากเมนู ☰ ก่อนบันทึกคำสั่งซื้อ");
+
+    return;
+
+  }
+
+
+  $("orderBuyerName").value=name;
+
+  /* Original toLine retains its Supabase insertion and LINE sharing logic. */
+
+  receipt.close();
+
+  await toLine();
+
+};
+
+
+document.addEventListener("keydown",e=>{
+
+  if(e.key==="Escape"){
+
+    cancelHeld();
+
+    return;
+
+  }
+
+  const editing=e.target.closest("input,textarea,select,[contenteditable=true]");
+
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="z" &&
+
+     !editing && page.classList.contains("on") && !receipt.open){
+
+    e.preventDefault();
+
+    undoCart();
+
+  }
+
+});
+
+
+/* Refresh when original cart, admin or cloud routines change the DOM. */
+
+new MutationObserver(scheduleRender).observe($("cartBox"),{
+
+  childList:true,subtree:true
+
+});
+
+new MutationObserver(scheduleRender).observe(page,{
+
+  attributes:true,attributeFilter:["class"]
+
+});
+
+
+const originalGo=window.go;
+
+window.go=function(){
+
+  cancelHeld();
+
+  const result=originalGo.apply(this,arguments);
+
+  scheduleRender();
+
+  return result;
+
+};
+
+
+renderFilters();
+
+render();
+
+
+/* Start on the ordering page; remove this line to keep the original home page. */
+
+go(3,null);
+
+})();
+
 </script>
 </body>
 </html>
