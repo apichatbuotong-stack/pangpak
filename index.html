@@ -462,11 +462,12 @@ body.pp-mode{
   cursor:move;touch-action:none;user-select:none;
   padding:3px 2px 9px;
 }
-.pp-popup-close{
+.pp-cancel-held{
   flex:0 0 auto;border:1px solid rgba(255,255,255,.55);
   border-radius:20px;background:rgba(255,255,255,.16);color:#fff;
   padding:5px 11px;font:700 .76rem 'Noto Sans Thai';cursor:pointer;
 }
+.pp-cancel-held:disabled{opacity:.5;cursor:default}
 .pp-prep-control{
   margin-top:7px;padding:6px;border:1px dashed #b8d5b9;
   border-radius:8px;background:#eef7ee;text-align:left;
@@ -3247,7 +3248,7 @@ market.innerHTML=`
 
            role="button" aria-label="ตะกร้า: วางสินค้าที่หยิบไว้">
 
-        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><button class="pp-popup-close" id="ppCartClose" type="button">ย่อ</button></div>
+        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><button class="pp-cancel-held" id="ppCancelHeld" type="button" disabled>ยกเลิกที่หยิบ</button></div>
 
         <div class="pp-liner" id="ppLiner"></div>
 
@@ -3706,6 +3707,8 @@ function renderBasket(){
 
   const focusAction=liner.contains(focused)?focused.dataset.action:null;
 
+  $("ppCancelHeld").disabled=!held;
+
   liner.replaceChildren();
 
 
@@ -3822,14 +3825,19 @@ function renderBasket(){
         const prepLabel=document.createElement("label");
         const prepCheck=document.createElement("input");
         prepCheck.type="checkbox";
+        prepCheck.dataset.id=it.id;
+        prepCheck.dataset.action="prep-toggle";
         prepCheck.checked=prepOf(it.id)>0;
         const prepText=document.createElement("span");
         prepText.textContent="✂️ บริการเตรียม";
+        prepCheck.addEventListener("click",e=>e.stopPropagation());
         prepCheck.addEventListener("change",()=>{
-          setPrep(it.id,prepCheck.checked?(prepOf(it.id)||1):0);
+          setPrepVal(it.id,prepCheck.checked?(prepOf(it.id)||1):0);
         });
         prepLabel.append(prepCheck,prepText);
         const prepSelectBox=document.createElement("select");
+        prepSelectBox.dataset.id=it.id;
+        prepSelectBox.dataset.action="prep-method";
         prepSelectBox.disabled=prepOf(it.id)===0;
         PREP.forEach((label,index)=>{
           if(index===0)return;
@@ -3838,7 +3846,9 @@ function renderBasket(){
           option.selected=prepOf(it.id)===(index);
           prepSelectBox.append(option);
         });
-        prepSelectBox.addEventListener("change",()=>setPrep(it.id,prepSelectBox.value));
+        prepSelectBox.addEventListener("click",e=>e.stopPropagation());
+        prepSelectBox.addEventListener("change",()=>setPrepVal(it.id,prepSelectBox.value));
+        prepBox.addEventListener("click",e=>e.stopPropagation());
         prepBox.append(prepLabel,prepSelectBox);
         tile.append(prepBox);
       }
@@ -3876,7 +3886,7 @@ function renderBasket(){
 
   if(focusId && focusAction){
 
-    const next=[...liner.querySelectorAll("button")].find(btn=>
+    const next=[...liner.querySelectorAll("[data-id][data-action]")].find(btn=>
 
       btn.dataset.id===focusId && btn.dataset.action===focusAction);
 
@@ -4040,12 +4050,6 @@ function openCartPopup(){
   }
 }
 
-function closeCartPopup(){
-  const panel=$("ppMarket").querySelector(".pp-right");
-  if(panel)panel.classList.remove("pp-popup-open");
-  cancelHeld();
-}
-
 function selectProduct(id,x,y,type){
 
   const it=itm(id);
@@ -4066,7 +4070,6 @@ function selectProduct(id,x,y,type){
 
   ghost.hidden=false;
 
-  openCartPopup();
   moveGhost(x,y,type);
 
   renderShelf();
@@ -4295,7 +4298,7 @@ $("ppShelf").addEventListener("click",e=>{
 
 $("ppBasket").addEventListener("click",e=>{
 
-  if(e.target.closest("button"))return;
+  if(e.target!==$("ppBasket") && !e.target.closest(".pp-empty"))return;
 
   if(held)addHeld();
 
@@ -4437,7 +4440,13 @@ function review(){
 $("ppReview").onclick=review;
 
 $("ppUndo").onclick=undoCart;
-$("ppCartClose").onclick=e=>{e.stopPropagation();closeCartPopup()};
+$("ppCancelHeld").onclick=e=>{
+  e.stopPropagation();
+  if(!held)return;
+  cancelHeld();
+  renderBasket();
+  announce("ยกเลิกผักที่หยิบไว้แล้ว ยังไม่ได้เพิ่มลงตะกร้า");
+};
 
 let panelDrag=null;
 const panelHandle=$("ppDragHandle");
@@ -4583,11 +4592,9 @@ window.go=function(){
 renderFilters();
 
 render();
+openCartPopup();
 
-
-/* Start on the ordering page; remove this line to keep the original home page. */
-
-go(3,null);
+/* Keep the original home page (กับข้าว) as the startup screen. */
 
 })();
 
