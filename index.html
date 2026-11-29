@@ -4298,7 +4298,7 @@ $("ppShelf").addEventListener("click",e=>{
 
 $("ppBasket").addEventListener("click",e=>{
 
-  if(e.target!==$("ppBasket") && !e.target.closest(".pp-empty"))return;
+  if(e.target.closest("button,input,select,.pp-prep-control,.pp-basket-item,.pp-qty,.pp-remove"))return;
 
   if(held)addHeld();
 
