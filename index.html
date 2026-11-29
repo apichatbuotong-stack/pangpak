@@ -4178,6 +4178,8 @@ $("ppShelf").addEventListener("pointerdown",e=>{
 
 window.addEventListener("pointermove",e=>{
 
+  if(panelDrag&&panelDrag.id===e.pointerId)return;
+
   if(drag && e.pointerId===drag.pointerId){
 
     drag.lastX=e.clientX;
