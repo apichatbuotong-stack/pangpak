@@ -448,6 +448,32 @@ body.pp-mode{
   color:var(--mut);
 }
 .pp-stock.low{color:var(--rd)}
+ .pp-right{display:none}
+.pp-right.pp-popup-open{
+  display:block;position:fixed;z-index:145;right:12px;
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  width:min(460px,calc(100vw - 24px));max-height:min(68vh,620px);
+  overflow-y:auto;overscroll-behavior:contain;
+  background:#f4f7f2;border:1px solid #d8e5d8;border-radius:16px;
+  padding:9px;box-shadow:0 14px 42px rgba(0,0,0,.28);
+}
+.pp-basket-title{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  cursor:move;touch-action:none;user-select:none;
+  padding:3px 2px 9px;
+}
+.pp-popup-close{
+  flex:0 0 auto;border:1px solid rgba(255,255,255,.55);
+  border-radius:20px;background:rgba(255,255,255,.16);color:#fff;
+  padding:5px 11px;font:700 .76rem 'Noto Sans Thai';cursor:pointer;
+}
+.pp-prep-control{
+  margin-top:7px;padding:6px;border:1px dashed #b8d5b9;
+  border-radius:8px;background:#eef7ee;text-align:left;
+}
+.pp-prep-control label{display:flex;align-items:center;gap:5px;font-size:.72rem;color:#285d32;font-weight:700}
+.pp-prep-control input{width:17px;height:17px;margin:0;accent-color:var(--g)}
+.pp-prep-control select{width:100%;margin-top:5px;padding:5px 7px;font-size:.74rem}
 .pp-basket{
   position:relative;
   padding:12px;
@@ -2079,7 +2105,6 @@ function cartList(){
    +'<input class="ck" type="checkbox" '+(picked?'checked':'')+' onchange="setLinePick(\''+id+'\',this.checked)">'
    +thumbOf(id)+'<div class="grow"><div class="nm">'+it.n+'</div>'
    +'<div class="mini">'+fmt(o.q)+' '+it.u+' × ฿'+pz(it)+(pp?(' · '+PREP[pp]):'')+' = ฿'+cost.toFixed(0)+'</div>'
-   +'<input class="store-input" list="storeSuggestions" value="'+store.replace(/"/g,'&quot;')+'" placeholder="ชื่อร้านที่จะซื้อ" onchange="setBuyStore(\''+id+'\',this.value)">'
    +'</div><div class="pz">฿'+cost.toFixed(0)+'</div>'
    +'<div class="qty"><button onclick="qc(\''+id+'\',-1)">-</button>'
    +'<button onclick="qc(\''+id+'\',1)">+</button>'
@@ -3222,7 +3247,7 @@ market.innerHTML=`
 
            role="button" aria-label="ตะกร้า: วางสินค้าที่หยิบไว้">
 
-        <div class="pp-basket-title">ตะกร้าความสด</div>
+        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><button class="pp-popup-close" id="ppCartClose" type="button">ย่อ</button></div>
 
         <div class="pp-liner" id="ppLiner"></div>
 
@@ -3789,8 +3814,36 @@ function renderBasket(){
       };
 
 
-      tile.append(name,quantity,controls,remove);
+      tile.append(name,quantity,controls);
 
+      if(isShop(it.id)){
+        const prepBox=document.createElement("div");
+        prepBox.className="pp-prep-control";
+        const prepLabel=document.createElement("label");
+        const prepCheck=document.createElement("input");
+        prepCheck.type="checkbox";
+        prepCheck.checked=prepOf(it.id)>0;
+        const prepText=document.createElement("span");
+        prepText.textContent="✂️ บริการเตรียม";
+        prepCheck.addEventListener("change",()=>{
+          setPrep(it.id,prepCheck.checked?(prepOf(it.id)||1):0);
+        });
+        prepLabel.append(prepCheck,prepText);
+        const prepSelectBox=document.createElement("select");
+        prepSelectBox.disabled=prepOf(it.id)===0;
+        PREP.forEach((label,index)=>{
+          if(index===0)return;
+          const option=document.createElement("option");
+          option.value=String(index);option.textContent=label;
+          option.selected=prepOf(it.id)===(index);
+          prepSelectBox.append(option);
+        });
+        prepSelectBox.addEventListener("change",()=>setPrep(it.id,prepSelectBox.value));
+        prepBox.append(prepLabel,prepSelectBox);
+        tile.append(prepBox);
+      }
+
+      tile.append(remove);
       grid.append(tile);
 
     });
@@ -3812,7 +3865,7 @@ function renderBasket(){
 
     "ประหยัด "+currency(saving):
 
-    "บริการเตรียมและร้านผู้ขาย: ตั้งค่าด้านล่าง";
+    "เลือกบริการเตรียมได้ในแต่ละรายการ";
 
   $("ppReview").disabled=!items.length;
 
@@ -3976,6 +4029,23 @@ function moveGhost(x,y,type){
 }
 
 
+function openCartPopup(){
+  const panel=$("ppMarket").querySelector(".pp-right");
+  if(!panel)return;
+  panel.classList.add("pp-popup-open");
+  if(!panel.dataset.positioned){
+    panel.style.left="auto";panel.style.top="auto";
+    panel.style.right="12px";
+    panel.style.bottom="calc(78px + env(safe-area-inset-bottom))";
+  }
+}
+
+function closeCartPopup(){
+  const panel=$("ppMarket").querySelector(".pp-right");
+  if(panel)panel.classList.remove("pp-popup-open");
+  cancelHeld();
+}
+
 function selectProduct(id,x,y,type){
 
   const it=itm(id);
@@ -3996,6 +4066,7 @@ function selectProduct(id,x,y,type){
 
   ghost.hidden=false;
 
+  openCartPopup();
   moveGhost(x,y,type);
 
   renderShelf();
@@ -4364,6 +4435,30 @@ function review(){
 $("ppReview").onclick=review;
 
 $("ppUndo").onclick=undoCart;
+$("ppCartClose").onclick=e=>{e.stopPropagation();closeCartPopup()};
+
+let panelDrag=null;
+const panelHandle=$("ppDragHandle");
+panelHandle.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button"))return;
+  const panel=panelHandle.closest(".pp-right");
+  const rect=panel.getBoundingClientRect();
+  panelDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};
+  panel.setPointerCapture?.(e.pointerId);
+  e.preventDefault();
+});
+window.addEventListener("pointermove",e=>{
+  if(!panelDrag||panelDrag.id!==e.pointerId)return;
+  const panel=panelHandle.closest(".pp-right");
+  const maxLeft=Math.max(8,document.documentElement.clientWidth-panel.offsetWidth-8);
+  const maxTop=Math.max(8,document.documentElement.clientHeight-panel.offsetHeight-8);
+  const left=Math.max(8,Math.min(maxLeft,panelDrag.left+e.clientX-panelDrag.x));
+  const top=Math.max(8,Math.min(maxTop,panelDrag.top+e.clientY-panelDrag.y));
+  panel.style.left=left+"px";panel.style.top=top+"px";
+  panel.style.right="auto";panel.style.bottom="auto";panel.dataset.positioned="1";
+});
+window.addEventListener("pointerup",e=>{if(panelDrag&&panelDrag.id===e.pointerId)panelDrag=null});
+window.addEventListener("pointercancel",e=>{if(panelDrag&&panelDrag.id===e.pointerId)panelDrag=null});
 
 $("ppCloseReceipt").onclick=()=>receipt.close();
 
