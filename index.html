@@ -663,6 +663,42 @@ body.pp-mode{
 @media(max-width:380px){#p2 .basket-head{align-items:flex-start;flex-direction:column;gap:2px}#p2 .bom-item .bom-control{gap:5px}}
 
 </style>
+
+<style id="pp-mobile-cart-styles">
+@media(max-width:600px){
+  body.pp-mode{padding-bottom:150px}
+  #ppMarket .pp-right.pp-popup-open{
+    display:none;
+  }
+  #ppMarket .pp-right.pp-popup-open.pp-mobile-open{
+    display:block;position:fixed;z-index:145;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));
+    top:auto;width:auto;max-height:min(62vh,560px);overflow-y:auto;
+    border-radius:16px;padding:8px;background:#f4f7f2;
+    box-shadow:0 12px 38px rgba(0,0,0,.3);
+  }
+  #ppMarket .pp-right.pp-mobile-open .pp-basket-items{max-height:24vh}
+  #ppMarket .pp-right.pp-mobile-open .pp-liner{min-height:55px}
+  #ppMobileCartBar{
+    display:flex;position:fixed;z-index:144;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));
+    min-height:48px;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 14px;border:0;border-radius:13px;background:linear-gradient(135deg,#1b5e20,#388e3c);
+    color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.25);font:700 .88rem 'Noto Sans Thai';
+  }
+  #ppMobileCartBar[hidden]{display:none}
+  #ppMobileCartBar .pp-mobile-total{font-size:1rem;font-weight:800;white-space:nowrap}
+  #ppMobileCartBar .pp-mobile-count{font-size:.76rem;opacity:.95}
+  #ppMobileCartClose{display:inline-flex}
+  .pp-basket-mode{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .pp-basket-mode button{border:1px solid #dfe7df;background:#fff;border-radius:18px;padding:5px 9px;color:#52685a;font:700 .72rem 'Noto Sans Thai'}
+  .pp-basket-mode button.on{background:#263238;color:#fff;border-color:#263238}
+  .pp-basket-mode button.money.on{background:#ef6c00;border-color:#ef6c00}
+  .pp-basket-money{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .pp-basket-money button{border:1px solid #ffcc80;background:#fff8f0;color:#e65100;border-radius:18px;padding:6px 11px;font:800 .78rem 'Noto Sans Thai'}
+  .pp-basket-item .pp-item-qty{font-weight:700}
+}
+@media(min-width:601px){#ppMobileCartBar{display:none!important}}
+</style>
+
 </head>
 <body>
 
@@ -3248,7 +3284,7 @@ market.innerHTML=`
 
            role="button" aria-label="ตะกร้า: วางสินค้าที่หยิบไว้">
 
-        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><button class="pp-cancel-held" id="ppCancelHeld" type="button" disabled>ยกเลิกที่หยิบ</button></div>
+        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><div style="display:flex;gap:5px;align-items:center"><button class="pp-cancel-held" id="ppCancelHeld" type="button" disabled>ยกเลิกที่หยิบ</button><button class="pp-cancel-held" id="ppMobileCartClose" type="button" aria-label="ย่อตะกร้า" style="display:none">ย่อ ✕</button></div></div>
 
         <div class="pp-liner" id="ppLiner"></div>
 
@@ -3304,6 +3340,25 @@ market.innerHTML=`
 
 
 page.prepend(market);
+
+const mobileCartBar=document.createElement("button");
+mobileCartBar.type="button";
+mobileCartBar.id="ppMobileCartBar";
+mobileCartBar.innerHTML='<span><span class="pp-mobile-count" id="ppMobileCartCount">ตะกร้าของฉัน · 0 รายการ</span><br><span style="font-size:.7rem;font-weight:400">แตะเพื่อเปิดตะกร้า</span></span><span class="pp-mobile-total" id="ppMobileCartTotal">฿0</span>';
+document.body.append(mobileCartBar);
+mobileCartBar.addEventListener("click",()=>{
+  const panel=market.querySelector(".pp-right");
+  panel.classList.toggle("pp-mobile-open");
+  mobileCartBar.hidden=panel.classList.contains("pp-mobile-open");
+});
+$("ppMobileCartClose").addEventListener("click",e=>{
+  e.stopPropagation();
+  market.querySelector(".pp-right").classList.remove("pp-mobile-open");
+  mobileCartBar.hidden=false;
+});
+if(matchMedia("(max-width:600px)").matches){
+  $("ppMobileCartClose").style.display="inline-flex";
+}
 
 page.classList.add("pp-simple");
 
@@ -3819,6 +3874,40 @@ function renderBasket(){
 
       tile.append(name,quantity,controls);
 
+      const modeRow=document.createElement("div");
+      modeRow.className="pp-basket-mode";
+      [["weight","⚖️ น้ำหนัก"],["money","💰 จำนวนเงิน"]].forEach(([value,label])=>{
+        const modeButton=document.createElement("button");
+        modeButton.type="button";
+        modeButton.textContent=label;
+        modeButton.classList.toggle("on",(mode[it.id]||"weight")===value);
+        if(value==="money")modeButton.classList.add("money");
+        modeButton.addEventListener("click",e=>{
+          e.stopPropagation();
+          mode[it.id]=value;
+          renderBasket();
+        });
+        modeRow.append(modeButton);
+      });
+      tile.append(modeRow);
+
+      if((mode[it.id]||"weight")==="money"){
+        const moneyRow=document.createElement("div");
+        moneyRow.className="pp-basket-money";
+        [5,10,15,20].forEach(amountValue=>{
+          const moneyButton=document.createElement("button");
+          moneyButton.type="button";
+          moneyButton.textContent=amountValue+" บาท";
+          moneyButton.addEventListener("click",e=>{
+            e.stopPropagation();
+            moneyAdd(it.id,amountValue);
+            renderBasket();
+          });
+          moneyRow.append(moneyButton);
+        });
+        tile.append(moneyRow);
+      }
+
       if(isShop(it.id)){
         const prepBox=document.createElement("div");
         prepBox.className="pp-prep-control";
@@ -3870,6 +3959,10 @@ function renderBasket(){
     sum+Math.max(0,x.it.p-pz(x.it))*x.order.q,0);
 
   $("ppCount").textContent=items.length+" รายการ";
+  const mobileCount=$("ppMobileCartCount");
+  const mobileTotal=$("ppMobileCartTotal");
+  if(mobileCount)mobileCount.textContent="ตะกร้าของฉัน · "+items.length+" รายการ";
+  if(mobileTotal)mobileTotal.textContent=currency(total);
 
   $("ppSaving").textContent=saving>0?
 
@@ -4043,6 +4136,10 @@ function openCartPopup(){
   const panel=$("ppMarket").querySelector(".pp-right");
   if(!panel)return;
   panel.classList.add("pp-popup-open");
+  if(matchMedia("(max-width:600px)").matches){
+    panel.classList.remove("pp-mobile-open");
+    if($("ppMobileCartBar"))$("ppMobileCartBar").hidden=false;
+  }
   if(!panel.dataset.positioned){
     panel.style.left="auto";panel.style.top="auto";
     panel.style.right="12px";
