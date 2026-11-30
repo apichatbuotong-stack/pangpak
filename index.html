@@ -665,6 +665,12 @@ body.pp-mode{
 </style>
 
 <style id="pp-mobile-cart-styles">
+.pp-basket-mode{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.pp-basket-mode button{border:1px solid #dfe7df;background:#fff;border-radius:18px;padding:5px 9px;color:#52685a;font:700 .72rem 'Noto Sans Thai'}
+.pp-basket-mode button.on{background:#263238;color:#fff;border-color:#263238}
+.pp-basket-mode button.money.on{background:#ef6c00;border-color:#ef6c00}
+.pp-basket-money{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.pp-basket-money button{border:1px solid #ffcc80;background:#fff8f0;color:#e65100;border-radius:18px;padding:6px 11px;font:800 .78rem 'Noto Sans Thai'}
 @media(max-width:600px){
   body.pp-mode{padding-bottom:150px}
   #ppMarket .pp-right.pp-popup-open{
@@ -2060,8 +2066,8 @@ function vlist(){
  box.innerHTML=L.length?L.map(function(x){
   var c=S.cart[x.id],q=c?c.q:0,tr=TR[String(x.t)]||TR['0'],md=mode[x.id]||'';
   var moneyBar=(md==='money')?('<div class="moneybar">'
-   +[5,10,20,50].map(function(a){return '<button class="mbtn" onclick="moneyAdd(\''+x.id+'\','+a+')">'+a+'.-</button>'}).join('')
-   +'<button class="mbtn alt" onclick="moneyCustom(\''+x.id+'\')">อื่นๆ</button></div>'):'';
+   +[5,10,15,20].map(function(a){return '<button class="mbtn" onclick="moneyAdd(\''+x.id+'\','+a+')">'+a+'.-</button>'}).join('')
+   +'</div>'):'';
   var wBar=(md==='weight'||q>0)?('<div class="wbox">'
    +'<span class="wlab">จำนวน:</span>'
    +'<div class="qty"><button onclick="wAdj(\''+x.id+'\',-1)">-</button>'
