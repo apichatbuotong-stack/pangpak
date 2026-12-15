@@ -705,7 +705,15 @@ body.pp-mode{
 @media(min-width:601px){#ppMobileCartBar{display:none!important}}
 </style>
 
-</head>
+<style>
+.pp-group-heading{grid-column:1/-1;color:#245c32;background:#e7f2e5;padding:7px;border-radius:6px}
+.pp-mobile-order{margin:auto;width:min(92vw,400px);padding:18px;border:0;border-radius:15px;color:#245c32}
+.pp-mobile-order::backdrop{background:#0006}
+.pp-mobile-order p{margin:12px 0 5px}
+.pp-mobile-order button{padding:10px;margin:3px;border:1px solid #b7d5b7;border-radius:8px;background:#e8f4e8;color:#245c32}
+.pp-mobile-order input{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px}
+@media(max-width:600px){body{padding-bottom:165px!important}#ppMarket .pp-right.pp-mobile-open{left:8px!important;right:8px!important;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}.pp-product{touch-action:pan-y!important}}
+</style></head>
 <body>
 
 <header>
@@ -990,7 +998,7 @@ body.pp-mode{
     <div><button class="btn gh" style="margin:0" onclick="af='LOW';acat();adm()">⚠️ ใกล้หมด</button></div>
   </div>
   <div class="wchips" id="acat"></div>
-  <div id="adm"></div>
+  <div id="adm"></div><div id="archivedStockPanel" class="card"></div>
   <div class="aff-slide-wrap">
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
@@ -2362,14 +2370,34 @@ function toggleClr(id){var it=itm(id);if(!it)return;
    var n=parseFloat(inp);if(!n||n<=0||n>=it.p){toast('ราคาต้องต่ำกว่าราคาขายปกติ');return}
    it.clr=n;save();adm();if(onPage(3))vlist();badge();toast('🏷️ ตั้งราคาลด ฿'+n+' แล้ว')})}}
 function setSrc(id,s){var it=itm(id);if(!it)return;it.src=s;save();adm();if(onPage(3))vlist()}
+async function stkSet(id,raw){return setF(id,'s',raw)}
+async function stkAdj(id,delta){
+ var it=itm(id);if(!it)return;
+ var step=1;
+ var next=Math.round((Math.max(0,Number(it.s||0)+delta*step)+Number.EPSILON)*10)/10;
+ await setF(id,'s',next);
+}
+async function stockCounterSale(id){
+ var it=itm(id);if(!it)return;
+ var raw=prompt('ขายหน้าร้านกี่ '+it.u+'? (คงเหลือ '+it.s+' '+it.u+')','1');
+ if(raw===null)return;
+ var qty=Number(raw);
+ if(!Number.isFinite(qty)||qty<=0){toast('กรุณาระบุจำนวนที่ขายมากกว่า 0');return}
+ if(qty>Number(it.s)){toast('สต๊อกไม่พอ คงเหลือ '+it.s+' '+it.u);return}
+ await setF(id,'s',Math.round((Number(it.s)-qty)*10)/10,'ขายหน้าร้าน '+qty+' '+it.u);
+}
 function setK(id,ok){var it=itm(id);if(!it)return;
  it.ok=ok?1:0;if(!ok)delete S.cart[id];save();adm();if(onPage(3))vlist();badge();
  toast(ok?('✅ เปิดขาย '+it.n):('⛔ ปิดขาย '+it.n))}
+function htmlSafe(t){return dishEsc(t)}
 function adm(){
  dropBox();
  var box=document.getElementById('adm');if(!box)return;
  var q=(document.getElementById('stkQ')||{}).value||'';
- var ALL=S.V.concat(S.G),L=ALL.slice();
+ var ALL=S.V.concat(S.G).filter(function(x){return !x.archived}),L=ALL.slice();
+ var archived=S.V.concat(S.G).filter(function(x){return x.archived});
+ var archivedPanel=document.getElementById('archivedStockPanel');
+ if(archivedPanel)archivedPanel.innerHTML=archived.length?'<details><summary>🗃️ รายการเลิกขาย '+archived.length+' รายการ (กดเพื่อดูและนำกลับ)</summary>'+archived.map(function(x){return '<div class="row"><span class="grow">'+htmlSafe(x.n)+' ('+htmlSafe(x.u)+')</span><button class="btn gh sm" onclick="restoreStockItem(\''+x.id+'\')">นำกลับมาใช้งาน</button></div>'}).join('')+'</details>':'';
  if(af==='LOW')L=L.filter(function(x){return isShop(x.id)?isLow(x):lowG(x)});
  else if(af==='DROP')L=L.filter(function(x){return !!x.pd});
  else if(af!=='ALL')L=L.filter(function(x){return x.c===af});
@@ -2405,6 +2433,7 @@ function adm(){
    +'<input class="qnum" type="number" min="0" step="0.1" value="'+fmt(x.s)+'" onchange="stkSet(\''+x.id+'\',this.value)">'
    +'<button onclick="stkAdj(\''+x.id+'\',1)">+</button></div>'
    +'<span class="mini">'+x.u+'</span></div>'
+   +'<div style="margin:6px 0 9px"><button class="btn gh sm" onclick="stockCounterSale(\''+x.id+'\')">🏪 ขายหน้าร้าน / ตัดยอด</button><span class="mini" style="margin-left:6px">ปุ่ม +/- จะถามเหตุผลก่อนบันทึก</span></div>'
    +(warn0?'<div class="warn0">⚠️ สต็อกเป็น 0 แต่ยังเปิดขายอยู่ — ลองกดปิดขายไหม?</div>':'')
    +(sp?(
     '<div class="corebox'+(x.core?' on':'')+'">'
@@ -2422,13 +2451,45 @@ function adm(){
     +(x.clr>0?('<div class="mini" style="margin-top:5px;padding-left:29px">ราคาลด <b style="color:var(--rd);font-size:1rem">฿'+x.clr+'</b>'
       +' / '+x.u+' (ลด '+Math.round((1-x.clr/x.p)*100)+'%)</div>'):'')
     +'</div>'):'')
+   +'<div class="row" style="margin-top:8px;gap:7px"><button class="btn gh sm" onclick="editStockInfo(\''+x.id+'\')">✏️ แก้ชื่อ/หน่วย</button><button class="btn r sm" onclick="archiveStockItem(\''+x.id+'\')">🗃️ เลิกขาย</button></div>'
    +'<div class="row nowrap" style="margin-top:7px"><span class="mini">จุดสั่งซื้อ (แจ้งเตือนเมื่อต่ำกว่า)</span>'
    +'<input class="pin2" type="number" min="0" step="0.1" value="'+x.mn+'" onchange="setF(\''+x.id+'\',\'mn\',this.value)"></div>'
    +'</div>'}).join(''):'<div class="emp"><i>🔍</i>ไม่พบรายการ</div>'}
-function setF(id,k,rv){var it=itm(id);if(!it)return;
+function editStockInfo(id){
+ var it=itm(id);if(!it||!cloudUser||!cloudReady)return alert('กรุณาเข้าสู่ระบบคลาวด์ก่อน');
+ var name=prompt('แก้ไขชื่อสินค้า',it.n);if(name===null)return;name=name.trim();
+ if(!name)return alert('ชื่อสินค้าห้ามว่าง');
+ if(S.V.concat(S.G).some(function(x){return x.id!==id&&!x.archived&&x.n.trim()===name}))return alert('ชื่อสินค้าซ้ำ');
+ var unit=prompt('แก้ไขหน่วยนับ (เช่น กก., กำ, ถุง)',it.u);if(unit===null)return;unit=unit.trim();
+ if(!unit)return alert('หน่วยนับห้ามว่าง');
+ it.n=name;it.u=unit;save();adm();biOpts();if(onPage(3))vlist();toast('แก้ไขข้อมูลสินค้าแล้ว')
+}
+function restoreStockItem(id){var it=itm(id);if(!it||!cloudUser||!cloudReady)return alert('กรุณาเข้าสู่ระบบคลาวด์ก่อน');it.archived=false;it.ok=0;save();adm();toast('นำรายการกลับมาแล้ว กรุณาตรวจจำนวนและเปิดขายอีกครั้ง')}
+function archiveStockItem(id){
+ var it=itm(id);if(!it||!cloudUser||!cloudReady)return alert('กรุณาเข้าสู่ระบบคลาวด์ก่อน');
+ if(!confirm('เลิกขาย '+it.n+'? สินค้าจะถูกซ่อน แต่เก็บประวัติและข้อมูลไว้บน Supabase'))return;
+ it.archived=true;it.ok=0;delete S.cart[id];
+ S.restockAdd=S.restockAdd.filter(function(r){return r.id!==id});
+ save();adm();if(onPage(3))vlist();badge();toast('เก็บสินค้าเข้ารายการเลิกขายแล้ว')
+}
+async function setF(id,k,rv,reason){var it=itm(id);if(!it)return;
  var n=parseFloat(String(rv).replace(/,/g,''));
- it[k]=isNaN(n)?0:Math.max(0,n);
- if(it.clr>=it.p)it.clr=0;
+ if(!Number.isFinite(n)||n<0){toast('จำนวนไม่ถูกต้อง');adm();return}
+ if(k==='s'){
+  if(!cloud||!cloudUser||!cloudReady){toast('กรุณาเข้าสู่ระบบผู้ดูแลและรอซิงค์ข้อมูลก่อน');adm();return}
+  if(n===Number(it.s)){adm();return}
+  var note=reason||prompt('เหตุผลการปรับสต๊อก เช่น ขายหน้าร้าน / สินค้าเสีย','ขายหน้าร้าน/ปรับยอด');
+  if(note===null){adm();return}
+  if(!String(note).trim()){toast('กรุณาระบุเหตุผลการปรับสต๊อก');adm();return}
+  try{
+   clearTimeout(cloudTimer);
+   await refreshCloud();
+   var res=await cloud.rpc('adjust_stock_quantity',{p_item_id:id,p_new_quantity:n,p_note:note});
+   if(res.error)throw res.error;
+   await refreshCloud();toast('บันทึกยอดสต๊อกบนคลาวด์แล้ว');return;
+  }catch(e){toast('ปรับสต๊อกไม่สำเร็จ: '+e.message);await refreshCloud();return}
+ }
+ it[k]=n;if(it.clr>=it.p)it.clr=0;
  save();adm();if(onPage(3))vlist();badge()}
 
 /* ========== เพิ่มสินค้าใหม่ ========== */
@@ -3354,6 +3415,7 @@ mobileCartBar.innerHTML='<span><span class="pp-mobile-count" id="ppMobileCartCou
 document.body.append(mobileCartBar);
 mobileCartBar.addEventListener("click",()=>{
   const panel=market.querySelector(".pp-right");
+  if(!page.classList.contains("on"))go(3,null);
   panel.classList.toggle("pp-mobile-open");
   mobileCartBar.hidden=panel.classList.contains("pp-mobile-open");
 });
@@ -3566,7 +3628,7 @@ function visibleItems(){
 
   return S.V.filter(it=>{
 
-    if(it.ok!==1)return false;
+    if(it.ok!==1||it.archived)return false;
 
     if(category!=="all" && it.c!==category)return false;
 
@@ -3796,7 +3858,11 @@ function renderBasket(){
     grid.className="pp-basket-items";
 
 
-    items.forEach(({it,order})=>{
+    let lastGroup="";
+    const groupOf=it=>["G","S","L"].includes(it.c)?0:it.c==="P"?1:it.c==="D"?2:3;
+    items.slice().sort((a,b)=>groupOf(a.it)-groupOf(b.it)).forEach(({it,order})=>{
+      const group=["🥬 ผักสด","🥩 เนื้อสัตว์/ไข่","🧂 ของแห้งและเครื่องปรุง","📦 อื่น ๆ"][groupOf(it)];
+      if(group!==lastGroup){const h=document.createElement("h4");h.className="pp-group-heading";h.textContent=group;grid.append(h);lastGroup=group;}
 
       const tile=document.createElement("div");
 
@@ -4249,6 +4315,7 @@ function armDrag(){
 
 $("ppShelf").addEventListener("pointerdown",e=>{
 
+  if(matchMedia("(max-width:600px)").matches)return;
   const source=e.target.closest("[data-product]");
 
   if(!source || e.button!==0)return;
@@ -4389,6 +4456,18 @@ window.addEventListener("pointercancel",()=>{
 
 $("ppShelf").addEventListener("click",e=>{
 
+  if(matchMedia("(max-width:600px)").matches){
+    const source=e.target.closest("[data-product]");if(!source)return;
+    const it=itm(source.dataset.product);if(!it||it.ok!==1)return;
+    const dlg=document.createElement("dialog");dlg.className="pp-mobile-order";
+    const title=document.createElement("h3");title.textContent=it.n+" · "+currency(pz(it))+"/"+it.u;dlg.append(title);
+    const label=document.createElement("p");label.textContent="ตามจำนวนเงิน";dlg.append(label);
+    [5,10,15,20].forEach(n=>{const btn=document.createElement("button");btn.textContent=n+" บาท";btn.disabled=!(pz(it)>0);btn.onclick=()=>{moneyAdd(it.id,n);dlg.close()};dlg.append(btn)});
+    const wt=document.createElement("p");wt.textContent="ตามน้ำหนัก / จำนวน ("+it.u+")";dlg.append(wt);
+    const input=document.createElement("input");input.type="number";input.min="0.1";input.step="0.1";input.value=S.cart[it.id]?.q||0.5;dlg.append(input);
+    const add=document.createElement("button");add.textContent="เพิ่มลงตะกร้า";add.onclick=()=>{if(input.checkValidity()&&Number(input.value)>0){wSet(it.id,input.value);dlg.close()}else input.reportValidity()};dlg.append(add);
+    const cancel=document.createElement("button");cancel.textContent="ยกเลิก";cancel.onclick=()=>dlg.close();dlg.append(cancel);dlg.addEventListener("close",()=>dlg.remove());document.body.append(dlg);dlg.showModal();return;
+  }
   /* Keyboard and assistive-technology activation. */
 
   if(e.detail!==0)return;
@@ -4563,7 +4642,7 @@ $("ppCancelHeld").onclick=e=>{
 let panelDrag=null;
 const panelHandle=$("ppDragHandle");
 panelHandle.addEventListener("pointerdown",e=>{
-  if(e.target.closest("button"))return;
+  if(matchMedia("(max-width:600px)").matches||e.target.closest("button"))return;
   const panel=panelHandle.closest(".pp-right");
   const rect=panel.getBoundingClientRect();
   panelDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};
