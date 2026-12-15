@@ -713,7 +713,7 @@ body.pp-mode{
 .pp-mobile-order button{padding:10px;margin:3px;border:1px solid #b7d5b7;border-radius:8px;background:#e8f4e8;color:#245c32}
 .pp-mobile-order input{width:100%;padding:10px;border:1px solid #aaa;border-radius:8px}
 @media(max-width:600px){body{padding-bottom:165px!important}#ppMarket .pp-right.pp-mobile-open{left:8px!important;right:8px!important;top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}.pp-product{touch-action:pan-y!important}}
-</style></head>
+</style><style>#p3>#ppLegacyShelfTitle,#p3>#vfilters,#p3>#vlist{display:none!important}.pp-basket-items,.pp-right{overflow-anchor:none}</style></head>
 <body>
 
 <header>
@@ -908,7 +908,7 @@ body.pp-mode{
   <div class="f2"><div><button class="btn b" onclick="budgetMode()">💵 สั่งตามงบ</button></div>
     <div><button class="btn o" onclick="toLine()">💬 ส่งรายการที่ติ๊กเข้า LINE</button></div></div>
   <button class="btn gh" onclick="clearCart()">🧹 ล้างตะกร้า</button>
-  <h2>📋 เลือกผักที่ร้านมีขาย</h2>
+  <h2 id="ppLegacyShelfTitle">📋 เลือกผักที่ร้านมีขาย</h2>
   <div id="vfilters"></div>
   <div id="vlist"></div>
   <div class="aff-slide-wrap">
@@ -3825,6 +3825,9 @@ function renderBasket(){
   const liner=$("ppLiner");
 
   const focused=document.activeElement;
+  const signature=JSON.stringify(items.map(({it,order})=>[it.id,it.n,it.u,it.c,it.p,it.clr,order.q,mode[it.id]||"weight",prepOf(it.id)]));
+  if(liner.dataset.renderSignature===signature){$("ppCancelHeld").disabled=!held;$("ppUndo").disabled=!history.length;return;}
+  liner.dataset.renderSignature=signature;
 
   const focusId=liner.contains(focused)?focused.dataset.id:null;
 
@@ -3832,6 +3835,12 @@ function renderBasket(){
 
   $("ppCancelHeld").disabled=!held;
 
+  const panel=liner.closest(".pp-right");
+  const oldGrid=liner.querySelector(".pp-basket-items");
+  const scrollGrid=oldGrid?.scrollTop||0, scrollPanel=panel?.scrollTop||0;
+  const oldTile=focused?.closest(".pp-basket-item");
+  const anchorId=oldTile?.dataset.productId;
+  const anchorTop=oldTile?.getBoundingClientRect().top;
   liner.replaceChildren();
 
 
@@ -3867,6 +3876,7 @@ function renderBasket(){
       const tile=document.createElement("div");
 
       tile.className="pp-basket-item";
+      tile.dataset.productId=it.id;
 
       tile.append(produce(it));
 
@@ -3951,6 +3961,7 @@ function renderBasket(){
       [["weight","⚖️ น้ำหนัก"],["money","💰 จำนวนเงิน"]].forEach(([value,label])=>{
         const modeButton=document.createElement("button");
         modeButton.type="button";
+        modeButton.dataset.id=it.id;modeButton.dataset.action="mode-"+value;
         modeButton.textContent=label;
         modeButton.classList.toggle("on",(mode[it.id]||"weight")===value);
         if(value==="money")modeButton.classList.add("money");
@@ -3969,11 +3980,12 @@ function renderBasket(){
         [5,10,15,20].forEach(amountValue=>{
           const moneyButton=document.createElement("button");
           moneyButton.type="button";
+          moneyButton.dataset.id=it.id;moneyButton.dataset.action="money-"+amountValue;
           moneyButton.textContent=amountValue+" บาท";
           moneyButton.addEventListener("click",e=>{
             e.stopPropagation();
             moneyAdd(it.id,amountValue);
-            renderBasket();
+            mode[it.id]="money";
           });
           moneyRow.append(moneyButton);
         });
@@ -4057,9 +4069,13 @@ function renderBasket(){
 
     if(next)next.focus({preventScroll:true});
 
-    else $("ppBasket").focus({preventScroll:true});
+    else if(anchorId){const tile=[...liner.querySelectorAll(".pp-basket-item")].find(t=>t.dataset.productId===anchorId);tile?.querySelector("button")?.focus({preventScroll:true});}
 
   }
+  const newGrid=liner.querySelector(".pp-basket-items");
+  if(newGrid)newGrid.scrollTop=scrollGrid;
+  if(panel)panel.scrollTop=scrollPanel;
+  if(anchorId&&Number.isFinite(anchorTop)&&newGrid){const tile=[...newGrid.querySelectorAll(".pp-basket-item")].find(t=>t.dataset.productId===anchorId);if(tile){const delta=tile.getBoundingClientRect().top-anchorTop;newGrid.scrollTop+=delta;}}
 
 }
 
