@@ -822,7 +822,7 @@ body.pp-mode{
       <div class="sub" id="mcost">ต้นทุน ฿0</div>
       <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">
         <button class="btn gh sm" style="padding:4px 8px;font-size:.7rem;background:#fff;color:var(--g);border:none" onclick="rand()">🎲 สุ่ม 2</button>
-        <button class="btn gh sm" style="padding:4px 8px;font-size:.7rem;background:rgba(255,255,255,.2);color:#fff;border:none" onclick="refreshSlides()">🔄 สุ่มใหม่</button>
+        
         <button class="btn gh sm" style="padding:4px 8px;font-size:.7rem;background:rgba(255,255,255,.2);color:#fff;border:none" onclick="clearSel()">🧹 ล้าง</button>
       </div>
     </div>
@@ -834,7 +834,7 @@ body.pp-mode{
     </div>
   </div>
   <div class="slwrap">
-    <div class="slhd"><b>⭐ เมนูแนะนำวันนี้</b></div>
+    <div class="slhd" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>⭐ เมนูแนะนำวันนี้</b><button class="btn gh sm" onclick="refreshSlides()">🔄 สุ่มใหม่</button></div>
     <div class="slider" id="slider"></div><div class="dots" id="dots"></div>
   </div>
   <div class="wchips"><div class="flab">🍳 ประเภทอาหาร · แตะรูปเพื่อดูสูตร</div><div id="mcat" style="display:contents"></div></div>
@@ -854,6 +854,7 @@ body.pp-mode{
 
 <!-- 2 แผนซื้อ -->
 <section id="p2" class="page">
+  <div class="card"><b>📋 เช็กลิสต์แผนซื้อ</b><div class="mini">ติ๊กรายการที่มีอยู่แล้วหรือซื้อครบแล้ว เพื่อดูว่าต้องซื้ออะไรเพิ่ม ใช้เดินซื้อเองหรือส่งรายการที่เหลือไปหน้าสั่งผักได้</div></div>
   <details class="card scale-opts">
     <summary><span>⚙️ ปรับขนาดสูตร <span style="font-weight:400">(ตัวเลือกเสริม)</span></span><span class="scale-current" id="scaleCurrent">สูตรปกติ ×1</span></summary>
     <div class="scale-hint">เลือกเมื่ออยากทำมากกว่าสูตรปกติ ระบบจะคูณปริมาณวัตถุดิบในแผนซื้อให้</div>
@@ -1955,6 +1956,7 @@ function bom(){
    +'<div class="emp"><i>✅</i>ไม่มีรายการที่ต้องซื้อเพิ่มแล้ว'
    +(S.hid.length?('<br><span class="mini">ซ่อน '+S.hid.length+' รายการ</span>'):'')+'</div>'
    +(S.hid.length?'<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>':'');
+  box.innerHTML+='<button class="btn gh" onclick="clearSel()">🧹 ล้างเมนูที่เลือก</button>';
   return}
  var rows=keys.map(function(i){
   var it=itm(i),q=need[i],buy=buyOf(i,q);
@@ -1977,18 +1979,18 @@ function bom(){
   +(S.hid.length?(' · 🗑️ ลบไป '+S.hid.length):'')+'</div>'
   +'<div class="pbar"><div style="width:'+(rows.length?(pk/rows.length*100):0)+'%"></div></div>'
   +'<div class="sub">ติ๊ก ☑ หน้ารายการที่มีของพอแล้ว '+pk+'/'+rows.length+' รายการ</div></div>'
-  +'<div class="card mini">💡 <b>ระบบตั้งต้นให้ต้องซื้อเต็มจำนวน</b> ติ๊ก ☑ หน้ารายการที่<b>มีของพอแล้ว</b> แล้วกดปุ่มแดงด้านล่างเพื่อลบออกจากการสั่งซื้อ</div>';
+  +'<div class="card mini">💡 <b>ระบบตั้งต้นให้ต้องซื้อเต็มจำนวน</b> ติ๊ก ☑ หน้ารายการที่<b>มีของพอแล้ว</b> หรือเมื่อซื้อครบแล้ว หากต้องการซ่อนรายการที่ติ๊ก ให้กดปุ่มนำรายการออกด้านบน</div>';
+ h+='<div class="basket-actions">'
+  +'<button class="btn gh" onclick="tickEnough()">☑️ ติ๊กทั้งหมดว่ามีของพอแล้ว</button>'
+  +'<button class="btn ghr" onclick="delPicked()">🗑️ นำรายการที่มีของแล้วออกจากแผนซื้อ'+(pk?(' ('+pk+')'):'')+'</button>'
+  +(S.hid.length?('<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>'):'')+'</div>';
  h+='<div class="basket-intro"><b>🧺 ตะกร้าวัตถุดิบจากสูตรอาหาร</b><span>แยกตามประเภทสินค้า</span></div>';
  Object.keys(ALLCAT).forEach(function(k){if(!gr[k]||!gr[k].length)return;
   var gs=gr[k].reduce(function(a,r){return a+r.cost},0);
   h+='<div class="basket-group"><div class="basket-head"><b>'+ALLCAT[k]+'</b><span>'+gr[k].length+' รายการ · ฿'+gs.toFixed(0)+'</span></div>';
   h+='<div class="basket-items">'+gr[k].map(bomCard).join('')+'</div></div>'});
- h+='<div class="basket-actions"><div class="mini"><b>จัดการรายการในแผนซื้อ</b> · เลือกว่ามีของแล้ว หรือนำรายการที่ต้องซื้อไปหน้าสั่งผัก</div>'
-  +'<button class="btn gh" onclick="tickEnough()">☑️ ติ๊กทั้งหมดว่ามีของพอแล้ว</button>'
-  +'<button class="btn ghr" onclick="delPicked()">🗑️ นำรายการที่มีของแล้วออกจากแผนซื้อ'+(pk?(' ('+pk+')'):'')+'</button>'
-  +(S.hid.length?('<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>'):'')
-  +'<button class="btn" onclick="toCart()">🛒 ใส่รายการลงตะกร้าหน้าสั่งผัก</button>'
-  +'<button class="btn gh" onclick="bomLine()">💬 ส่งสรุปแผนซื้อเข้า LINE</button>'
+ h+='<div class="basket-actions">'
+  +'<button class="btn" onclick="toCart()">🛒 สั่งผักใส่ตะกร้า</button>'
   +'<button class="btn gh" onclick="clearSel()">🧹 ล้างเมนูที่เลือก</button></div>';
  box.innerHTML=h}
 function toCart(){var need=needMap(),n=0;
