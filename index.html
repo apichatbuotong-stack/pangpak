@@ -880,7 +880,7 @@ body.pp-mode{
     <div class="slider" id="vslider"></div><div class="dots" id="vdots"></div>
   </div>
   <div class="card" id="buyerOrderPanel"><div class="nm">👤 ข้อมูลผู้สั่งซื้อ</div>
- <div class="mini" id="buyerAuthStatus">กรุณาเข้าสู่ระบบคลาวด์เพื่อบันทึกประวัติคำสั่งซื้อ</div>
+ <div class="mini" id="buyerAuthStatus">ระบุชื่อแล้วสั่งซื้อได้เลย ไม่ต้องเข้าสู่ระบบ</div>
  <div class="f"><label>ชื่อผู้สั่ง (แสดงในข้อความ LINE)</label><input id="orderBuyerName" placeholder="ชื่อผู้สั่งซื้อ" autocomplete="name"></div>
  <div class="mini">LINE Login ต้องตั้งค่า LINE Developers เพิ่มเติม ตอนนี้ระบบยังไม่สามารถยืนยันตัวตน LINE หรือทราบว่าใครเป็นผู้ส่งข้อความจริงได้</div>
  <button class="btn gh sm" onclick="saveBuyerProfile()">💾 บันทึกชื่อผู้สั่ง</button>
@@ -1532,7 +1532,7 @@ function go(n,el){
  window.scrollTo(0,0);stopSlide();stopVSlide();
  if(n===1)startSlide();
  if(n===2){sclUI();bom()}
- if(n===3){vslidePick();vslideRender();startVSlide();cartList();vfilters();vlist()}
+ if(n===3){if(typeof cloudUser!=='undefined'&&!cloudUser)refreshPublicCatalog();vslidePick();vslideRender();startVSlide();cartList();vfilters();vlist()}
  if(n===4){draw()}
  if(n===5){shopCatUI();shopList()}
  if(n===6){acat();adm()}
@@ -1880,7 +1880,7 @@ function delPicked(){
    S.done=S.done.filter(function(id){return picked.indexOf(id)===-1});
    save();bom();toast('🗑️ ลบ '+picked.length+' รายการแล้ว')})}
 function restoreHid(){
- if(!S.hid.length)return;
+ if(!S.hid.length){toast('ยังไม่มีรายการที่ซ่อน');return}
  ask('↩️ คืนรายการที่ลบ','คืนรายการที่ลบไปแล้ว '+S.hid.length+' รายการ กลับเข้าแผนซื้อ?',function(){
   S.hid=[];save();bom();toast('↩️ คืนรายการแล้ว')})}
 function bomCard(r){
@@ -1955,7 +1955,7 @@ function bom(){
   box.innerHTML=profitOverview(estEmpty,0)
    +'<div class="emp"><i>✅</i>ไม่มีรายการที่ต้องซื้อเพิ่มแล้ว'
    +(S.hid.length?('<br><span class="mini">ซ่อน '+S.hid.length+' รายการ</span>'):'')+'</div>'
-   +(S.hid.length?'<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>':'');
+   +'<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>';
   box.innerHTML+='<button class="btn gh" onclick="clearSel()">🧹 ล้างเมนูที่เลือก</button>';
   return}
  var rows=keys.map(function(i){
@@ -1983,7 +1983,7 @@ function bom(){
  h+='<div class="basket-actions">'
   +'<button class="btn gh" onclick="tickEnough()">☑️ ติ๊กทั้งหมดว่ามีของพอแล้ว</button>'
   +'<button class="btn ghr" onclick="delPicked()">🗑️ นำรายการที่มีของแล้วออกจากแผนซื้อ'+(pk?(' ('+pk+')'):'')+'</button>'
-  +(S.hid.length?('<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>'):'')+'</div>';
+  +'<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน ('+S.hid.length+')</button>'+'</div>';
  h+='<div class="basket-intro"><b>🧺 ตะกร้าวัตถุดิบจากสูตรอาหาร</b><span>แยกตามประเภทสินค้า</span></div>';
  Object.keys(ALLCAT).forEach(function(k){if(!gr[k]||!gr[k].length)return;
   var gs=gr[k].reduce(function(a,r){return a+r.cost},0);
@@ -2202,8 +2202,10 @@ function budgetMode(){askVal('💵 สั่งตามงบ','ระบุง
  vlist();cartList();badge();save();
  say('💵 จัดชุดผักในงบ ฿'+b,'ใช้ไป ฿'+(b-left).toFixed(0)+'\nเหลือ ฿'+left.toFixed(0)
   +'\nได้ '+Object.keys(S.cart).length+' รายการ')})}
+var orderBusy=false;
 async function toLine(){
- if(!cloud||!cloudUser){toast('กรุณาเข้าสู่ระบบคลาวด์ก่อนสั่งซื้อ');return}
+ if(orderBusy)return;
+ if(!cloud){toast('ระบบร้านค้ายังไม่พร้อม');return}
  var buyer=(document.getElementById('orderBuyerName').value||'').trim();
  if(!buyer){toast('กรุณาระบุชื่อผู้สั่งซื้อ');document.getElementById('orderBuyerName').focus();return}
  var ids=Object.keys(S.cart).filter(function(id){return lineIsPicked(id)});
@@ -2218,20 +2220,33 @@ async function toLine(){
   groups[store].total+=cost;grandTotal+=cost;
  });
  if(!items.length)return;
+ var shopItems=items.filter(x=>isShop(x.id)&&x.store==='แผงผักตลาดศรีเมือง');
+ orderBusy=true;
  var btn=document.querySelector('button[onclick="toLine()"]');if(btn)btn.disabled=true;
  try{
-  var orderId=crypto.randomUUID();
-  var result=await cloud.from('purchase_orders').insert({id:orderId,user_id:cloudUser.id,buyer_name:buyer,items:items,total:grandTotal,status:'prepared'});
-  if(result.error)throw result.error;
+  var key=JSON.stringify([buyer,items]);
+  var pending=JSON.parse(localStorage.getItem(LS+'_pending_order')||'null');
+  if(pending&&pending.key!==key)throw Error('มีคำสั่งซื้อก่อนหน้าที่ยังไม่ทราบผล กรุณาตรวจสอบรายการเดิมก่อน');
+  var orderId=pending?pending.id:crypto.randomUUID();
+  if(shopItems.length){
+   clearTimeout(cloudTimer);
+   localStorage.setItem(LS+'_pending_order',JSON.stringify({key:key,id:orderId}));
+   var result=await cloud.rpc('place_stock_order',{p_buyer:buyer,p_items:shopItems.map(x=>({id:x.id,quantity:x.quantity})),p_request_id:orderId});
+   if(result.error){if(result.error.code==='P0001')localStorage.removeItem(LS+'_pending_order');throw result.error;}
+  }
   var message='เลขที่คำสั่งซื้อ '+orderId.slice(0,8)+'\nรายการสั่งซื้อหลายร้าน\nวันที่ '+today()+'\nผู้สั่ง: '+buyer+'\n';
   Object.keys(groups).forEach(function(store){var group=groups[store];message+='\nร้าน: '+store+'\n';group.rows.forEach(function(row,index){message+=(index+1)+'. '+row.text+'\n'});message+='รวมร้านนี้ ฿'+group.total.toFixed(0)+'\n'});
   message+='\nรวมทั้งหมด ฿'+grandTotal.toFixed(0);
   // Mark as prepared locally; do not claim LINE delivery because a share URL cannot confirm it.
   ids.forEach(function(id){S.sentLine[id]={prepared:1,date:new Date().toLocaleString('th-TH'),orderId:orderId};S.linePick[id]=0});
-  save();cartList();await refreshOrderHistory();sendLine(message);
+  ids.forEach(function(id){delete S.cart[id];delete S.linePick[id];delete S.buyStore[id]});
+  localStorage.setItem(LS,JSON.stringify({...S,auth:0}));
+  localStorage.removeItem(LS+'_pending_order');
+  if(cloudUser)await refreshCloud();else await refreshPublicCatalog();
+  cartList();badge();if(cloudUser)await refreshOrderHistory();sendLine(message);
   toast('บันทึกคำสั่งซื้อแล้ว กรุณาเลือกผู้รับใน LINE และกดส่ง');
  }catch(e){console.error(e);alert('บันทึกคำสั่งซื้อไม่สำเร็จ: '+e.message+'\nยังไม่ได้เปิด LINE กรุณาลองใหม่')}
- finally{if(btn)btn.disabled=false}
+ finally{orderBusy=false;if(btn)btn.disabled=false}
 }
 
 /* ========== 4 ป้าย ========== */
@@ -2966,9 +2981,9 @@ async function loadBuyerProfile(){
  buyerStatus('เข้าสู่ระบบ Supabase: '+cloudUser.email+' (ยังไม่ได้เชื่อม LINE Login)');
 }
 async function saveBuyerProfile(){
- if(!cloud||!cloudUser)return alert('กรุณาเข้าสู่ระบบคลาวด์ก่อน');
  const name=(document.getElementById('orderBuyerName').value||'').trim();
  if(!name)return alert('กรุณากรอกชื่อผู้สั่ง');
+ localStorage.setItem(LS+'_buyer_name',name);if(!cloudUser){toast('บันทึกชื่อในเครื่องแล้ว');return}
  const {error}=await cloud.from('buyers').upsert({user_id:cloudUser.id,display_name:name},{onConflict:'user_id'});
  if(error)return alert('บันทึกชื่อไม่สำเร็จ: '+error.message);
  toast('บันทึกชื่อผู้สั่งเรียบร้อย');
@@ -3066,6 +3081,28 @@ async function uploadStock(){
 }
 function scheduleCloudSave(){if(!cloudReady||!cloudUser||cloudLoading)return;
  clearTimeout(cloudTimer);cloudTimer=setTimeout(uploadStock,900)}
+let publicCatalogTimer=null,publicCatalogReady=false;
+async function refreshPublicCatalog(){
+ if(!cloud||cloudUser){publicCatalogReady=false;return false}
+ publicCatalogReady=false;
+ const {data,error}=await cloud.from('store_catalog').select('id,kind,data');
+ if(error){cloudStatus('⚠️ โหลดสินค้าสาธารณะไม่สำเร็จ: '+error.message);return false}
+ const rows=Array.isArray(data)?data:[];
+ // Replace the cached catalog even when the store has zero active products.
+ // This prevents an old local stock snapshot from appearing orderable.
+ S.V=rows.filter(r=>r.kind==='vegetable').map(r=>r.data);
+ S.G=rows.filter(r=>r.kind==='grocery').map(r=>r.data);
+ localStorage.setItem(LS,JSON.stringify({...S,auth:0}));
+ try{adm();vlist();cartList();badge()}catch(e){console.warn(e)}
+ publicCatalogReady=true;
+ cloudStatus('☁️ สต๊อกล่าสุดสำหรับลูกค้า '+rows.length+' รายการ');
+ return true;
+}
+function startPublicCatalogRefresh(){
+ if(publicCatalogTimer)clearInterval(publicCatalogTimer);
+ refreshPublicCatalog();
+ publicCatalogTimer=setInterval(refreshPublicCatalog,30000);
+}
 async function refreshCloud(){
  if(!cloud||!cloudUser)return;
  clearTimeout(cloudTimer);cloudReady=false;cloudLoading=true;cloudStatus('☁️ กำลังโหลดข้อมูล...');
@@ -3225,8 +3262,9 @@ if(cloud)cloud.auth.onAuthStateChange((_event,session)=>{
  if(next?.id===cloudUser?.id)return;
  cloudUser=next;cloudReady=false;
  cloudStatus(cloudUser?'☁️ เข้าสู่ระบบแล้ว: '+cloudUser.email:'☁️ ยังไม่เชื่อมต่อ');
- if(cloudUser){setTimeout(refreshCloud,0);setTimeout(loadBuyerProfile,0);setTimeout(refreshOrderHistory,0);setTimeout(refreshDishes,0)}else{buyerStatus('ยังไม่เข้าสู่ระบบคลาวด์');const h=document.getElementById('orderHistory');if(h)h.textContent='กรุณาเข้าสู่ระบบคลาวด์'}
+ if(cloudUser){if(publicCatalogTimer)clearInterval(publicCatalogTimer);setTimeout(refreshCloud,0);setTimeout(loadBuyerProfile,0);setTimeout(refreshOrderHistory,0);setTimeout(refreshDishes,0)}else{startPublicCatalogRefresh();buyerStatus('สั่งซื้อได้โดยไม่ต้องเข้าสู่ระบบ');const h=document.getElementById('orderHistory');if(h)h.textContent='กรุณาเข้าสู่ระบบคลาวด์'}
 });
+if(cloud)cloud.auth.getSession().then(({data})=>{if(!data.session)startPublicCatalogRefresh()}).catch(console.warn);
 setTimeout(refreshDishes,0);
 </script>
 <script>
