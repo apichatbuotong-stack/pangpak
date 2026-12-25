@@ -2,7 +2,9 @@ var STORES={bigc:{n:'Big C',ic:'🔵',cls:'sh-bigc',dl:'ส่งใน 2 ชม
  s711:{n:'7-Eleven',ic:'🟢',cls:'sh-711',dl:'7Delivery ส่งใน 30 นาที',u:'https://www.7eleven.co.th'},
  makro:{n:'Makro',ic:'🔴',cls:'sh-makro',dl:'ซื้อยกลัง ราคาส่ง',u:'https://www.makro.pro'}};
 var SCAT={sauce:'🧂 เครื่องปรุง',pack:'📦 บรรจุภัณฑ์',tool:'🔪 อุปกรณ์ครัว',dry:'🌾 ของแห้ง'};
-var SHOP=[
+SCAT.other='อื่น ๆ';
+var SHOP=[];
+var partnerSuggestionsData=[
 {id:'a01',n:'น้ำปลาแท้ ตราทิพรส 700ml',c:'sauce',st:'bigc',ic:'🧂',p:45,hot:1,note:'ใช้บ่อยสุดในร้านกับข้าว'},
 {id:'a03',n:'ซอสหอยนางรม แม่ครัว 600g',c:'sauce',st:'bigc',ic:'🦪',p:52,hot:1,note:'ผัดผักขาดไม่ได้'},
 {id:'a04',n:'น้ำมันปาล์ม 1L ยกลัง 12 ขวด',c:'sauce',st:'makro',ic:'🫗',p:588,hot:1,note:'ถูกกว่าซื้อปลีก 18%'},

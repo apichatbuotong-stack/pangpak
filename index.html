@@ -10,7 +10,8 @@
 
 <link rel="stylesheet" id="pp-mobile-cart-styles" href="css/mobile-cart.css">
 
-<link rel="stylesheet" href="css/checklist.css"><link rel="stylesheet" href="css/basket.css"></head>
+<link rel="stylesheet" href="css/checklist.css"><link rel="stylesheet" href="css/basket.css"><link rel="stylesheet" href="css/affiliate.css">
+</head>
 <body>
 
 <header>
@@ -45,7 +46,7 @@
     <a onclick="adminGo(8)">🏷️ เช็คราคาแม่ค้า &amp; จอง</a>
     <a onclick="adminGo(13)">📦 วิเคราะห์รายการซื้อเข้าร้าน</a>
     <a onclick="adminGo(10)">💰 วิเคราะห์กำไรต่อเมนู</a>
-    <a onclick="adminGo(11)">📊 รายงานค่าคอมมิชชัน</a>
+    <a onclick="adminGo(11)">🔗 จัดการลิงก์ Affiliate</a>
     <div class="dhd">ระบบ</div>
     <a onclick="camInfo()">📷 สถานะกล้อง</a>
     <a onclick="exportJSON()">⬇️ สำรองข้อมูล</a>
@@ -141,11 +142,11 @@
     <button class="morebtn" id="moreBtn" onclick="toggleMore()">ดูทั้งหมด ▾</button></div>
     <div id="mflt" style="display:contents"></div></div>
   <div id="mlist"></div>
-  <div class="aff-slide-wrap">
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider1"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -158,11 +159,11 @@
     <div class="wchips" id="scl" style="margin:6px 0 0"></div>
   </details>
   <div id="bom"></div>
-  <div class="aff-slide-wrap">
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider2"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -209,11 +210,11 @@
   <h2 id="ppLegacyShelfTitle">📋 เลือกผักที่ร้านมีขาย</h2>
   <div id="vfilters"></div>
   <div id="vlist"></div>
-  <div class="aff-slide-wrap">
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider3"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -240,11 +241,11 @@
   <h2>🤖 AI Image Prompt</h2>
   <pre id="ai">กดสร้างป้ายเพื่อสร้าง Prompt</pre>
   <button class="btn gh" onclick="cp('ai')">📋 คัดลอก Prompt</button>
-  <div class="aff-slide-wrap">
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider4"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -257,12 +258,12 @@
   </div>
   <div class="wchips" id="shopCat"></div>
   <div class="wchips" id="shopStore"></div>
-  <div id="shopList"></div>
-  <div class="aff-slide-wrap">
+  <p class="mini" id="partnerDisclosure" hidden>โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันจากการซื้อผ่านลิงก์ โปรดตรวจราคาและเงื่อนไขที่ร้านปลายทาง</p><div id="shopList"></div>
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider5"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -297,11 +298,11 @@
   </div>
   <div class="wchips" id="acat"></div>
   <div id="adm"></div><div id="archivedStockPanel" class="card"></div>
-  <div class="aff-slide-wrap">
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider6"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -322,11 +323,11 @@
     <button class="btn" onclick="saveBuy()">💾 บันทึก &amp; อัปเดตราคาซื้อ</button>
   </div>
   <h2>📜 ประวัติการซื้อเข้า</h2><div class="card mini" id="purchaseCloudStatus">☁️ กรุณาเข้าสู่ระบบคลาวด์เพื่อซิงค์ประวัติและรูป</div><button class="btn gh" onclick="importLegacyPurchases()">⬆️ นำเข้าประวัติซื้อเข้าเก่าจากเครื่องนี้</button><div id="bilist"></div>
-  <div class="aff-slide-wrap">
+  <div class="aff-slide-wrap" hidden>
     <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
     <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
     <div class="aff-slide" id="affSlider7"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">ลิงก์พันธมิตร — คุณไม่เสียค่าใช้จ่ายเพิ่ม</div>
+    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
   </div>
 </section>
 
@@ -381,7 +382,31 @@
 
 <!-- 11 ค่าคอม -->
 <section id="p11" class="page">
-  <h2>📊 รายงานค่าคอมมิชชัน</h2><div id="affRep"></div>
+  <h2>🔗 จัดการลิงก์ Affiliate</h2><div id="affRep" class="card" role="status"></div>
+  <div id="partnerPanel" hidden>
+    <form id="partnerForm" class="card">
+      <h3 id="partnerTitle">เพิ่มลิงก์สินค้า</h3>
+      <p class="mini">ใช้ลิงก์ที่ออกให้บัญชี Affiliate ของคุณ ตรวจปลายทางและรหัสติดตามก่อนเผยแพร่ ไม่ต้องใส่รหัสผ่านหรือคีย์ลับ</p>
+      <div class="f2">
+        <label>ร้านค้า<select name="store"><option value="s711">7-Eleven</option><option value="makro">Makro</option><option value="bigc">Big C</option></select></label>
+        <label>หมวด<select name="category"></select></label>
+      </div>
+      <label>ชื่อสินค้า<input name="title" required maxlength="120" list="partnerSuggestions" placeholder="เช่น น้ำมันพืช 1 ลิตร"></label>
+      <datalist id="partnerSuggestions"></datalist>
+      <label>ราคาโดยประมาณ (บาท) · เว้นว่างได้<input name="price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
+      <label>ลิงก์ Affiliate ของสินค้า<input name="url" type="url" required maxlength="4096" placeholder="https://" autocomplete="off"></label>
+      <a id="partnerPreview" target="_blank" rel="noopener sponsored" hidden></a>
+      <label><input type="checkbox" name="featured"> แสดงก่อนในแถบแนะนำ</label>
+      <label><input type="checkbox" name="active"> เผยแพร่ให้ลูกค้าเห็น</label>
+      <div class="f2"><button class="btn" id="partnerSave">บันทึก</button><button type="reset" class="btn gh">เริ่มใหม่</button></div>
+      <div role="status" id="partnerStatus"></div>
+    </form>
+    <div class="card"><b>คลิกสะสมรายลิงก์</b>
+      <p class="mini">รวมการคลิกซ้ำ ไม่ใช่ยอดซื้อหรือรายได้ ตรวจยอดที่อนุมัติและการจ่ายเงินในระบบ Affiliate ของแต่ละร้าน หากเปลี่ยนสินค้าให้สร้างรายการใหม่เพื่อแยกสถิติ</p>
+      <button class="btn gh sm" onclick="affRep()">อัปเดตสถิติ</button>
+      <div id="partnerRows"></div>
+    </div>
+  </div>
 </section>
 
 <!-- 12 สรุปราคาซื้อขายและกำไร -->
@@ -534,6 +559,7 @@
 <script src="services/receipts.js"></script>
 <script src="services/stock.js"></script>
 <script src="modules/dishes.js"></script>
+<script src="services/affiliate.js"></script>
 <script src="services/auth.js"></script>
 <script src="modules/market.js"></script>
 </body>

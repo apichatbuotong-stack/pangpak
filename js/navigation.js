@@ -32,6 +32,7 @@ function go(n, el) {
     draw();
   }
   if (n === 5) {
+    loadPartners();
     shopCatUI();
     shopList();
   }

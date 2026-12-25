@@ -53,6 +53,7 @@ with sync_playwright() as p:
                 assert page.evaluate('!previewOnly && cloud===null')
                 calls=page.evaluate(Path('tests/live.js').read_text())
                 assert calls==['place_stock_order','share','login','adjust_stock_quantity','update'],calls
+                assert page.evaluate(Path('tests/affiliate.js').read_text())
             assert not errors,errors
             print(w,file,'14 pages and reload OK')
             page.close()

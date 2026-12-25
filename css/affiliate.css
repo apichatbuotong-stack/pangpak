@@ -1,0 +1,47 @@
+.aff-slide-wrap[hidden],
+#partnerPanel[hidden],
+#partnerPreview[hidden] {
+  display: none !important;
+}
+#partnerForm label {
+  display: block;
+  margin: 12px 0;
+  font-weight: 600;
+}
+#partnerForm input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+#partnerPreview,
+#partnerStatus {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #206443;
+  margin: 10px 0;
+}
+#partnerRows .prow,
+.partner-link {
+  gap: 10px;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid #dae7dc;
+}
+#partnerRows .grow,
+.partner-link .grow {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.partner-link {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+}
+.partner-link .btn,
+#partnerRows .btn {
+  width: auto;
+  flex-shrink: 0;
+}
+#partnerDisclosure {
+  padding: 10px;
+}

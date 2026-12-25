@@ -50,6 +50,8 @@ if (cloud)
     resetStockSync();
     publicCatalogReady = false;
     cloudUser = next;
+    resetPartnerPanel();
+    if(onPage(11))setTimeout(affRep,0);
     cloudReady = false;
     cloudStatus(cloudUser ? '☁️ เข้าสู่ระบบแล้ว: ' + cloudUser.email : '☁️ ยังไม่เชื่อมต่อ');
     if (cloudUser) {
