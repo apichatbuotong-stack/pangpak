@@ -78,7 +78,7 @@ function addBuy(id, q, p, s, ph) {
     ph: ph || 0,
   });
   if (S.buys.length > 150) S.buys.length = 150;
-  save();
+  saveStock(id);
   badge();
   return { it: it, oldBuy: oldBuy, buyPrice: p };
 }
@@ -233,7 +233,8 @@ function delBuy(i) {
       var it = itm(b.id);
       if (it) it.s = Math.max(0, Math.round((it.s - b.q) * 100) / 100);
       S.buys.splice(i, 1);
-      save();
+      if (it) saveStock(b.id);
+      else save();
       biList();
       badge();
       if (onPage(9)) restock();

@@ -1,5 +1,4 @@
 function save() {
-  if (window.stockCloudReady && !previewOnly) scheduleCloudSave();
   try {
     localStorage.setItem(LS, JSON.stringify({ ...S, auth: 0 }));
     return true;

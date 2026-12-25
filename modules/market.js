@@ -1370,8 +1370,8 @@
       return;
     }
 
-    if (typeof cloud === 'undefined' || !cloud || !cloudUser) {
-      announce('เข้าสู่ระบบคลาวด์จากเมนู ☰ ก่อนบันทึกคำสั่งซื้อ');
+    if (typeof cloud === 'undefined' || !cloud) {
+      announce('ระบบร้านค้ายังไม่พร้อม');
 
       return;
     }

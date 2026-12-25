@@ -68,7 +68,7 @@ function clearDrop(id) {
   var it = itm(id);
   if (it) {
     delete it.pd;
-    save();
+    saveStock(id);
     adm();
   }
 }
@@ -76,7 +76,7 @@ function toggleCore(id) {
   var it = itm(id);
   if (!it) return;
   it.core = it.core ? 0 : 1;
-  save();
+  saveStock(id);
   adm();
   badge();
   toast(it.core ? '✅ ' + it.n + ' เป็นสินค้าหลัก' : 'ยกเลิกสินค้าหลัก ' + it.n);
@@ -86,7 +86,7 @@ function toggleClr(id) {
   if (!it) return;
   if (it.clr > 0) {
     it.clr = 0;
-    save();
+    saveStock(id);
     adm();
     if (onPage(3)) vlist();
     badge();
@@ -103,7 +103,7 @@ function toggleClr(id) {
           return;
         }
         it.clr = n;
-        save();
+        saveStock(id);
         adm();
         if (onPage(3)) vlist();
         badge();
@@ -116,7 +116,7 @@ function setSrc(id, s) {
   var it = itm(id);
   if (!it) return;
   it.src = s;
-  save();
+  saveStock(id);
   adm();
   if (onPage(3)) vlist();
 }
@@ -151,7 +151,7 @@ function setK(id, ok) {
   if (!it) return;
   it.ok = ok ? 1 : 0;
   if (!ok) delete S.cart[id];
-  save();
+  saveStock(id);
   adm();
   if (onPage(3)) vlist();
   badge();
@@ -384,7 +384,7 @@ function editStockInfo(id) {
   if (!unit) return alert('หน่วยนับห้ามว่าง');
   it.n = name;
   it.u = unit;
-  save();
+  saveStock(id);
   adm();
   biOpts();
   if (onPage(3)) vlist();
@@ -395,7 +395,7 @@ function restoreStockItem(id) {
   if (!it || !cloudUser || !cloudReady) return alert('กรุณาเข้าสู่ระบบคลาวด์ก่อน');
   it.archived = false;
   it.ok = 0;
-  save();
+  saveStock(id);
   adm();
   toast('นำรายการกลับมาแล้ว กรุณาตรวจจำนวนและเปิดขายอีกครั้ง');
 }
@@ -409,7 +409,7 @@ function archiveStockItem(id) {
   S.restockAdd = S.restockAdd.filter(function (r) {
     return r.id !== id;
   });
-  save();
+  saveStock(id);
   adm();
   if (onPage(3)) vlist();
   badge();
@@ -445,8 +445,9 @@ async function setF(id, k, rv, reason) {
       return;
     }
     try {
-      clearTimeout(cloudTimer);
-      await refreshCloud();
+      if (stockBusy()) return toast('กรุณารอบันทึกสต๊อก');
+      if (!(await refreshCloud()) || Number(itm(id)?.s) !== Number(it.s))
+        return alert('ยอดมีการเปลี่ยนแปลงหรือโหลดไม่ได้ โปรดตรวจสอบอีกครั้ง');
       var res = await cloud.rpc('adjust_stock_quantity', {
         p_item_id: id,
         p_new_quantity: n,
@@ -464,7 +465,7 @@ async function setF(id, k, rv, reason) {
   }
   it[k] = n;
   if (it.clr >= it.p) it.clr = 0;
-  save();
+  saveStock(id);
   adm();
   if (onPage(3)) vlist();
   badge();
@@ -550,6 +551,7 @@ async function createNewStock(event) {
       .single();
     if (result.error) throw result.error;
     (isVeg ? S.V : S.G).push(item);
+    rememberStock(item);
     save();
     document.getElementById('newStockForm').reset();
     document.getElementById('newStockForm').style.display = 'none';

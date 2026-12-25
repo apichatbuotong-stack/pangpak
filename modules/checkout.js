@@ -67,7 +67,8 @@ async function toLine() {
     if (pending && pending.key !== key) throw Error('มีคำสั่งซื้อก่อนหน้าที่ยังไม่ทราบผล กรุณาตรวจสอบรายการเดิมก่อน');
     var orderId = pending ? pending.id : crypto.randomUUID();
     if (shopItems.length) {
-      clearTimeout(cloudTimer);
+      if (cloudUser && stockBusy()) return toast('รอบันทึกสต๊อกก่อนสั่งซื้อ');
+      if (!cloudUser && !publicCatalogReady) return toast('กรุณารอโหลดรายการสินค้าจากร้าน');
       localStorage.setItem(LS + '_pending_order', JSON.stringify({ key: key, id: orderId }));
       var result = await cloud.rpc('place_stock_order', {
         p_buyer: buyer,

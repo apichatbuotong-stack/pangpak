@@ -1,5 +1,5 @@
 // A preview can read the public storefront, but never submit a real order.
-const previewOnly = true;
+const previewOnly = false;
 async function publicRead(input, init = {}) {
   const url = new URL(typeof input === 'string' ? input : input.url || input);
   const method = (init.method || input.method || 'GET').toUpperCase();

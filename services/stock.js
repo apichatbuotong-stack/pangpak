@@ -1,38 +1,127 @@
-window.stockCloudReady = true;
-function stockRows() {
-  return [
-    ...S.V.map((x) => ({ id: String(x.id), kind: 'vegetable', data: x, updated_by: cloudUser.id })),
-    ...S.G.map((x) => ({ id: String(x.id), kind: 'grocery', data: x, updated_by: cloudUser.id })),
-  ];
+// Compare the previous JSONB value in the same UPDATE that changes it.
+// Keep one queue per session so a delayed response cannot change another user's state.
+const stockTable = () => cloud.from('stock_items');
+function newSync() {
+  return { original: new Map(), pending: new Set(), busy: false };
 }
-async function uploadStock() {
-  if (!cloud || !cloudUser || !cloudReady || cloudLoading) return;
-  const rows = stockRows();
-  if (!rows.length) return;
-  cloudStatus('☁️ กำลังบันทึกสต๊อก...');
-  const { error } = await cloud.from('stock_items').upsert(rows, { onConflict: 'id' });
-  if (error) {
-    cloudStatus('⚠️ บันทึกไม่สำเร็จ: ' + error.message);
-    toast('⚠️ ซิงค์สต๊อกไม่สำเร็จ');
+let sync = newSync();
+function resetStockSync() {
+  clearTimeout(cloudTimer);
+  sync = newSync();
+  cloudReady = cloudLoading = false;
+}
+function rememberStock(item) {
+  sync.original.set(item.id, JSON.stringify(item));
+}
+function saveStock(id) {
+  save();
+  if (!cloudUser || previewOnly) return;
+  if (!cloudReady || cloudLoading) {
+    toast('ยังไม่พร้อมซิงค์ กรุณาตรวจสอบสต๊อกอีกครั้ง');
     return;
   }
-  cloudStatus('☁️ บันทึกสต๊อกแล้ว: ' + cloudUser.email);
-}
-function scheduleCloudSave() {
-  if (!cloudReady || !cloudUser || cloudLoading) return;
+  sync.pending.add(id);
   clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(uploadStock, 900);
+  void uploadStock();
+}
+async function uploadStock() {
+  const session = sync;
+  if (!cloudReady || session.busy || !cloudUser) return;
+  session.busy = true;
+  try {
+    while (session === sync && session.pending.size) {
+      const id = session.pending.values().next().value;
+      const before = session.original.get(id);
+      const item = itm(id);
+      if (!before || !item) throw Error('ไม่พบข้อมูลตั้งต้น');
+      const next = JSON.stringify(item);
+      session.pending.delete(id);
+      if (next === before) continue;
+      cloudStatus('กำลังบันทึก ' + item.n);
+      const { data, error } = await stockTable()
+        .update({ data: JSON.parse(next), updated_by: cloudUser.id })
+        .eq('id', String(id))
+        .eq('data', before)
+        .select('id');
+      if (session !== sync) return;
+      if (error) throw error;
+      if (data?.length !== 1) throw Error('สต๊อก ' + item.n + ' เปลี่ยนจากเครื่องอื่นหรือไม่มีสิทธิ์');
+      session.original.set(id, next);
+    }
+    if (session === sync) cloudStatus('บันทึกสต๊อกแล้ว');
+  } catch (error) {
+    if (session !== sync) return;
+    cloudReady = false;
+    cloudStatus('ไม่ได้ซิงค์: ' + error.message);
+    alert('ยังไม่ได้ซิงค์สต๊อก: ' + error.message + ' กรุณาส่งออกข้อมูลก่อนโหลดสต๊อกล่าสุดและตรวจยอด อย่าบันทึกใบซื้อซ้ำ');
+  } finally {
+    session.busy = false;
+  }
+}
+async function refreshCloud(manual = false) {
+  if (!cloudUser || cloudLoading) return;
+  if (sync.busy || (sync.pending.size && cloudReady)) {
+    toast('กรุณารอการบันทึก');
+    return;
+  }
+  if (manual && !cloudReady && !confirm('โหลดข้อมูลคลาวด์ทับสต๊อกในเครื่องหรือไม่?')) return;
+  resetStockSync();
+  const session = sync;
+  cloudLoading = true;
+  try {
+    cloudStatus('กำลังโหลดสต๊อก...');
+    let { data, error } = await stockTable().select('id,kind,data');
+    if (session !== sync) return;
+    if (error) throw error;
+    if (!data.length) {
+      cloudStatus('บัญชีนี้ไม่มีสต๊อกของร้าน กำลังโหลดสินค้าสาธารณะ');
+      await refreshPublicCatalog(true);
+      return;
+    }
+    if (
+      data.some(
+        (r) =>
+          !r.data || String(r.data.id) !== String(r.id) || !['vegetable', 'grocery'].includes(r.kind),
+      )
+    )
+      throw Error('รูปแบบสต๊อกไม่ถูกต้อง');
+    S.V = data.filter((r) => r.kind === 'vegetable').map((r) => r.data);
+    S.G = data.filter((r) => r.kind === 'grocery').map((r) => r.data);
+    data.forEach((row) => rememberStock(row.data));
+    save();
+    cloudReady = true;
+    cloudStatus('โหลดสต๊อกแล้ว ' + data.length + ' รายการ');
+  } catch (error) {
+    if (session === sync) cloudStatus('โหลดสต๊อกไม่สำเร็จ: ' + error.message);
+    return;
+  } finally {
+    if (session === sync) cloudLoading = false;
+  }
+  acat();
+  adm();
+  vlist();
+  cartList();
+  biOpts();
+  badge();
+  await refreshPurchases();
+  return session === sync && cloudReady;
+}
+
+function stockBusy() {
+  return cloudLoading || sync.busy || (cloudReady && sync.pending.size > 0);
 }
 let publicCatalogTimer = null,
   publicCatalogReady = false;
-async function refreshPublicCatalog() {
-  if (!cloud || cloudUser) {
+async function refreshPublicCatalog(allowBuyer = false) {
+  const session = sync;
+  if (!cloud || (cloudUser && !allowBuyer)) {
     publicCatalogReady = false;
     return false;
   }
-  publicCatalogReady = false;
   const { data, error } = await cloud.from('store_catalog').select('id,kind,data');
+  if (session !== sync) return false;
   if (error) {
+    publicCatalogReady = false;
     cloudStatus('⚠️ โหลดสินค้าสาธารณะไม่สำเร็จ: ' + error.message);
     return false;
   }
@@ -58,46 +147,4 @@ function startPublicCatalogRefresh() {
   if (publicCatalogTimer) clearInterval(publicCatalogTimer);
   refreshPublicCatalog();
   publicCatalogTimer = setInterval(refreshPublicCatalog, 30000);
-}
-async function refreshCloud() {
-  if (!cloud || !cloudUser) return;
-  clearTimeout(cloudTimer);
-  cloudReady = false;
-  cloudLoading = true;
-  cloudStatus('☁️ กำลังโหลดข้อมูล...');
-  try {
-    const { data, error } = await cloud.from('stock_items').select('id,kind,data');
-    if (error) throw error;
-    if (data.length) {
-      const veg = data.filter((r) => r.kind === 'vegetable').map((r) => r.data);
-      const gro = data.filter((r) => r.kind === 'grocery').map((r) => r.data);
-      S.V = veg;
-      S.G = gro;
-      localStorage.setItem(LS, JSON.stringify({ ...S, auth: 0 }));
-      cloudStatus('☁️ โหลดสต๊อกแล้ว ' + data.length + ' รายการ: ' + cloudUser.email);
-    } else {
-      cloudStatus('☁️ สต๊อกบนคลาวด์ว่าง กำลังนำเข้าข้อมูลในเครื่อง...');
-      cloudReady = true;
-      await uploadStock();
-    }
-    try {
-      acat();
-      adm();
-      vlist();
-      cartList();
-      biOpts();
-      badge();
-    } catch (e) {
-      console.warn(e);
-    }
-    toast('☁️ สต๊อกพร้อมใช้งาน');
-    await refreshPurchases();
-  } catch (e) {
-    cloudStatus('⚠️ โหลดข้อมูลไม่สำเร็จ: ' + e.message);
-    toast('⚠️ โหลดสต๊อกไม่สำเร็จ');
-    return;
-  } finally {
-    cloudLoading = false;
-    cloudReady = true;
-  }
 }

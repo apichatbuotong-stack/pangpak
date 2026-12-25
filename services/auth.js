@@ -1,9 +1,27 @@
+function accountForm(signup) {
+  const dialog = document.createElement('dialog');
+  const title = signup ? 'สมัครบัญชี' : 'เข้าสู่ระบบ';
+  dialog.innerHTML = `<form method="dialog">
+    <h2>${title}</h2>
+    <label>อีเมล<input type="email" name="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน<input type="password" name="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required></label>
+    <button class="btn" value="submit">${title}</button>
+    <button class="btn gh" formnovalidate value="cancel">ยกเลิก</button>
+  </form>`;
+  document.body.append(dialog);
+  return new Promise((resolve) => {
+    dialog.onclose = () => {
+      const data = new FormData(dialog.querySelector('form'));
+      dialog.remove();
+      resolve(dialog.returnValue === 'submit' ? Object.fromEntries(data) : {});
+    };
+    dialog.showModal();
+  });
+}
 async function cloudLogin() {
   if (previewOnly) return toast('โหมดทดลอง ปิดการเข้าสู่ระบบและสมัครบัญชี');
   if (!cloud) return alert('ไม่สามารถเชื่อมต่อ Supabase SDK ได้');
-  const email = prompt('อีเมลผู้ดูแล Supabase');
-  if (!email) return;
-  const password = prompt('รหัสผ่าน');
+  const { email, password } = await accountForm(false);
   if (!password) return;
   const { error } = await cloud.auth.signInWithPassword({ email: email.trim(), password });
   if (error) alert('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
@@ -11,9 +29,7 @@ async function cloudLogin() {
 async function cloudSignup() {
   if (previewOnly) return toast('โหมดทดลอง ปิดการเข้าสู่ระบบและสมัครบัญชี');
   if (!cloud) return alert('ไม่สามารถเชื่อมต่อ Supabase SDK ได้');
-  const email = prompt('อีเมลที่ต้องการสมัครบัญชี Supabase');
-  if (!email) return;
-  const password = prompt('ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)');
+  const { email, password } = await accountForm(true);
   if (!password) return;
   if (password.length < 8) return alert('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
   const { data, error } = await cloud.auth.signUp({ email: email.trim(), password });
@@ -22,7 +38,8 @@ async function cloudSignup() {
 }
 async function cloudLogout() {
   if (!cloud) return;
-  clearTimeout(cloudTimer);
+  if (stockBusy()) return toast('กรุณารอการบันทึก');
+  resetStockSync();
   cloudReady = false;
   await cloud.auth.signOut();
 }
@@ -30,6 +47,8 @@ if (cloud)
   cloud.auth.onAuthStateChange((_event, session) => {
     const next = session?.user || null;
     if (next?.id === cloudUser?.id) return;
+    resetStockSync();
+    publicCatalogReady = false;
     cloudUser = next;
     cloudReady = false;
     cloudStatus(cloudUser ? '☁️ เข้าสู่ระบบแล้ว: ' + cloudUser.email : '☁️ ยังไม่เชื่อมต่อ');

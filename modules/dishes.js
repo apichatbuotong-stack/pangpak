@@ -429,6 +429,7 @@ async function dishQuickAddIngredient() {
       .insert({ id: id, kind: veg ? 'vegetable' : 'grocery', data: item, updated_by: cloudUser.id });
     if (error) throw error;
     (veg ? S.V : S.G).push(item);
+    rememberStock(item);
     save();
     dishRefreshIngredientSelects();
     biOpts();
@@ -601,17 +602,15 @@ async function dishSave(ev) {
     bgMin: yieldMinInput,
     bgMax: yieldMaxInput,
   };
-  var { error } = await cloud
-    .from('dishes')
-    .upsert(
-      {
-        id: id,
-        data: data,
-        is_published: document.getElementById('dishPublished').checked,
-        updated_by: cloudUser.id,
-      },
-      { onConflict: 'id' },
-    );
+  var { error } = await cloud.from('dishes').upsert(
+    {
+      id: id,
+      data: data,
+      is_published: document.getElementById('dishPublished').checked,
+      updated_by: cloudUser.id,
+    },
+    { onConflict: 'id' },
+  );
   if (error) {
     status.textContent = 'บันทึกไม่สำเร็จ: ' + error.message;
     return alert('บันทึกไม่สำเร็จ: ' + error.message);

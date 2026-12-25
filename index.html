@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>แผงผัก v1 · ทดลอง</title>
+<title>แผงผัก v1</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/theme.css">
@@ -15,7 +15,7 @@
 
 <header>
   <button class="burger" onclick="dOpen()">☰</button>
-  <div class="grow"><h1>🥬 แผงผัก v1 · ทดลอง</h1><p id="hd">ระบบบริหารกำไรแผงผัก</p></div>
+  <div class="grow"><h1>🥬 แผงผัก v1</h1><p id="hd">ระบบบริหารกำไรแผงผัก</p></div>
 </header>
 
 <div class="drawer" id="drw" onclick="if(event.target.id==='drw')dClose()">
@@ -28,7 +28,7 @@
       <button class="fsbtn" id="fs2" onclick="setFS(16)">ก<br>ใหญ่</button>
       <button class="fsbtn" id="fs3" onclick="setFS(18)">ก<br>ใหญ่พิเศษ</button>
     </div>
-    <div class="dhd">☁️ Supabase Stock</div><div id="cloudStatus" class="mini">ยังไม่เชื่อมต่อ</div><button class="btn sm" onclick="cloudLogin()">เข้าสู่ระบบคลาวด์</button><button class="btn gh sm" onclick="cloudSignup()">สมัครบัญชีคลาวด์</button><button class="btn gh sm" onclick="refreshCloud()">โหลดสต๊อกล่าสุด</button><button class="btn gh sm" onclick="cloudLogout()">ออกจากคลาวด์</button><div class="dhd">🏠 หน้าบ้าน</div>
+    <div class="dhd">☁️ Supabase Stock</div><div id="cloudStatus" class="mini">ยังไม่เชื่อมต่อ</div><button class="btn sm" onclick="cloudLogin()">เข้าสู่ระบบคลาวด์</button><button class="btn gh sm" onclick="cloudSignup()">สมัครบัญชีคลาวด์</button><button class="btn gh sm" onclick="refreshCloud(true)">โหลดสต๊อกล่าสุด</button><button class="btn gh sm" onclick="cloudLogout()">ออกจากคลาวด์</button><div class="dhd">🏠 หน้าบ้าน</div>
     <a onclick="dClose();go(1,null)">🍲 กับข้าว</a>
     <a onclick="dClose();go(2,null)">📝 แผนซื้อ</a>
     <a onclick="dClose();go(3,null)">🛍️ สั่งผัก</a>
