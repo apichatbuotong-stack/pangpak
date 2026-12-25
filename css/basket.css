@@ -1,0 +1,9 @@
+#p3 > #ppLegacyShelfTitle,
+#p3 > #vfilters,
+#p3 > #vlist {
+  display: none !important;
+}
+.pp-basket-items,
+.pp-right {
+  overflow-anchor: none;
+}

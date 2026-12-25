@@ -1,0 +1,49 @@
+.pp-group-heading {
+  grid-column: 1/-1;
+  color: #245c32;
+  background: #e7f2e5;
+  padding: 7px;
+  border-radius: 6px;
+}
+.pp-mobile-order {
+  margin: auto;
+  width: min(92vw, 400px);
+  padding: 18px;
+  border: 0;
+  border-radius: 15px;
+  color: #245c32;
+}
+.pp-mobile-order::backdrop {
+  background: #0006;
+}
+.pp-mobile-order p {
+  margin: 12px 0 5px;
+}
+.pp-mobile-order button {
+  padding: 10px;
+  margin: 3px;
+  border: 1px solid #b7d5b7;
+  border-radius: 8px;
+  background: #e8f4e8;
+  color: #245c32;
+}
+.pp-mobile-order input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  body {
+    padding-bottom: 165px !important;
+  }
+  #ppMarket .pp-right.pp-mobile-open {
+    left: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+  .pp-product {
+    touch-action: pan-y !important;
+  }
+}
