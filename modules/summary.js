@@ -1,14 +1,21 @@
 /* ========== SHARED ========== */
-function menuCountTx() {
-  var cnt = {};
-  M.forEach(function (m) {
-    cnt[m.c] = (cnt[m.c] || 0) + 1;
-  });
-  return Object.keys(cnt)
-    .map(function (c) {
-      return (MIC[c] || '') + ' ' + c + ' <b>' + cnt[c] + '</b>';
-    })
-    .join(' · ');
+function renderMenuHeader() {
+  const header = document.getElementById('hd');
+  const counts = new Map(Object.keys(MIC).map(category => [category, 0]));
+  for (const menu of M) {
+    counts.set(menu.c, (counts.get(menu.c) || 0) + 1);
+  }
+  const categories = document.createElement('span');
+  categories.className = 'mcount';
+  for (const [category, count] of counts) {
+    if (!count) continue;
+    const label = document.createElement('span');
+    const number = document.createElement('b');
+    number.textContent = count;
+    label.append((MIC[category] || '') + ' ' + category + ' ', number);
+    categories.append(label);
+  }
+  header.replaceChildren(today() + ' · เมนูในระบบ ' + M.length + ' รายการ', categories);
 }
 function badge() {
   document.getElementById('mc').textContent = S.sel.length;
@@ -48,7 +55,5 @@ function badge() {
   d2.textContent = S.sel.length;
   d3.style.display = n ? 'block' : 'none';
   d3.textContent = n;
-  var low = S.V.filter(isLow).length + S.G.filter(lowG).length;
-  document.getElementById('hd').innerHTML =
-    today() + ' · เมนูในระบบ<div class="mcount">' + menuCountTx() + '</div>';
+  renderMenuHeader();
 }

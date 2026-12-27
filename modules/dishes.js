@@ -117,7 +117,10 @@ async function dishUploadImage() {
   var pub = cloud.storage.from(DISH_BUCKET).getPublicUrl(path);
   return { url: pub.data.publicUrl, path: path };
 }
+const initialDishTemplates = M.slice();
+let dishRequest = 0;
 function dishApplyRows(rows) {
+  dishRequest++;
   dishDbInitialized = true;
   M = (rows || [])
     .filter(function (row) {
@@ -126,6 +129,7 @@ function dishApplyRows(rows) {
     .map(function (row) {
       return row.data;
     });
+  renderMenuHeader();
   var tags = [];
   M.forEach(function (m) {
     (m.h || []).forEach(function (t) {
@@ -144,6 +148,7 @@ function dishApplyRows(rows) {
 }
 async function refreshDishes() {
   if (!cloud) return;
+  const request = ++dishRequest;
   try {
     const { data, error } = await cloud
       .from('dishes')
@@ -151,11 +156,14 @@ async function refreshDishes() {
       .eq('is_published', true)
       .order('updated_at', { ascending: false });
     if (error) throw error;
-    if (data.length || dishDbInitialized) dishApplyRows(data);
+    if (request === dishRequest) dishApplyRows(data);
   } catch (e) {
     console.warn('โหลดฐานข้อมูลกับข้าวไม่สำเร็จ:', e.message);
   }
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') refreshDishes();
+});
 async function openDishAdmin() {
   if (!cloudUser) {
     await cloudLogin();
@@ -701,7 +709,7 @@ async function dishAdminRender() {
       return r.id === '__legacy_seeded__';
     });
     if (!marker) {
-      var seed = M.map(function (m) {
+      var seed = (rows.length ? M : initialDishTemplates).map(function (m) {
         return { id: m.id, data: m, is_published: true, updated_by: cloudUser.id };
       });
       seed.push({

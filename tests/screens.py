@@ -51,6 +51,8 @@ with sync_playwright() as p:
             assert page.evaluate('S.sel.includes(M[0].id)&&S.cart[S.V[0].id].q>0&&S.cart[S.V[0].id].cash===10')
             if file=='index.html':
                 assert page.evaluate('!previewOnly && cloud===null')
+                assert page.evaluate(Path('tests/header.js').read_text())
+                page.reload()
                 calls=page.evaluate(Path('tests/live.js').read_text())
                 assert calls==['place_stock_order','share','login','adjust_stock_quantity','update'],calls
                 assert page.evaluate(Path('tests/affiliate.js').read_text())
