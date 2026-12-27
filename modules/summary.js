@@ -35,12 +35,12 @@ function badge() {
     var x = itm(i);
     if (!x) return;
     var o = S.cart[i];
-    t += pz(x) * o.q;
+    if (!externalIngredient(x)) t += cartQuote(x, o).total;
     if (x.clr > 0 && x.clr < x.p) sv += (x.p - x.clr) * o.q;
     if (x.pd) sv += x.pd.d * o.q;
   });
   document.getElementById('cc').textContent = n;
-  document.getElementById('tot').textContent = t.toFixed(0);
+  document.getElementById('tot').textContent = t.toFixed(2);
   document.getElementById('sav').textContent = sv.toFixed(0);
   var d2 = document.getElementById('d2'),
     d3 = document.getElementById('d3');

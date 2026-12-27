@@ -88,7 +88,7 @@ function save() {
     if (!itm(k)) return;
     var o = S.cart[k];
     var q = typeof o === 'number' ? o : parseFloat(o.q) || 0;
-    if (q > 0) c[k] = { q: q };
+    if (q > 0) c[k] = Number.isFinite(o.cash) && o.cash >= 5 ? { q, cash: o.cash } : { q };
   });
   S.cart = c;
   Object.keys(S.prep).forEach(function (k) {

@@ -2,7 +2,7 @@ function pz(x) {
   return x.clr > 0 && x.clr < x.p ? x.clr : x.p;
 }
 function fmt(n) {
-  return Number.isInteger(n) ? n : +Number(n).toFixed(1);
+  return Number.isInteger(n) ? n : +Number(n).toFixed(3);
 }
 function stepOf(it) {
   return it.u === 'กก.' ? 0.5 : 1;
@@ -46,9 +46,12 @@ function ingredientLabel(p) {
   return it ? fmt(Number(p[1])) + ' ' + ingredientUseUnit(p, it) : fmt(Number(p[1]));
 }
 function menuCost(m) {
-  return bomOf(m).reduce(function (a, p) {
-    return a + ingredientCost(p);
-  }, 0);
+  return (
+    reservedCost(m) +
+    bomOf(m).reduce(function (a, p) {
+      return a + ingredientCost(p);
+    }, 0)
+  );
 }
 function vegCost(m) {
   return (m.b || []).reduce(function (a, p) {
@@ -56,9 +59,12 @@ function vegCost(m) {
   }, 0);
 }
 function otherCost(m) {
-  return (m.g || []).reduce(function (a, p) {
-    return a + ingredientCost(p);
-  }, 0);
+  return (
+    reservedCost(m) +
+    (m.g || []).reduce(function (a, p) {
+      return a + ingredientCost(p);
+    }, 0)
+  );
 }
 function hasClr(m) {
   return (m.b || []).some(function (p) {

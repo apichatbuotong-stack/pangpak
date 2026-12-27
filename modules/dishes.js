@@ -504,12 +504,23 @@ function dishEdit(id) {
   (m.b || []).concat(m.g || []).forEach(function (p) {
     dishAddIngredientRow(p[0], p[1], ingredientUseUnit(p, itm(p[0])), ingredientRatio(p, itm(p[0])));
   });
+  for (const entry of m.estimatedConversions || []) {
+    const row = Array.from(box.children).find(
+      (el) =>
+        el.querySelector('.dish-ing-id').value === entry.id &&
+        el.querySelector('.dish-ing-unit').value === entry.unit,
+    );
+    if (!row) continue;
+    row.querySelector('.dish-ing-ratio-note').textContent = 'อัตราประมาณ · ' + entry.raw + ' (แก้ไขได้)';
+  }
   for (const entry of m.unitReview || []) {
     dishAddIngredientRow(entry.id, entry.quantity, entry.unit, null);
     const row = box.lastElementChild;
     row.dataset.review = JSON.stringify(entry);
     const note = document.createElement('b');
     note.textContent = 'รอตรวจ · ' + entry.raw + ' — 1 ' + entry.stockUnit + ' มีกี่' + entry.unit + '?';
+    if (entry.estimatedUnitCost)
+      note.textContent += ' เผื่อต้นทุน ' + entry.estimatedUnitCost + ' บาท/' + entry.unit;
     row.prepend(note);
     row.querySelector('.dish-ing-ratio').placeholder = 'เว้นว่างเพื่อรอตรวจ';
   }
@@ -627,6 +638,9 @@ async function dishSave(ev) {
     data.source = prior.source;
     data.ingredientCostPerBag = prior.ingredientCostPerBag;
     data.laborCostPerBag = prior.laborCostPerBag;
+    data.estimatedConversions = (prior.estimatedConversions || []).filter((e) =>
+      b.concat(g).some((p) => p[0] === e.id && p[2] === e.unit && p[3] === e.ratio),
+    );
     data.unitReview = pending;
     data.ingredientReview = pending.map((x) => x.raw);
   }

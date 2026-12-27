@@ -28,7 +28,7 @@
 
   const amount = (n) =>
     new Intl.NumberFormat('th-TH', {
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 3,
     }).format(n);
 
   let category = 'all',
@@ -378,7 +378,7 @@
   function cartItems() {
     return Object.keys(S.cart || {})
 
-      .map((id) => ({ it: itm(id), order: S.cart[id] }))
+      .map((id) => ({ it: itm(id), order: itm(id) ? cartQuote(itm(id), S.cart[id]) : null }))
 
       .filter((x) => x.it && Number(x.order?.q) > 0);
   }
@@ -612,8 +612,7 @@
 
           quantity.className = 'pp-item-qty';
 
-          quantity.textContent =
-            amount(order.q) + ' ' + it.u + (externalIngredient(it) ? ' · ร้านอื่น' : '');
+          quantity.textContent = qtyText(it, order.q) + (externalIngredient(it) ? ' · ร้านอื่น' : '');
 
           const controls = document.createElement('div');
 
@@ -711,6 +710,14 @@
               });
               moneyRow.append(moneyButton);
             });
+            const custom = document.createElement('button');
+            custom.type = 'button';
+            custom.textContent = 'กำหนดเอง';
+            custom.onclick = (e) => {
+              e.stopPropagation();
+              moneyCustom(it.id);
+            };
+            moneyRow.append(custom);
             tile.append(moneyRow);
           }
 
@@ -756,10 +763,7 @@
       liner.append(grid);
     }
 
-    const total = items.reduce(
-      (sum, x) => sum + (externalIngredient(x.it) ? 0 : pz(x.it) * x.order.q),
-      0,
-    );
+    const total = items.reduce((sum, x) => sum + (externalIngredient(x.it) ? 0 : x.order.total), 0);
 
     const saving = items.reduce((sum, x) => sum + Math.max(0, x.it.p - pz(x.it)) * x.order.q, 0);
 
@@ -1150,14 +1154,21 @@
         };
         dlg.append(btn);
       });
+      const custom = document.createElement('button');
+      custom.textContent = 'กำหนดเอง (ขั้นต่ำ 5 บาท)';
+      custom.onclick = () => {
+        dlg.close();
+        moneyCustom(it.id);
+      };
+      dlg.append(custom);
       const wt = document.createElement('p');
       wt.textContent = 'ตามน้ำหนัก / จำนวน (' + it.u + ')';
       dlg.append(wt);
       const input = document.createElement('input');
       input.type = 'number';
-      input.min = '0.1';
-      input.step = '0.1';
-      input.value = S.cart[it.id]?.q || 0.5;
+      input.min = '0.001';
+      input.step = '0.001';
+      input.value = S.cart[it.id] ? fmt(cartQuote(it, S.cart[it.id]).q) : 0.5;
       dlg.append(input);
       const add = document.createElement('button');
       add.textContent = 'เพิ่มลงตะกร้า';
@@ -1257,7 +1268,7 @@
     $('ppReceiptLines').replaceChildren();
 
     $('ppReceiptTotal').textContent = currency(
-      items.reduce((sum, x) => sum + (externalIngredient(x.it) ? 0 : pz(x.it) * x.order.q), 0),
+      items.reduce((sum, x) => sum + (externalIngredient(x.it) ? 0 : x.order.total), 0),
     );
 
     $('ppBuyer').value = $('orderBuyerName').value || '';
@@ -1288,13 +1299,13 @@
       const prep = prepOf(it.id);
 
       detail.textContent =
-        amount(order.q) + ' ' + it.u + ' · ' + defaultBuyStore(it) + (prep ? ' · ' + PREP[prep] : '');
+        qtyText(it, order.q) + ' · ' + defaultBuyStore(it) + (prep ? ' · ' + PREP[prep] : '');
 
       left.append(detail);
 
       const right = document.createElement('b');
 
-      right.textContent = externalIngredient(it) ? 'เช็กราคา' : currency(pz(it) * order.q);
+      right.textContent = externalIngredient(it) ? 'เช็กราคา' : currency(order.total);
 
       row.append(left, right);
 

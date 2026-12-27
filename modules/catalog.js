@@ -54,10 +54,12 @@ function setMode(id, m) {
 function moneyAdd(id, amt) {
   var x = itm(id);
   if (!x) return;
-  var pr = pz(x),
-    q = Math.round((amt / pr) * 10) / 10;
-  if (q <= 0) q = 0.1;
-  S.cart[id] = { q: q };
+  if (!Number.isFinite(amt) || amt < MIN_BAHT) return toast('สั่งขั้นต่ำ 5 บาทต่อสินค้า');
+  var pr = pz(x);
+  if (!(pr > 0) || externalIngredient(x)) return toast('กรุณาตรวจราคาและร้านค้า');
+  amt = satang(amt);
+  S.cart[id] = cartEntry(x, amt / pr, amt);
+  var q = S.cart[id].q;
   if (S.linePick[id] === undefined) S.linePick[id] = 1;
   delete S.sentLine[id];
   mode[id] = '';
@@ -65,7 +67,7 @@ function moneyAdd(id, amt) {
   cartList();
   badge();
   save();
-  toast('✅ ' + x.n + ' ฿' + amt + ' ≈ ' + q + ' ' + x.u);
+  toast('✅ ' + x.n + ' ฿' + amt + ' ≈ ' + qtyText(x, q));
 }
 function moneyCustom(id) {
   var x = itm(id);
@@ -88,14 +90,14 @@ function wSet(id, rv) {
   var it = itm(id);
   if (!it) return;
   var n = parseFloat(String(rv).replace(/,/g, ''));
-  n = isNaN(n) ? 0 : Math.max(0, Math.round(n * 10) / 10);
+  n = isNaN(n) ? 0 : Math.max(0, Math.round(n * 1000) / 1000);
   if (n <= 0) {
     delete S.cart[id];
     delete S.linePick[id];
     delete S.buyStore[id];
     delete S.sentLine[id];
   } else {
-    S.cart[id] = { q: n };
+    S.cart[id] = cartEntry(it, n);
     if (S.linePick[id] === undefined) S.linePick[id] = 1;
     delete S.sentLine[id];
   }
@@ -137,7 +139,7 @@ function vlist() {
   box.innerHTML = L.length
     ? L.map(function (x) {
         var c = S.cart[x.id],
-          q = c ? c.q : 0,
+          q = c ? cartQuote(x, c).q : 0,
           tr = TR[String(x.t)] || TR['0'],
           md = mode[x.id] || '';
         var moneyBar =
@@ -156,7 +158,9 @@ function vlist() {
                   );
                 })
                 .join('') +
-              '</div>'
+              '<button class="mbtn" onclick="moneyCustom(\'' +
+              x.id +
+              '\')">กำหนดเอง</button></div>'
             : '';
         var wBar =
           md === 'weight' || q > 0
@@ -165,7 +169,7 @@ function vlist() {
               '<div class="qty"><button onclick="wAdj(\'' +
               x.id +
               '\',-1)">-</button>' +
-              '<input class="qnum" type="number" min="0" step="0.1" value="' +
+              '<input class="qnum" type="number" min="0" step="0.001" value="' +
               fmt(q) +
               '" onchange="wSet(\'' +
               x.id +
@@ -254,7 +258,7 @@ function vlist() {
               ' ' +
               x.u +
               ' = ฿' +
-              (pz(x) * q).toFixed(0) +
+              cartQuote(x, c).total.toFixed(2) +
               (prepOf(x.id) ? ' · ✂️ ' + PREP[prepOf(x.id)] : '') +
               '</div>'
             : '') +

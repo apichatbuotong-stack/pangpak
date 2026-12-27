@@ -85,14 +85,14 @@ function buyAdj(id, d) {
     it = itm(id);
   if (!it) return;
   var cur = buyOf(id, need[id] || 0);
-  var nq = Math.max(0, Math.round((cur + d * stepOf(it)) * 100) / 100);
+  var nq = Math.max(0, Math.round((cur + d * stepOf(it)) * 1000) / 1000);
   S.buyq[id] = nq;
   save();
   bom();
 }
 function buySet(id, rv) {
   var n = parseFloat(String(rv).replace(/,/g, ''));
-  S.buyq[id] = isNaN(n) ? 0 : Math.max(0, Math.round(n * 100) / 100);
+  S.buyq[id] = isNaN(n) ? 0 : Math.max(0, Math.round(n * 1000) / 1000);
   save();
   bom();
 }
@@ -243,19 +243,17 @@ function bomCard(r) {
     (picked
       ? '<div class="mu" style="color:var(--g);font-weight:700">✅ มีของพอแล้ว ไม่ต้องซื้อ</div>'
       : '<div class="mu" style="color:var(--or);font-weight:700">🛒 ต้องซื้อเพิ่ม ' +
-        fmt(r.buy) +
-        ' ' +
-        r.it.u +
-        (planExternal(r.it) ? '' : ' ≈ ฿' + r.cost.toFixed(0)) +
+        qtyText(r.it, r.quote.q) +
+        (r.quote.unknown ? ' · รอตรวจราคา' : ' ≈ ฿' + r.cost.toFixed(2)) +
         '</div>') +
     '</div></div>' +
     '<div class="bom-controls" style="grid-template-columns:1fr">' +
     '<div class="bom-control">' +
-    '<span class="mini">จำนวนที่ต้องซื้อ:</span>' +
+    '<span class="mini">ต้องการก่อนคิดขั้นต่ำ:</span>' +
     '<div class="qty"><button type="button" onclick="buyAdj(\'' +
     r.it.id +
     '\',-1)">−</button>' +
-    '<input class="qnum buy" type="number" min="0" step="0.1" value="' +
+    '<input class="qnum buy" type="number" min="0" step="0.001" value="' +
     fmt(r.buy) +
     '" onchange="buySet(\'' +
     r.it.id +
@@ -304,7 +302,7 @@ function profitOverview(est, purchaseTotal) {
     '<div style="font-size:.68rem;opacity:.85;margin:3px 0 12px">สรุปจากเมนูที่เลือกและขนาดสูตรที่กำหนด</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 12px">' +
     '<div><div style="font-size:.68rem;opacity:.85">ต้นทุนวัตถุดิบรวม</div><div style="font-size:1.22rem;font-weight:800;margin-top:3px">฿' +
-    est.cost.toFixed(0) +
+    est.cost.toFixed(2) +
     '</div></div>' +
     '<div><div style="font-size:.68rem;opacity:.85">จำนวนถุงโดยประมาณ</div><div style="font-size:1.22rem;font-weight:800;margin-top:3px">' +
     rangeYield +
@@ -316,11 +314,11 @@ function profitOverview(est, purchaseTotal) {
     moneyBand(est.profitLo, est.profitHi, 0) +
     '</div></div>' +
     '</div><div style="border-top:1px solid rgba(255,255,255,.25);margin-top:13px;padding-top:10px;font-size:.68rem;opacity:.85">ประมาณการจากสูตรอาหารและราคาวัตถุดิบที่บันทึกไว้ในระบบ</div></div>' +
-    '<div style="padding:10px 2px 2px"><div style="font-size:.82rem">เงินที่ต้องซื้อวัตถุดิบเพิ่ม</div>' +
+    '<div style="padding:10px 2px 2px"><div style="font-size:.82rem">งบซื้อวัตถุดิบโดยประมาณ</div>' +
     '<div style="font-size:1.12rem;font-weight:800;color:#159447">฿' +
-    purchaseTotal.toFixed(0) +
+    purchaseTotal.toFixed(2) +
     '</div>' +
-    '<div style="font-size:.68rem;color:#7a887e">หักวัตถุดิบที่มีอยู่ในสต็อกแล้ว</div></div>' +
+    '<div style="font-size:.68rem;color:#7a887e">หักรายการที่ติ๊กว่ามีแล้วหรือซ่อนออกจากแผนซื้อ</div></div>' +
     '<div style="background:#f0f8ef;border-radius:9px;padding:10px;margin-top:5px;font-size:.74rem;color:#315b36"><b>💡 คำแนะนำ</b><div style="margin-top:3px">เมนูที่เลือกมีโอกาสสร้างกำไรขั้นต้น แต่ควรเผื่อค่าแก๊ส ค่าแรง บรรจุภัณฑ์ และของเหลือขายด้วย</div></div>' +
     '<button class="btn gh" style="margin-top:9px" onclick="priceAdjustOpen()">✏️ ปรับราคาขายเพื่อประเมินกำไร</button>' +
     '<div style="font-size:.67rem;color:#879188;margin-top:8px">*กำไรนี้เป็นกำไรขั้นต้นจากวัตถุดิบ ไม่ใช่กำไรสุทธิ · ราคาที่ปรับเป็นเพียงการทดลอง</div></div>'
@@ -431,12 +429,14 @@ function bom() {
       buy = buyOf(i, q);
     var isPicked = S.done.indexOf(i) > -1;
     var actualBuy = isPicked ? 0 : buy;
+    const quote = quoteBuy(it, actualBuy, planExternal(it));
     return {
       it: it,
       q: q,
       buy: buy,
       actualBuy: actualBuy,
-      cost: planExternal(it) ? 0 : actualBuy * pz(it),
+      quote,
+      cost: quote.total,
     };
   });
   var gr = { G: [], S: [], L: [], P: [], D: [], O: [] };
@@ -461,16 +461,29 @@ function bom() {
     return prepOf(r.it.id) > 0;
   }).length;
   var est = selectedEstimate();
+  const excess = rows.reduce((sum, r) => sum + (r.quote.extra || 0), 0);
+  const salt = S.sel.some((id) => mOf(id) && reservedCost(mOf(id)) > 0);
+  const missing = Object.keys(need).filter((id) => !unitCost(itm(id))).length;
   var h =
     profitOverview(est, sum) +
-    '<div class="bar"><div style="font-size:.78rem;opacity:.85">ค่าวัตถุดิบที่ต้องซื้อ (หลังหักของที่มีพอแล้ว)</div>' +
+    '<div class="card"><b>ประมาณการต่อถุง ' +
+    moneyBand(est.cost / Math.max(est.hi, 1), est.cost / Math.max(est.lo, 1), 2) +
+    '</b>' +
+    '<div>มูลค่าซื้อเกินจากขั้นต่ำ ฿' +
+    excess.toFixed(2) +
+    '</div>' +
+    '<div class="mini">รวมวัตถุดิบซ้ำก่อนคิดขั้นต่ำ 5 บาทต่อรายการ ราคาซื้อร้านอื่นเป็นค่าประมาณ</div>' +
+    (salt ? '<div>เผื่อเกลือ 0.20 บาท/ช้อนชาในต้นทุน ยังไม่รวมยอดซื้อเป็นถุง</div>' : '') +
+    (missing ? '<div>ยังขาดราคา ' + missing + ' รายการ ยอดต้นทุนและกำไรยังไม่ครบ</div>' : '') +
+    '</div>' +
+    '<div class="bar"><div style="font-size:.78rem;opacity:.85">งบซื้อหลังหักรายการที่มีแล้ว</div>' +
     '<div class="big">฿' +
-    sum.toFixed(0) +
+    sum.toFixed(2) +
     '</div>' +
     '<div class="sub">🥬 แผงผัก ฿' +
-    sumV.toFixed(0) +
+    sumV.toFixed(2) +
     ' · 🥩 ร้านอื่น ฿' +
-    (sum - sumV).toFixed(0) +
+    (sum - sumV).toFixed(2) +
     '</div>' +
     '<div class="sub">' +
     rows.length +
@@ -509,7 +522,7 @@ function bom() {
       '</b><span>' +
       gr[k].length +
       ' รายการ · ฿' +
-      gs.toFixed(0) +
+      gs.toFixed(2) +
       '</span></div>';
     h += '<div class="basket-items">' + gr[k].map(bomCard).join('') + '</div></div>';
   });
@@ -525,11 +538,12 @@ function toCart() {
   Object.keys(need).forEach(function (i) {
     if (S.hid.indexOf(i) > -1) return;
     if (S.done.indexOf(i) > -1) return;
-    var buy = Math.ceil(buyOf(i, need[i]) * 10) / 10;
+    var buy = buyOf(i, need[i]);
     if (buy > 0) {
       if (!S.cart[i] && planExternal(itm(i))) S.buyStore[i] = 'ร้านอื่น';
-      if (!S.cart[i]) S.cart[i] = { q: 0 };
-      S.cart[i].q = Math.round((S.cart[i].q + buy) * 10) / 10;
+      const item = itm(i);
+      const current = S.cart[i] ? cartQuote(item, S.cart[i]).q : 0;
+      S.cart[i] = cartEntry(item, current + buy);
       if (S.linePick[i] === undefined) S.linePick[i] = 1;
       delete S.sentLine[i];
       n++;
@@ -554,10 +568,12 @@ function bomLine() {
     var it = itm(id),
       buy = buyOf(id, need[id]);
     if (buy <= 0) return;
-    var c = buy * pz(it),
+    const quote = quoteBuy(it, buy, planExternal(it));
+    buy = quote.q;
+    var c = quote.total,
       pp = prepOf(id);
     var line =
-      it.n + ' ' + fmt(buy) + ' ' + it.u + (pp ? ' (' + PREP[pp] + ')' : '') + ' = ฿' + c.toFixed(0);
+      it.n + ' ' + fmt(buy) + ' ' + it.u + (pp ? ' (' + PREP[pp] + ')' : '') + ' = ฿' + c.toFixed(2);
     if (isShop(id) && !planExternal(it)) {
       tv += c;
       lv.push(lv.length + 1 + '. ' + line);
@@ -571,8 +587,8 @@ function bomLine() {
     return;
   }
   var msg = '📝 แผนซื้อวัตถุดิบ (×' + S.scale + ')\n📅 ' + today() + '\n';
-  if (lv.length) msg += '\n🥬 สั่งจากแผงผัก\n' + lv.join('\n') + '\nรวม ฿' + tv.toFixed(0) + '\n';
-  if (lo.length) msg += '\n🥩 ซื้อร้านอื่น\n' + lo.join('\n') + '\nรวม ฿' + to.toFixed(0) + '\n';
-  msg += '\n💰 รวมทั้งสิ้น ฿' + (tv + to).toFixed(0);
+  if (lv.length) msg += '\n🥬 สั่งจากแผงผัก\n' + lv.join('\n') + '\nรวม ฿' + tv.toFixed(2) + '\n';
+  if (lo.length) msg += '\n🥩 ซื้อร้านอื่น\n' + lo.join('\n') + '\nรวม ฿' + to.toFixed(2) + '\n';
+  msg += '\n💰 รวมโดยประมาณ ฿' + (tv + to).toFixed(2);
   sendLine(msg);
 }

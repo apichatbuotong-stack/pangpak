@@ -66,8 +66,8 @@ function cartList() {
   ks.forEach(function (id) {
     var it = itm(id);
     if (!it) return;
-    var o = S.cart[id],
-      cost = pz(it) * o.q,
+    var o = cartQuote(it, S.cart[id]),
+      cost = o.total,
       pp = prepOf(id);
     var picked = lineIsPicked(id),
       sent = !!S.sentLine[id],
@@ -94,13 +94,13 @@ function cartList() {
         ' ' +
         it.u +
         ' × ฿' +
-        pz(it) +
+        (o.rate || 0) +
         (pp ? ' · ' + PREP[pp] : '') +
         ' = ฿' +
-        cost.toFixed(0) +
+        cost.toFixed(2) +
         '</div>' +
         '</div><div class="pz">฿' +
-        cost.toFixed(0) +
+        cost.toFixed(2) +
         '</div>' +
         '<div class="qty"><button onclick="qc(\'' +
         id +
@@ -123,7 +123,7 @@ function cartList() {
     '<div class="sub">เตรียมส่ง ' +
     sentCount +
     ' รายการ · รวมตะกร้า ฿' +
-    total.toFixed(0) +
+    total.toFixed(2) +
     '</div></div>';
   Object.keys(groups).forEach(function (store) {
     html +=
@@ -155,15 +155,15 @@ function delCart(id) {
 function qc(id, d) {
   var it = itm(id);
   if (!it) return;
-  var cur = S.cart[id] ? S.cart[id].q : 0;
-  var nq = Math.max(0, Math.round((cur + d * stepOf(it)) * 10) / 10);
+  var cur = S.cart[id] ? cartQuote(it, S.cart[id]).q : 0;
+  var nq = Math.max(0, Math.round((cur + d * stepOf(it)) * 1000) / 1000);
   if (nq <= 0) {
     delete S.cart[id];
     delete S.linePick[id];
     delete S.buyStore[id];
     delete S.sentLine[id];
   } else {
-    S.cart[id] = { q: nq };
+    S.cart[id] = cartEntry(it, nq);
     if (S.linePick[id] === undefined) S.linePick[id] = 1;
     delete S.sentLine[id];
   }
@@ -207,9 +207,9 @@ function budgetMode() {
     var left = b;
     pool.forEach(function (x) {
       var st = x.u === 'กก.' ? 1 : 2,
-        c = pz(x) * st;
+        c = quoteBuy(x, st, false).total;
       if (left >= c && Object.keys(S.cart).length < 10) {
-        S.cart[x.id] = { q: st };
+        S.cart[x.id] = cartEntry(x, st);
         S.linePick[x.id] = 1;
         left -= c;
       }

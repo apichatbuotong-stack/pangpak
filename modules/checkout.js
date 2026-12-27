@@ -19,6 +19,8 @@ async function toLine() {
     toast('กรุณาติ๊กรายการที่จะส่งก่อน');
     return;
   }
+  if (ids.some((id) => !itm(id) || (!externalIngredient(itm(id)) && !(pz(itm(id)) > 0))))
+    return toast('กรุณาตรวจสอบราคาและสินค้าก่อนส่ง');
   var groups = {},
     grandTotal = 0,
     items = [];
@@ -26,8 +28,9 @@ async function toLine() {
     var it = itm(id),
       order = S.cart[id];
     if (!it || !order) return;
+    order = cartQuote(it, order);
     var store = defaultBuyStore(it),
-      cost = externalIngredient(it) ? 0 : pz(it) * order.q,
+      cost = externalIngredient(it) ? 0 : order.total,
       pp = prepOf(id);
     if (!groups[store]) groups[store] = { rows: [], total: 0 };
     var row = {
@@ -46,11 +49,9 @@ async function toLine() {
       text:
         it.n +
         ' ' +
-        fmt(order.q) +
-        ' ' +
-        it.u +
+        qtyText(it, order.q) +
         (pp ? ' (' + PREP[pp] + ')' : '') +
-        (externalIngredient(it) ? ' · ตรวจราคาที่ร้านอื่น' : ' = ฿' + cost.toFixed(0)),
+        (externalIngredient(it) ? ' · ตรวจราคาที่ร้านอื่น' : ' = ฿' + cost.toFixed(2)),
     });
     groups[store].total += cost;
     grandTotal += cost;
@@ -94,9 +95,9 @@ async function toLine() {
         message += index + 1 + '. ' + row.text + '\n';
       });
       if (store === 'ร้านอื่น') return;
-      message += 'รวมร้านนี้ ฿' + group.total.toFixed(0) + '\n';
+      message += 'รวมร้านนี้ ฿' + group.total.toFixed(2) + '\n';
     });
-    message += (groups['ร้านอื่น'] ? '\nรวมเฉพาะรายการที่มีราคา ฿' : '\nรวมทั้งหมด ฿') + grandTotal.toFixed(0);
+    message += (groups['ร้านอื่น'] ? '\nรวมเฉพาะรายการที่มีราคา ฿' : '\nรวมทั้งหมด ฿') + grandTotal.toFixed(2);
     // Mark as prepared locally; do not claim LINE delivery because a share URL cannot confirm it.
     ids.forEach(function (id) {
       S.sentLine[id] = { prepared: 1, date: new Date().toLocaleString('th-TH'), orderId: orderId };
