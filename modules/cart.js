@@ -39,7 +39,11 @@ function clearSentLine() {
     toast('ล้างสถานะส่งแล้วเรียบร้อย');
   });
 }
+function externalIngredient(it) {
+  return it.src === 'external' || it.archived || S.buyStore[it.id] === 'ร้านอื่น';
+}
 function defaultBuyStore(it) {
+  if (externalIngredient(it)) return 'ร้านอื่น';
   if (S.buyStore[it.id]) return S.buyStore[it.id];
   if (it.c === 'G' || it.c === 'S' || it.c === 'L') return 'แผงผักตลาดศรีเมือง';
   if (it.c === 'P') return 'ร้านขายเนื้อ';

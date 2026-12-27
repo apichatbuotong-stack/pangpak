@@ -1,3 +1,6 @@
+function planExternal(it) {
+  return externalIngredient(it) || (isShop(it.id) && (!it.ok || Number(it.s) <= 0));
+}
 /* ========== 2 แผนซื้อ (ปรับให้ต้องซื้อทั้งหมดก่อน กำหนดให้สต๊อกในแผนเป็น 0) ========== */
 function previewDishPrice(m) {
   return dishPricePreview[m.id] !== undefined
@@ -228,17 +231,14 @@ function bomCard(r) {
     r.it.n +
     (r.it.clr > 0 ? ' <span class="tag t-r">ลดราคา</span>' : '') +
     (r.it.pd ? ' <span class="tag t-g">⬇️</span>' : '') +
-    (isShop(r.it.id) ? '' : ' <span class="tag t-p">ร้านอื่น</span>') +
+    (isShop(r.it.id) && !planExternal(r.it) ? '' : ' <span class="tag t-p">ร้านอื่น</span>') +
     (S.buyq[r.it.id] !== undefined ? ' <span class="tag t-b">ปรับเอง</span>' : '') +
     '</div>' +
     '<div class="mu">ต้องใช้สูตร ' +
     fmt(r.q) +
     ' ' +
     r.it.u +
-    ' · ฿' +
-    pz(r.it) +
-    '/' +
-    r.it.u +
+    (planExternal(r.it) ? ' · ตรวจราคาที่ร้านอื่น' : ' · ฿' + pz(r.it) + '/' + r.it.u) +
     '</div>' +
     (picked
       ? '<div class="mu" style="color:var(--g);font-weight:700">✅ มีของพอแล้ว ไม่ต้องซื้อ</div>'
@@ -246,8 +246,7 @@ function bomCard(r) {
         fmt(r.buy) +
         ' ' +
         r.it.u +
-        ' ≈ ฿' +
-        r.cost.toFixed(0) +
+        (planExternal(r.it) ? '' : ' ≈ ฿' + r.cost.toFixed(0)) +
         '</div>') +
     '</div></div>' +
     '<div class="bom-controls" style="grid-template-columns:1fr">' +
@@ -271,7 +270,7 @@ function bomCard(r) {
       ? '<button class="btn gh sm" onclick="buyReset(\'' + r.it.id + '\')">↩️ ทั้งหมด</button>'
       : '') +
     '</div></div>' +
-    (isShop(r.it.id)
+    (isShop(r.it.id) && !planExternal(r.it)
       ? '<div class="prepbox' +
         (hp ? ' on' : '') +
         '" id="pbx_' +
@@ -432,7 +431,13 @@ function bom() {
       buy = buyOf(i, q);
     var isPicked = S.done.indexOf(i) > -1;
     var actualBuy = isPicked ? 0 : buy;
-    return { it: it, q: q, buy: buy, actualBuy: actualBuy, cost: actualBuy * pz(it) };
+    return {
+      it: it,
+      q: q,
+      buy: buy,
+      actualBuy: actualBuy,
+      cost: planExternal(it) ? 0 : actualBuy * pz(it),
+    };
   });
   var gr = { G: [], S: [], L: [], P: [], D: [], O: [] };
   rows.forEach(function (r) {
@@ -447,7 +452,7 @@ function bom() {
     return a + r.cost;
   }, 0);
   var sumV = rows.reduce(function (a, r) {
-    return a + (isShop(r.it.id) ? r.cost : 0);
+    return a + (isShop(r.it.id) && !planExternal(r.it) ? r.cost : 0);
   }, 0);
   var pk = S.done.filter(function (id) {
     return need[id] !== undefined && S.hid.indexOf(id) === -1;
@@ -522,6 +527,7 @@ function toCart() {
     if (S.done.indexOf(i) > -1) return;
     var buy = Math.ceil(buyOf(i, need[i]) * 10) / 10;
     if (buy > 0) {
+      if (!S.cart[i] && planExternal(itm(i))) S.buyStore[i] = 'ร้านอื่น';
       if (!S.cart[i]) S.cart[i] = { q: 0 };
       S.cart[i].q = Math.round((S.cart[i].q + buy) * 10) / 10;
       if (S.linePick[i] === undefined) S.linePick[i] = 1;
@@ -552,7 +558,7 @@ function bomLine() {
       pp = prepOf(id);
     var line =
       it.n + ' ' + fmt(buy) + ' ' + it.u + (pp ? ' (' + PREP[pp] + ')' : '') + ' = ฿' + c.toFixed(0);
-    if (isShop(id)) {
+    if (isShop(id) && !planExternal(it)) {
       tv += c;
       lv.push(lv.length + 1 + '. ' + line);
     } else {

@@ -27,7 +27,7 @@ async function toLine() {
       order = S.cart[id];
     if (!it || !order) return;
     var store = defaultBuyStore(it),
-      cost = pz(it) * order.q,
+      cost = externalIngredient(it) ? 0 : pz(it) * order.q,
       pp = prepOf(id);
     if (!groups[store]) groups[store] = { rows: [], total: 0 };
     var row = {
@@ -50,8 +50,7 @@ async function toLine() {
         ' ' +
         it.u +
         (pp ? ' (' + PREP[pp] + ')' : '') +
-        ' = ฿' +
-        cost.toFixed(0),
+        (externalIngredient(it) ? ' · ตรวจราคาที่ร้านอื่น' : ' = ฿' + cost.toFixed(0)),
     });
     groups[store].total += cost;
     grandTotal += cost;
@@ -94,9 +93,10 @@ async function toLine() {
       group.rows.forEach(function (row, index) {
         message += index + 1 + '. ' + row.text + '\n';
       });
+      if (store === 'ร้านอื่น') return;
       message += 'รวมร้านนี้ ฿' + group.total.toFixed(0) + '\n';
     });
-    message += '\nรวมทั้งหมด ฿' + grandTotal.toFixed(0);
+    message += (groups['ร้านอื่น'] ? '\nรวมเฉพาะรายการที่มีราคา ฿' : '\nรวมทั้งหมด ฿') + grandTotal.toFixed(0);
     // Mark as prepared locally; do not claim LINE delivery because a share URL cannot confirm it.
     ids.forEach(function (id) {
       S.sentLine[id] = { prepared: 1, date: new Date().toLocaleString('th-TH'), orderId: orderId };

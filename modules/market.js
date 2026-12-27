@@ -612,7 +612,8 @@
 
           quantity.className = 'pp-item-qty';
 
-          quantity.textContent = amount(order.q) + ' ' + it.u;
+          quantity.textContent =
+            amount(order.q) + ' ' + it.u + (externalIngredient(it) ? ' · ร้านอื่น' : '');
 
           const controls = document.createElement('div');
 
@@ -692,9 +693,9 @@
             });
             modeRow.append(modeButton);
           });
-          tile.append(modeRow);
+          if (!externalIngredient(it)) tile.append(modeRow);
 
-          if ((mode[it.id] || 'weight') === 'money') {
+          if (!externalIngredient(it) && (mode[it.id] || 'weight') === 'money') {
             const moneyRow = document.createElement('div');
             moneyRow.className = 'pp-basket-money';
             [5, 10, 15, 20].forEach((amountValue) => {
@@ -755,7 +756,10 @@
       liner.append(grid);
     }
 
-    const total = items.reduce((sum, x) => sum + pz(x.it) * x.order.q, 0);
+    const total = items.reduce(
+      (sum, x) => sum + (externalIngredient(x.it) ? 0 : pz(x.it) * x.order.q),
+      0,
+    );
 
     const saving = items.reduce((sum, x) => sum + Math.max(0, x.it.p - pz(x.it)) * x.order.q, 0);
 
@@ -768,6 +772,8 @@
     $('ppSaving').textContent =
       saving > 0 ? 'ประหยัด ' + currency(saving) : 'เลือกบริการเตรียมได้ในแต่ละรายการ';
 
+    if (items.some((x) => externalIngredient(x.it)))
+      $('ppSaving').textContent = 'ยอดรวมไม่รวมรายการซื้อร้านอื่น';
     $('ppReview').disabled = !items.length;
 
     $('ppUndo').disabled = !history.length;
@@ -1250,7 +1256,9 @@
 
     $('ppReceiptLines').replaceChildren();
 
-    $('ppReceiptTotal').textContent = currency(items.reduce((sum, x) => sum + pz(x.it) * x.order.q, 0));
+    $('ppReceiptTotal').textContent = currency(
+      items.reduce((sum, x) => sum + (externalIngredient(x.it) ? 0 : pz(x.it) * x.order.q), 0),
+    );
 
     $('ppBuyer').value = $('orderBuyerName').value || '';
 
@@ -1286,7 +1294,7 @@
 
       const right = document.createElement('b');
 
-      right.textContent = currency(pz(it) * order.q);
+      right.textContent = externalIngredient(it) ? 'เช็กราคา' : currency(pz(it) * order.q);
 
       row.append(left, right);
 

@@ -263,6 +263,7 @@ function dishRenderStockItems() {
 function dishUnitOptions(it, selected) {
   var units = [
     (it && it.u) || 'หน่วย',
+    selected,
     'กก.',
     'กรัม',
     'ลิตร',
@@ -503,6 +504,15 @@ function dishEdit(id) {
   (m.b || []).concat(m.g || []).forEach(function (p) {
     dishAddIngredientRow(p[0], p[1], ingredientUseUnit(p, itm(p[0])), ingredientRatio(p, itm(p[0])));
   });
+  for (const entry of m.unitReview || []) {
+    dishAddIngredientRow(entry.id, entry.quantity, entry.unit, null);
+    const row = box.lastElementChild;
+    row.dataset.review = JSON.stringify(entry);
+    const note = document.createElement('b');
+    note.textContent = 'รอตรวจ · ' + entry.raw + ' — 1 ' + entry.stockUnit + ' มีกี่' + entry.unit + '?';
+    row.prepend(note);
+    row.querySelector('.dish-ing-ratio').placeholder = 'เว้นว่างเพื่อรอตรวจ';
+  }
   if (!box.children.length) dishAddIngredientRow();
   document.getElementById('dishSaveStatus').textContent =
     'กำลังแก้ไข: ' + m.n + ' · เมื่อบันทึกสำเร็จจะแสดงสถานะที่นี่';
@@ -538,6 +548,7 @@ async function dishSave(ev) {
     document.getElementById('dishYouTube').focus();
     return;
   }
+  const pending = [];
   var b = [],
     g = [],
     invalid = '';
@@ -546,6 +557,13 @@ async function dishSave(ev) {
       q = parseFloat(row.querySelector('.dish-ing-qty').value),
       unit = row.querySelector('.dish-ing-unit').value,
       ratio = parseFloat(row.querySelector('.dish-ing-ratio').value);
+    if (row.dataset.review && !row.querySelector('.dish-ing-ratio').value) {
+      const entry = JSON.parse(row.dataset.review);
+      if (id !== entry.id || q !== entry.quantity || unit !== entry.unit)
+        invalid = 'กรุณาระบุอัตราแปลงของรายการที่แก้ไข';
+      else pending.push(entry);
+      return;
+    }
     if (!id) return;
     if (!q || q <= 0 || !unit || !ratio || ratio <= 0) {
       invalid = 'กรุณากรอกปริมาณ หน่วยใช้ และอัตราแปลงให้ถูกต้อง';
@@ -559,6 +577,8 @@ async function dishSave(ev) {
     ).push([id, q, unit, ratio]);
   });
   if (invalid) return alert(invalid);
+  if (pending.length && document.getElementById('dishPublished').checked)
+    return alert('ยังมีหน่วยรอตรวจ ' + pending.length + ' รายการ กรุณาบันทึกเป็นฉบับร่าง');
   if (!b.length && !g.length) return alert('กรุณาเพิ่มวัตถุดิบอย่างน้อย 1 รายการ');
   var id =
       val('dishId') || 'dish_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
@@ -602,6 +622,14 @@ async function dishSave(ev) {
     bgMin: yieldMinInput,
     bgMax: yieldMaxInput,
   };
+  const prior = dishAdminCache.find((d) => d.id === id);
+  if (prior?.source) {
+    data.source = prior.source;
+    data.ingredientCostPerBag = prior.ingredientCostPerBag;
+    data.laborCostPerBag = prior.laborCostPerBag;
+    data.unitReview = pending;
+    data.ingredientReview = pending.map((x) => x.raw);
+  }
   var { error } = await cloud.from('dishes').upsert(
     {
       id: id,
@@ -700,6 +728,7 @@ async function dishAdminRender() {
               dishVisual(m) +
               '</div><div class="grow"><b>' +
               dishEsc(m.n) +
+              (m.unitReview?.length ? ' · รอตรวจหน่วย ' + m.unitReview.length : '') +
               '</b><div class="mini">' +
               dishEsc(m.c) +
               ' · ทำได้ ' +
