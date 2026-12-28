@@ -69,7 +69,17 @@ with sync_playwright() as p:
                 page.locator('#menuPicks .pick-actions button').first.click()
                 assert page.evaluate('S.sel.length===2 && new Set(S.sel.map(x=>mOf(x).c)).size===2')
                 page.locator('#menuPicks .pick-actions button').last.click()
-                assert page.evaluate('S.sel.length===6 && new Set(S.sel.map(x=>mOf(x).c)).size===6')
+                assert page.evaluate('S.sel.length===8 && new Set(S.sel.map(x=>mOf(x).c)).size===8')
+                page.evaluate('''() => {
+                  const rows=samplePicks.map((r,i)=>({...r,data:{...r.data,h:i%3?['เมนูสุขภาพ']:[]}}));
+                  dishApplyRows(rows);
+                }''')
+                page.locator('#mflt .chip').filter(has_text='เมนูสุขภาพ').click()
+                page.locator('#mcat .chip').filter(has_text='ผัด').click()
+                assert page.evaluate("document.querySelector('#mlist').children.length===2")
+                page.evaluate('rand(true)')
+                assert page.evaluate('S.sel.length===8 && S.sel.every(id=>isHealthDish(mOf(id)))')
+                page.evaluate("mf='all'; setHF('all'); dishApplyRows(samplePicks); rand(true)")
                 rows=page.evaluate('samplePicks')
                 selected=page.evaluate('S.sel')
                 page.reload()
@@ -84,7 +94,7 @@ with sync_playwright() as p:
                   S.sel.slice(1).every((id,i)=>id===prev[i+1]) && S.done.includes(S.V[1].id) &&
                   needMap()[S.V[0].id]===mOf(S.sel[0]).b[0][1]""",selected)
                 page.locator('#planPicks .pick-row .pick-remove').first.click()
-                assert page.evaluate("S.sel.length===5 && !needMap()[S.V[0].id] && S.done.includes(S.V[1].id) && document.querySelectorAll('#menuPicks .pick-row').length===5")
+                assert page.evaluate("S.sel.length===7 && !needMap()[S.V[0].id] && S.done.includes(S.V[1].id) && document.querySelectorAll('#menuPicks .pick-row').length===7")
                 page.evaluate("dishApplyRows([])")
                 page.evaluate("rand();rand(true)")
                 assert page.evaluate("S.sel.length===0")

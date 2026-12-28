@@ -38,7 +38,8 @@ function mcat() {
     (prf === 'fast' ? 'on' : '') +
     '" onclick="setPRF(\'fast\')">⚡ ทำเร็ว</div>';
   var h = '<div class="chip ' + (hf === 'all' ? 'on' : '') + '" onclick="setHF(\'all\')">ทั้งหมด</div>';
-  (showAllH ? HTAGS : TOPH).forEach(function (t) {
+  const tags = showAllH ? [...new Set(['เมนูสุขภาพ', ...HTAGS])] : TOPH;
+  tags.forEach(function (t) {
     h +=
       '<div class="chip ' +
       (hf === t ? 'on' : '') +
@@ -47,7 +48,7 @@ function mcat() {
       '\')">' +
       (HICON[t] || '💚') +
       ' ' +
-      t +
+      t + (t === 'เมนูสุขภาพ' ? ' (' + M.filter(isHealthDish).length + ')' : '') +
       '</div>';
   });
   document.getElementById('mflt').innerHTML = h;
@@ -96,6 +97,15 @@ function mlist() {
     L = L.filter(function (m) {
       return m.h.indexOf(hf) > -1;
     });
+  const info = document.getElementById('healthInfo');
+  info.hidden = hf !== 'เมนูสุขภาพ';
+  if (!info.hidden) {
+    info.textContent = '💚 เมนูสุขภาพ · ' + (mf === 'all' ? 'ทุกประเภท' : mf) + ' · พบ ' + L.length + ' รายการ';
+    const note = document.createElement('div');
+    note.className = 'mini';
+    note.textContent = 'คัดจากวัตถุดิบและวิธีปรุง บางสูตรมีของทอดหรือเครื่องปรุงรสเค็ม ยังไม่ได้ประเมินสารอาหารต่อมื้อ';
+    info.append(note);
+  }
   document.getElementById('mlist').innerHTML = L.length
     ? L.map(function (m) {
         var s = inSel(m.id),
@@ -348,10 +358,13 @@ function applyMenuSelection(ids, fresh = false) {
 function tog(id) {
   applyMenuSelection(inSel(id) ? S.sel.filter(x => x !== id) : S.sel.concat(id));
 }
+function isHealthDish(dish) {
+  return (dish.h || []).includes('เมนูสุขภาพ');
+}
 function menuGroups() {
   const groups = new Map();
   for (const dish of M) {
-    if (!dish.c) continue;
+    if (!dish.c || (hf === 'เมนูสุขภาพ' && !isHealthDish(dish))) continue;
     if (!groups.has(dish.c)) groups.set(dish.c, []);
     groups.get(dish.c).push(dish);
   }
@@ -379,7 +392,7 @@ function rand(each = false) {
 function swapDish(id) {
   const dish = mOf(id);
   if (!dish || !inSel(id)) return;
-  const pool = M.filter(m => m.c === dish.c && !inSel(m.id));
+  const pool = (menuGroups().get(dish.c) || []).filter(m => !inSel(m.id));
   if (!pool.length) return toast('ไม่มีเมนูอื่นในประเภทนี้');
   const next = pickDish(pool);
   applyMenuSelection(S.sel.map(x => x === id ? next.id : x));
@@ -412,6 +425,11 @@ function renderMenuPicks() {
       ? (plan ? 'เมนูในแผนซื้อ' : 'เมนูที่เลือก') + ' · ' + selected.length + ' เมนู'
       : 'วันนี้ทำอะไรดี?');
     if (selected.length) button(head, 'ล้างทั้งหมด', clearSel, 'btn sm pick-remove');
+    if (hf === 'เมนูสุขภาพ') {
+      const mode = add(panel, 'div', 'pick-head');
+      add(mode, 'small', '', '💚 สุ่มเฉพาะเมนูสุขภาพจากทุกประเภท');
+      button(mode, 'ยกเลิกตัวกรอง', () => setHF('all'));
+    }
     const actions = add(panel, 'div', 'pick-actions');
     button(actions, '🎲 สุ่ม 2 ต่างประเภท', () => rand(), 'btn sm').disabled = groups.size < 2;
     button(actions, 'สุ่มประเภทละ 1 (' + groups.size + ')', () => rand(true)).disabled = !groups.size;
