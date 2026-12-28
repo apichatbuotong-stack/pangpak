@@ -129,6 +129,11 @@ function dishApplyRows(rows) {
     .map(function (row) {
       return row.data;
     });
+  const valid = S.sel.filter(id => mOf(id));
+  if (valid.length !== S.sel.length) {
+    S.sel = valid;
+    save();
+  }
   renderMenuHeader();
   var tags = [];
   M.forEach(function (m) {
@@ -142,6 +147,8 @@ function dishApplyRows(rows) {
     mcat();
     mlist();
     renderSlides();
+    badge();
+    if (onPage(2)) bom();
   } catch (e) {
     console.warn('Dish display refresh:', e);
   }

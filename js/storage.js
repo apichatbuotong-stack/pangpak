@@ -109,9 +109,8 @@ function save() {
   S.hid = S.hid.filter(function (k) {
     return !!itm(k);
   });
-  S.sel = (S.sel || []).filter(function (i) {
-    return !!mOf(i);
-  });
+  // Published recipes arrive after boot. Validate their IDs in dishApplyRows.
+  S.sel = Array.isArray(S.sel) ? [...new Set(S.sel.filter(id => typeof id === "string" && id))] : [];
   S.done = (S.done || []).filter(function (i) {
     return !!itm(i);
   });

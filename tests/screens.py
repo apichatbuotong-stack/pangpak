@@ -58,6 +58,41 @@ with sync_playwright() as p:
                 assert page.evaluate(Path('tests/affiliate.js').read_text())
                 assert page.evaluate(Path('tests/ingredients.js').read_text())
                 assert page.evaluate(Path('tests/pricing.js').read_text())
+                page.reload()
+                page.evaluate("""() => {
+                  window.samplePicks = Object.keys(MIC).flatMap((c,i) => [0,1,2].map(j => {
+                    const id='choice_'+i+'_'+j;
+                    return {id,is_published:true,data:{...M[0],id,c,n:c+' จาน '+j,b:[[S.V[i].id,j+1]],g:[]}};
+                  }));
+                  dishApplyRows(samplePicks);
+                }""")
+                page.locator('#menuPicks .pick-actions button').first.click()
+                assert page.evaluate('S.sel.length===2 && new Set(S.sel.map(x=>mOf(x).c)).size===2')
+                page.locator('#menuPicks .pick-actions button').last.click()
+                assert page.evaluate('S.sel.length===6 && new Set(S.sel.map(x=>mOf(x).c)).size===6')
+                rows=page.evaluate('samplePicks')
+                selected=page.evaluate('S.sel')
+                page.reload()
+                page.evaluate('rows=>dishApplyRows(rows)',rows)
+                assert selected==page.evaluate('S.sel')
+                page.locator('#menuPicks > button').click()
+                assert page.evaluate("S.sel.every(id=>document.getElementById('planPicks').textContent.includes(mOf(id).n))")
+                assert page.evaluate("document.querySelector('#planPicks').scrollWidth<=document.querySelector('#planPicks').clientWidth+1")
+                page.evaluate('tick(S.V[1].id)')
+                page.locator('#planPicks .pick-row').first.locator('button').nth(1).click()
+                assert page.evaluate("""prev=>S.sel[0]!==prev[0] && mOf(S.sel[0]).c===mOf(prev[0]).c &&
+                  S.sel.slice(1).every((id,i)=>id===prev[i+1]) && S.done.includes(S.V[1].id) &&
+                  needMap()[S.V[0].id]===mOf(S.sel[0]).b[0][1]""",selected)
+                page.locator('#planPicks .pick-row .pick-remove').first.click()
+                assert page.evaluate("S.sel.length===5 && !needMap()[S.V[0].id] && S.done.includes(S.V[1].id) && document.querySelectorAll('#menuPicks .pick-row').length===5")
+                page.evaluate("dishApplyRows([])")
+                page.evaluate("rand();rand(true)")
+                assert page.evaluate("S.sel.length===0")
+                page.evaluate('rows=>dishApplyRows(rows.slice(0,3))',rows)
+                page.evaluate("rand()")
+                assert page.evaluate("S.sel.length===0")
+                page.evaluate("rand(true)")
+                assert page.evaluate("S.sel.length===1")
             assert not errors,errors
             print(w,file,'14 pages and reload OK')
             page.close()

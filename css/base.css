@@ -1736,3 +1736,24 @@ th {
 .order-history-item:last-child {
   border: 0;
 }
+
+/* Menu selection shared by recipes and the shopping plan */
+.picks .pick-head, .picks .pick-row, .picks .pick-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.picks .pick-head { justify-content: space-between; margin-bottom: 8px; }
+.picks .pick-actions { flex-wrap: wrap; }
+.picks .pick-actions button { flex: 1 1 auto; }
+.picks .pick-row { border-top: 1px solid #e1ebdf; padding: 8px 0; }
+.picks .pick-row:first-child { margin-top: 10px; }
+.picks .pick-name {
+  flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere;
+  background: none; border: 0; font: inherit; font-weight: 700; color: var(--tx); cursor: pointer;
+}
+.picks .pick-name small { display: block; color: var(--g); font-weight: 500; }
+.picks .btn.sm { min-height: 40px; padding: 7px 9px; }
+.picks .pick-remove { color: var(--rd); background: transparent; border: 0; }
+.picks button:disabled { opacity: .5; cursor: default; }
+.picks .pick-hint { font-size: .78rem; color: #506750; margin: 7px 0 0; }

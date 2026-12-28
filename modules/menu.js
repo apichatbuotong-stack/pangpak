@@ -69,6 +69,7 @@ function setPRF(k) {
   mlist();
 }
 function mlist() {
+  renderMenuPicks();
   var L =
     mf === 'all'
       ? M.slice()
@@ -329,80 +330,109 @@ function recShare(id) {
       m.tip,
   );
 }
-function tog(id) {
-  if (inSel(id))
-    S.sel = S.sel.filter(function (x) {
-      return x !== id;
-    });
-  else S.sel.push(id);
-  S.hid = [];
-  S.buyq = {};
+function applyMenuSelection(ids, fresh = false) {
+  const before = needMap();
+  S.sel = ids;
+  const after = needMap();
+  // Keep shopping edits only when the required quantity hasn't changed.
+  const unchanged = id => !fresh && after[id] > 0 && before[id] === after[id];
+  S.done = S.done.filter(unchanged);
+  S.hid = S.hid.filter(unchanged);
+  for (const id of Object.keys(S.buyq)) if (!unchanged(id)) delete S.buyq[id];
   mlist();
   renderSlides();
   badge();
   save();
   if (onPage(2)) bom();
 }
-function rand() {
-  var cats = [];
-  M.forEach(function (m) {
-    if (cats.indexOf(m.c) === -1) cats.push(m.c);
-  });
-  cats = cats.sort(function () {
-    return Math.random() - 0.5;
-  });
-  var c1 = cats[0],
-    c2 = cats[1];
-  var p1 = M.filter(function (m) {
-    return m.c === c1;
-  }).sort(function () {
-    return Math.random() - 0.5;
-  })[0];
-  var p2 = M.filter(function (m) {
-    return m.c === c2;
-  }).sort(function () {
-    return Math.random() - 0.5;
-  })[0];
-  var pick = [p1, p2].filter(Boolean);
-  if (pick.length < 2) {
-    pick = M.slice()
-      .sort(function () {
-        return Math.random() - 0.5;
-      })
-      .slice(0, 2);
+function tog(id) {
+  applyMenuSelection(inSel(id) ? S.sel.filter(x => x !== id) : S.sel.concat(id));
+}
+function menuGroups() {
+  const groups = new Map();
+  for (const dish of M) {
+    if (!dish.c) continue;
+    if (!groups.has(dish.c)) groups.set(dish.c, []);
+    groups.get(dish.c).push(dish);
   }
-  S.sel = pick.map(function (m) {
-    return m.id;
+  return groups;
+}
+function pickDish(pool) {
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function rand(each = false) {
+  const groups = menuGroups();
+  const cats = [...groups.keys()];
+  if (!cats.length) return toast('ยังไม่มีเมนูให้สุ่ม');
+  if (!each && cats.length < 2) return toast('ต้องมีอย่างน้อย 2 ประเภทจึงจะสุ่มคู่ได้');
+  const chosen = each ? cats : [];
+  if (!each) {
+    while (chosen.length < 2) chosen.push(cats.splice(Math.floor(Math.random() * cats.length), 1)[0]);
+  }
+  const ids = chosen.map(cat => {
+    const pool = groups.get(cat);
+    const other = pool.filter(m => !inSel(m.id));
+    return pickDish(other.length ? other : pool).id;
   });
-  S.done = [];
-  S.hid = [];
-  S.buyq = {};
-  mlist();
-  renderSlides();
-  badge();
-  save();
-  if (onPage(2)) bom();
-  say(
-    '🎲 สุ่มเมนูวันนี้ 2 อย่าง',
-    pick
-      .map(function (m, i) {
-        return (
-          i +
-          1 +
-          '. ' +
-          m.ic +
-          ' ' +
-          m.n +
-          '\n     ประเภท: ' +
-          m.c +
-          ' · ทุน ฿' +
-          menuCost(m).toFixed(0) +
-          ' · ขาย ฿' +
-          m.sp
-        );
-      })
-      .join('\n\n') + '\n\n✅ เลือกคนละประเภท ไม่ซ้ำกัน',
-  );
+  applyMenuSelection(ids, true);
+}
+function swapDish(id) {
+  const dish = mOf(id);
+  if (!dish || !inSel(id)) return;
+  const pool = M.filter(m => m.c === dish.c && !inSel(m.id));
+  if (!pool.length) return toast('ไม่มีเมนูอื่นในประเภทนี้');
+  const next = pickDish(pool);
+  applyMenuSelection(S.sel.map(x => x === id ? next.id : x));
+}
+function renderMenuPicks() {
+  const selected = S.sel.map(mOf).filter(Boolean);
+  const groups = menuGroups();
+  for (const key of ['menuPicks', 'planPicks']) {
+    const panel = document.getElementById(key);
+    if (!panel) continue;
+    const plan = key === 'planPicks';
+    panel.hidden = plan && !selected.length;
+    panel.replaceChildren();
+    if (panel.hidden) continue;
+    function add(parent, tag, css, label = '') {
+      const el = document.createElement(tag);
+      el.className = css;
+      el.textContent = label;
+      parent.append(el);
+      return el;
+    }
+    function button(parent, label, action, css = 'btn gh sm') {
+      const el = add(parent, 'button', css, label);
+      el.type = 'button';
+      el.onclick = action;
+      return el;
+    }
+    const head = add(panel, 'div', 'pick-head');
+    add(head, 'b', '', selected.length
+      ? (plan ? 'เมนูในแผนซื้อ' : 'เมนูที่เลือก') + ' · ' + selected.length + ' เมนู'
+      : 'วันนี้ทำอะไรดี?');
+    if (selected.length) button(head, 'ล้างทั้งหมด', clearSel, 'btn sm pick-remove');
+    const actions = add(panel, 'div', 'pick-actions');
+    button(actions, '🎲 สุ่ม 2 ต่างประเภท', () => rand(), 'btn sm').disabled = groups.size < 2;
+    button(actions, 'สุ่มประเภทละ 1 (' + groups.size + ')', () => rand(true)).disabled = !groups.size;
+    if (!selected.length) continue;
+    add(panel, 'p', 'pick-hint', 'สุ่มใหม่จะแทนที่ทั้งชุด • เปลี่ยนเฉพาะจานจะได้ประเภทเดิม');
+    const list = add(panel, 'div', 'pick-list');
+    list.setAttribute('aria-live', 'polite');
+    for (const dish of selected) {
+      const row = add(list, 'div', 'pick-row');
+      const name = button(row, '', () => recOpen(dish.id), 'pick-name');
+      add(name, 'small', '', (MIC[dish.c] || '🍽️') + ' ' + dish.c);
+      add(name, 'span', '', dish.n);
+      name.setAttribute('aria-label', 'ดูสูตร ' + dish.n);
+      const swap = button(row, '↻ เปลี่ยน', () => swapDish(dish.id));
+      swap.disabled = !groups.get(dish.c)?.some(m => !inSel(m.id));
+      swap.setAttribute('aria-label', 'เปลี่ยน ' + dish.n);
+      button(row, 'ลบ', () => tog(dish.id), 'btn sm pick-remove')
+        .setAttribute('aria-label', 'ลบ ' + dish.n + ' ออกจากแผน');
+    }
+    if (!plan) button(panel, 'ดูวัตถุดิบในแผนซื้อ →', () => go(2), 'btn');
+  }
 }
 function clearSel() {
   if (!S.sel.length) {
@@ -410,15 +440,7 @@ function clearSel() {
     return;
   }
   ask('🧹 ล้างเมนู', 'ล้างเมนูทั้งหมด ' + S.sel.length + ' เมนู?', function () {
-    S.sel = [];
-    S.done = [];
-    S.hid = [];
-    S.buyq = {};
-    mlist();
-    renderSlides();
-    badge();
-    save();
-    if (onPage(2)) bom();
+    applyMenuSelection([], true);
     toast('🧹 ล้างแล้ว');
   });
 }

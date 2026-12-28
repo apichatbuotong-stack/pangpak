@@ -118,11 +118,7 @@
       <div style="font-size:.78rem;opacity:.85">เมนูที่เลือกวันนี้</div>
       <div class="big"><span id="mc">0</span> เมนู</div>
       <div class="sub" id="mcost">ต้นทุน ฿0</div>
-      <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">
-        <button class="btn gh sm" style="padding:4px 8px;font-size:.7rem;background:#fff;color:var(--g);border:none" onclick="rand()">🎲 สุ่ม 2</button>
-        
-        <button class="btn gh sm" style="padding:4px 8px;font-size:.7rem;background:rgba(255,255,255,.2);color:#fff;border:none" onclick="clearSel()">🧹 ล้าง</button>
-      </div>
+
     </div>
     <div class="bar profit-banner" role="button" tabindex="0" onclick="go(2,null)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go(2,null)}">
       <div style="font-size:.78rem;opacity:.9">💰 สรุปเมนูที่เลือกวันนี้</div>
@@ -131,8 +127,9 @@
       <div class="sub" style="margin-top:5px;font-weight:700">แตะเพื่อดูรายละเอียด →</div>
     </div>
   </div>
+  <section class="card picks" id="menuPicks" aria-label="จัดชุดเมนู"></section>
   <div class="slwrap">
-    <div class="slhd" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>⭐ เมนูแนะนำวันนี้</b><button class="btn gh sm" onclick="refreshSlides()">🔄 สุ่มใหม่</button></div>
+    <div class="slhd" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>⭐ เมนูแนะนำวันนี้</b><button class="btn gh sm" onclick="refreshSlides()">🔄 เปลี่ยนคำแนะนำ</button></div>
     <div class="slider" id="slider"></div><div class="dots" id="dots"></div>
   </div>
   <div class="wchips"><div class="flab">🍳 ประเภทอาหาร · แตะรูปเพื่อดูสูตร</div><div id="mcat" style="display:contents"></div></div>
@@ -152,6 +149,7 @@
 
 <!-- 2 แผนซื้อ -->
 <section id="p2" class="page">
+  <section class="card picks" id="planPicks" aria-label="เมนูในแผนซื้อ" hidden></section>
   <div class="card"><b>📋 เช็กลิสต์แผนซื้อ</b><div class="mini">ติ๊กรายการที่มีอยู่แล้วหรือซื้อครบแล้ว เพื่อดูว่าต้องซื้ออะไรเพิ่ม ใช้เดินซื้อเองหรือส่งรายการที่เหลือไปหน้าสั่งผักได้</div></div>
   <details class="card scale-opts">
     <summary><span>⚙️ ปรับขนาดสูตร <span style="font-weight:400">(ตัวเลือกเสริม)</span></span><span class="scale-current" id="scaleCurrent">สูตรปกติ ×1</span></summary>
