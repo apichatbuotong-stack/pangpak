@@ -160,6 +160,13 @@ function setK(id, ok) {
 function htmlSafe(t) {
   return dishEsc(t);
 }
+// Product images are independent of private purchase receipts.
+function stockPicture(item) {
+  const url = item.img;
+  if (typeof url !== 'string' || !url.startsWith(CLOUD_URL + '/storage/v1/object/public/dish-images/')) return '';
+  return '<img class="pthumb" loading="lazy" src="' + htmlSafe(url) +
+    '" alt="' + htmlSafe(item.n) + '" onclick="lbShow(this.src)" onerror="this.remove()">';
+}
 function adm() {
   dropBox();
   var box = document.getElementById('adm');
@@ -237,7 +244,7 @@ function adm() {
           '<div class="card ' +
           (x.ok === 0 ? 'dng' : x.clr > 0 ? 'hl' : 'ok') +
           '">' +
-          '<div class="stkhead"><div class="grow">' +
+          '<div class="stkhead">' + stockPicture(x) + '<div class="grow">' +
           '<div class="nm">' +
           x.n +
           '</div>' +
