@@ -1,5 +1,5 @@
 async () => {
-  const counts = [24, 7, 4, 3, 1];
+  const counts = [21, 20, 20, 22, 21, 1];
   const rows = Object.keys(MIC)
     .flatMap((category, i) =>
       Array.from({ length: counts[i] }, (_, j) => {
@@ -40,7 +40,7 @@ async () => {
   const delayed = refreshDishes();
   dishApplyRows(latest);
   await delayed;
-  check([24, 7, 4, 3]);
+  check([21, 20, 20, 22, 21]);
   latest[0].is_published = true;
   dishApplyRows(latest);
   check(counts);
