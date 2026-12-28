@@ -475,7 +475,7 @@
       <input type="hidden" id="dishId">
       <div class="f"><label for="dishName">ชื่อกับข้าว *</label><input id="dishName" required maxlength="120" placeholder="เช่น แกงส้มผักรวม"></div>
       <div class="f2">
-        <div class="f"><label for="dishCat">ประเภทอาหาร *</label><select id="dishCat"><option>ต้ม</option><option>ผัด</option><option>แกง</option><option>ทอด</option><option>ยำ</option><option>อื่นๆ</option></select></div>
+        <div class="f"><label for="dishCat">ประเภทอาหาร *</label><select id="dishCat"><option>ต้ม</option><option>ผัด</option><option>แกง</option><option>ทอด</option><option>ยำ</option><option>สลัด</option><option>อื่นๆ</option></select></div>
       <div class="f"><label for="dishImageFile">📷 รูปภาพอาหาร (JPG / PNG / WebP)</label><input id="dishImageFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="dishPreviewImage(this)"><div id="dishImagePreview" class="dish-preview">ยังไม่ได้เลือกรูปอาหาร</div><button class="btn gh sm" type="button" onclick="dishClearImage()">ล้างรูปภาพ</button><div class="mini">รูปจะถูกเก็บในคลาวด์เพื่อให้ทุกอุปกรณ์เห็นรูปเดียวกัน (ไม่เกิน 5 MB)</div></div>
        <div class="f"><label for="dishYouTube">▶️ ลิงก์วิดีโอวิธีทำ (YouTube)</label><input id="dishYouTube" type="url" inputmode="url" placeholder="วางลิงก์ YouTube เช่น https://youtu.be/..." oninput="dishVideoPreview()"><div class="mini">รองรับลิงก์ YouTube ปกติ, youtu.be และ Shorts · ไม่ต้องอัปโหลดวิดีโอ</div><div id="dishVideoPreview" style="margin-top:8px"></div></div>
       </div>
