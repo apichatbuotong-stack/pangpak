@@ -1,0 +1,52 @@
+#stockCount {
+  margin:auto; padding:0; border:0; border-radius:18px;
+  width:min(100%,720px); height:min(94dvh,920px); max-width:100%; max-height:100dvh;
+  color:var(--tx); font:inherit; background:#fff; overflow:hidden;
+}
+#stockCount[open] {display:flex; flex-direction:column}
+#stockCount::backdrop {background:#0e261f88}
+#stockCount .count-top, #stockCount .count-foot {padding:12px 15px; flex:none}
+#stockCount .count-top {background:#f3f9f1}
+#stockCount .count-line {display:flex; align-items:center; justify-content:space-between; gap:6px}
+#stockCount button, #stockCount select {cursor:pointer; font:inherit; font-size:.85rem}
+#stockCount button:not(.btn) {border:1px solid #c9dfcf; color:#23663e; background:white; border-radius:9px; min-height:36px; padding:4px 9px; white-space:nowrap}
+#stockCount button:disabled {opacity:.52;cursor:default}
+#stockCount #countFilters {margin-top:6px}
+#countFilters button {flex:1}
+#stockCount #countFilters [aria-pressed=true] {background:#23663e;color:white;border-color:#23663e}
+#countStats {color:#255d35;font-weight:600;font-size:.92rem}
+#countProgress {width:100%;height:9px;accent-color:#268345}
+#stockCount input, #stockCount select {padding:7px; min-width:0; margin-top:5px}
+#stockCount input {font-size:16px}
+#countInfo, #countMsg {font-size:.81rem;line-height:1.4;color:#476653;margin-top:6px}
+#countScroll {overflow:auto;flex:1;overscroll-behavior:contain}
+#stockCount table {table-layout:fixed;font-size:.93rem;font-variant-numeric:tabular-nums;min-width:0}
+#stockCount th {position:sticky;top:0;background:#e6f0e7;color:#375843;z-index:1;font-size:.83rem}
+#stockCount th:first-child {width:34%}
+#stockCount th:nth-child(2) {width:16%}
+#stockCount th:nth-child(3) {width:31%}
+#stockCount th, #stockCount td {padding:8px 6px;overflow-wrap:anywhere}
+#stockCount td:first-child, #stockCount th:first-child {padding-left:14px}
+#stockCount td:last-child, #stockCount th:last-child {padding-right:12px}
+#stockCount td small {display:block;color:#577160}
+#stockCount td input {text-align:right;margin:0}
+#stockCount td:last-child {font-weight:700}
+#stockCount td button {width:100%;padding:3px!important}
+#stockCount tr[data-status=ok] {background:#f1faf0;color:#206239}
+#stockCount tr[data-status=diff] {background:#fff8eb}
+#stockCount tr[data-status=invalid], #stockCount tr[data-status=stale] {color:#a52b19;background:#fff0ec}
+#stockCount .count-foot {padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #dbe6db}
+#countMsg {margin:0 0 7px}
+#countSave {margin:0}
+@media(max-width:540px) {
+  #stockCount {border-radius:0;height:100dvh}
+  #stockCount .count-top, #stockCount .count-foot {padding-inline:10px}
+  #stockCount #countFilters button {padding-inline:3px}
+  #stockCount td,#stockCount th {padding-inline:4px}
+}
+@media(max-height:560px) {
+  #stockCount .count-top {max-height:32dvh;overflow:auto;padding-block:4px}
+  #stockCount .count-foot {padding-block:4px}
+}
+
+#stockCount [hidden] { display:none; }

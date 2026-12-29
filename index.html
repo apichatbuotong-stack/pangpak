@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/stock-count.css">
 
 <link rel="stylesheet" id="pp-mobile-cart-styles" href="css/mobile-cart.css">
 
@@ -269,6 +270,33 @@
 <!-- 6 สต๊อก -->
 <section id="p6" class="page">
   <h2>⚙️ จัดการสต๊อก &amp; ราคา</h2>
+  <button class="btn" id="openCount" style="margin-bottom:12px" onclick="stockCount.open()">📋 ตารางตรวจนับสต๊อก</button>
+  <dialog id="stockCount" aria-labelledby="countTitle">
+    <div class="count-top">
+      <div class="count-line"><strong id="countTitle">ตรวจนับสต๊อก</strong><button id="countClose" aria-label="ปิดตาราง">ปิด ×</button></div>
+      <div id="countStats"></div>
+      <progress id="countProgress" max="1" value="0"></progress>
+      <div id="countTools">
+        <div class="count-line">
+          <select id="countScope" aria-label="กลุ่มสินค้า"><option value="shop">ของในร้าน</option><option value="all">ทั้งหมด</option><option value="outside">ซื้อร้านอื่น</option><option value="archived">เลิกขาย</option></select>
+          <select id="countCat" aria-label="หมวดสินค้า"><option value="">ทุกหมวด</option></select>
+        </div>
+        <input id="countSearch" type="search" placeholder="ค้นหาชื่อหรือรหัสสินค้า" aria-label="ค้นหาสินค้าเพื่อตรวจนับ">
+        <div class="count-line" id="countFilters"><button data-filter="all">ทั้งหมด</button><button data-filter="todo">ยังไม่นับ</button><button data-filter="diff">ยอดต่าง</button><button data-filter="ok">ตรง</button></div>
+      </div>
+      <div id="countInfo" role="status"></div>
+    </div>
+    <div id="countScroll">
+      <table aria-label="ยอดตรวจนับ"><thead><tr><th>สินค้า / หน่วย</th><th>ระบบ</th><th>นับจริง</th><th>ต่าง</th></tr></thead><tbody id="countBody"></tbody></table>
+    </div>
+    <div class="count-foot">
+      <div id="countMsg" role="status"></div>
+      <div class="count-line">
+        <button id="countReset">เริ่มรอบใหม่</button>
+        <button id="countSave" class="btn">ตรวจยอดต่าง</button>
+      </div>
+    </div>
+  </dialog>
   <div class="card" style="border:2px solid #b7dcc0;margin-bottom:12px">
     <button class="btn b" type="button" id="addStockToggle" onclick="toggleNewStockForm()" style="width:100%">➕ เพิ่มสินค้าใหม่เข้าสต๊อก</button>
     <form id="newStockForm" style="display:none;margin-top:12px" onsubmit="createNewStock(event)">
@@ -560,6 +588,7 @@
 <script src="services/stock.js"></script>
 <script src="modules/dishes.js"></script>
 <script src="services/affiliate.js"></script>
+<script src="modules/stock-count.js"></script>
 <script src="services/auth.js"></script>
 <script src="modules/market.js"></script>
 </body>

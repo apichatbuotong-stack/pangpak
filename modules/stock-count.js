@@ -1,0 +1,226 @@
+// One draft per signed-in owner, separate from the cached public catalog.
+const stockCount = (() => {
+  const el = id => document.getElementById('count' + id);
+  const dialog = document.getElementById('stockCount');
+  const shop = x => !x.archived && !x.externalOnly && x.src !== 'external';
+  const num = n => String(+Number(n).toFixed(3));
+  const now = () => new Date().toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'});
+  let owner, draft, items = [], filter, review, busy = false, saved = true;
+  const key = () => 'pangpak-count-v1-' + owner;
+  const fresh = () => ({started: now(), rows: {}});
+  function persist() {
+    try {
+      localStorage.setItem(key(), JSON.stringify(draft));
+      saved = true;
+    } catch { saved = false; }
+  }
+  function state(x) {
+    const row = draft.rows[x.id];
+    if (!row) return 'todo';
+    if (row.expected !== Number(x.s) || row.unit !== x.u || row.name !== x.n) return 'stale';
+    if (!/^\d+(?:\.\d{1,3})?$/.test(row.raw) || Number(row.raw) > 10000000) return 'invalid';
+    return Number(row.raw) === row.expected ? 'ok' : 'diff';
+  }
+  function summary() {
+    const all = items.filter(shop);
+    const by = type => all.filter(x => state(x) === type);
+    const diff = by('diff').length;
+    const done = diff + by('ok').length;
+    const errors = by('invalid').length + by('stale').length;
+    el('Stats').textContent = 'ในร้าน ' + done + '/' + all.length + ' · เหลือ ' + (all.length-done) + ' · ยอดต่าง ' + diff;
+    el('Progress').max = all.length || 1;
+    el('Progress').value = done;
+    el('Save').textContent = review ? 'ยืนยันปรับ ' + diff + ' รายการ' : 'ตรวจยอดต่าง (' + diff + ')';
+    el('Save').disabled = !diff || !!errors || busy;
+    el('Reset').textContent = review ? 'กลับไปแก้ไข' : 'เริ่มรอบใหม่';
+    el('Msg').textContent = !saved ? 'เก็บร่างในเครื่องไม่ได้ อย่าเพิ่งปิดหน้านี้' :
+      errors ? 'ตรวจช่องสีแดง ' + errors + ' รายการ ล้างค่าแล้วนับใหม่ หรือกรอกเลขบวกหรือศูนย์ ทศนิยมไม่เกิน 3 ตำแหน่ง' :
+      review ? 'ตรวจทุกรายการด้านบนก่อนยืนยัน ยอดจริงและประวัติสต๊อกจะเปลี่ยนเมื่อยืนยันเท่านั้น' :
+      'รอบ ' + draft.started + ' · เก็บร่างในเบราว์เซอร์นี้ ช่องว่างคือยังไม่นับ';
+  }
+  function paint(tr,x) {
+    const status = state(x);
+    tr.dataset.status = status;
+    const cell = tr.cells[3];
+    cell.replaceChildren();
+    if (status === 'todo') {
+      const same = document.createElement('button');
+      same.textContent = 'ตรง';
+      same.setAttribute('aria-label','ยอดตรง '+x.n);
+      same.onclick = () => {
+        const input = tr.querySelector('input');
+        input.value = String(x.s);
+        input.oninput();
+        if (filter !== 'all') render();
+      };
+      cell.append(same);
+    } else if (status === 'diff') {
+      const delta = Number(draft.rows[x.id].raw)-Number(x.s);
+      cell.textContent = (delta>0?'+':'') + num(delta);
+      cell.className = delta>0?'pos':'neg';
+    } else {
+      cell.className = '';
+      cell.textContent = status === 'ok' ? '✓ ตรง' : status === 'invalid' ? 'แก้ไข' : 'นับใหม่';
+    }
+  }
+  function render() {
+    const q = el('Search').value.trim().toLowerCase();
+    const scope = el('Scope').value;
+    el('Tools').hidden = review;
+    el('Filters').hidden = scope==='outside' || scope==='archived';
+    for (const b of el('Filters').children) b.setAttribute('aria-pressed', b.dataset.filter === filter);
+    const list = items.filter(x => {
+      if (review) return shop(x) && state(x)==='diff';
+      if (scope==='shop' && !shop(x) || scope==='outside' && (shop(x)||x.archived) || scope==='archived' && !x.archived) return false;
+      if (el('Cat').value && x.c!==el('Cat').value) return false;
+      if (!(x.n+' '+x.id).toLowerCase().includes(q)) return false;
+      return filter==='all' || (shop(x) && (state(x)===filter || ['stale','invalid'].includes(state(x))));
+    });
+    const body = el('Body');
+    body.replaceChildren();
+    el('Info').textContent = review ? 'ยอดต่างทุกหมวด รวมรายการนอกตัวกรอง' :
+      'แสดง '+list.length+' รายการ · '+ (scope==='shop' ? 'แตะ “ตรง” หรือกรอกยอดจริง' : 'ของร้านอื่นและสินค้าเลิกขายดูได้อย่างเดียว');
+    if (!list.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan=4;
+      cell.textContent='ไม่มีรายการในตัวกรองนี้';
+    }
+    for (const x of list) {
+      const tr = body.insertRow();
+      const label = tr.insertCell();
+      label.textContent=x.n;
+      const unit = document.createElement('small');
+      unit.textContent=x.u + (shop(x)?'':x.archived?' · เลิกขาย':' · ร้านอื่น');
+      label.append(unit);
+      tr.insertCell().textContent=num(x.s);
+      const actual = tr.insertCell();
+      tr.insertCell();
+      if (!shop(x)) { actual.textContent='—'; continue; }
+      if (review) actual.textContent=draft.rows[x.id].raw;
+      else {
+        const input = document.createElement('input');
+        input.inputMode='decimal';
+        input.enterKeyHint='next';
+        input.autocomplete='off';
+        input.placeholder='—';
+        input.value=draft.rows[x.id]?.raw ?? '';
+        input.setAttribute('aria-label','นับจริง '+x.n+' '+x.u);
+        input.oninput=()=>{
+          const raw=input.value.trim().replace(',','.').replace(/^\./,'0.');
+          if (!raw) delete draft.rows[x.id];
+          else if (state(x)==='stale') draft.rows[x.id].raw=raw;
+          else draft.rows[x.id]={raw,expected:Number(x.s),unit:x.u,name:x.n};
+          persist();
+          paint(tr,x);
+          summary();
+        };
+        input.onchange=()=>{
+          if (filter==='all') return;
+          // Defer removing a completed row until the next control receives the tap.
+          const oldFilter=filter;
+          setTimeout(()=>{
+            if (!dialog.open || review || oldFilter!==filter || !tr.isConnected || tr.contains(document.activeElement)) return;
+            if (['todo','diff','ok'].includes(state(x)) && state(x)!==filter) {
+              tr.remove();
+              if (!body.rows.length) render();
+              else el('Info').textContent=el('Info').textContent.replace(/^แสดง [0-9]+/,'แสดง '+body.rows.length);
+            }
+          },250);
+        };
+        input.onkeydown=e=>{
+          if (e.key!=='Enter') return;
+          e.preventDefault();
+          const inputs=[...body.querySelectorAll('input')];
+          const next=inputs[inputs.indexOf(input)+1];
+          if (next) { next.focus(); next.select(); } else input.blur();
+        };
+        actual.append(input);
+      }
+      paint(tr,x);
+    }
+    summary();
+  }
+  function showAll() {
+    filter='all';
+    review=false;
+    el('Scope').value='shop';
+    el('Search').value=el('Cat').value='';
+    el('Scroll').scrollTop=0;
+    render();
+  }
+  function readItems() {
+    items=S.V.concat(S.G).slice().sort((a,b)=>a.n.localeCompare(b.n,'th'));
+  }
+  async function open() {
+    if (busy || dialog.open) return;
+    if (!S.auth || previewOnly) return alert('กรุณาเข้าสู่ระบบผู้ดูแลก่อนตรวจนับ');
+    if (!cloudUser) return cloudLogin();
+    const user=cloudUser.id;
+    elOpen.disabled=true;
+    try {
+      if (stockBusy() || !await refreshCloud() || user!==cloudUser?.id) return alert('ยังโหลดสต๊อกล่าสุดไม่ได้ กรุณาลองอีกครั้ง');
+      owner=user;
+      readItems();
+      draft=JSON.parse(localStorage.getItem(key()) || 'null') || fresh();
+      saved=true;
+      showAll();
+      dialog.showModal();
+    } catch { alert('เปิดตารางไม่ได้ กรุณาตรวจการเชื่อมต่อและพื้นที่เก็บข้อมูลในเบราว์เซอร์'); }
+    finally { elOpen.disabled=false; }
+  }
+  function close() {
+    dialog.close();
+    el('Body').replaceChildren();
+    items=[];
+    owner=null;
+  }
+  const elOpen=document.getElementById('openCount');
+  for (const [value,label] of Object.entries(ALLCAT)) el('Cat').add(new Option(label,value));
+  el('Scope').onchange=()=>{ filter='all'; render(); };
+  el('Cat').onchange=el('Search').oninput=render;
+  for (const b of el('Filters').children) b.onclick=()=>{ filter=b.dataset.filter; render(); };
+  function requestClose() {
+    if (!busy && (saved || confirm('ยังเก็บร่างไม่ได้ หากปิดข้อมูลที่กรอกจะหาย ปิดต่อหรือไม่?'))) close();
+  }
+  dialog.oncancel=e=>{e.preventDefault(); requestClose();};
+  el('Close').onclick=requestClose;
+  el('Reset').onclick=()=>{
+    if (review) return showAll();
+    if (!confirm('ล้างผลตรวจนับรอบนี้ทุกหมวดเพื่อเริ่มรอบใหม่? ยอดสต๊อกจริงจะไม่เปลี่ยน')) return;
+    draft=fresh();persist();showAll();
+  };
+  el('Save').onclick=async()=>{
+    if (busy || !owner || owner!==cloudUser?.id || !S.auth) return;
+    if (!review) {review=true;render();el('Scroll').scrollTop=0;return;}
+    if (!cloudReady || stockBusy()) return alert('กรุณาปิดตารางและโหลดสต๊อกใหม่ก่อนยืนยัน');
+    const changes=items.filter(x=>shop(x)&&state(x)==='diff').map(x=>({
+      id:x.id, name:x.n,unit:x.u,expected:Number(x.s),actual:Number(draft.rows[x.id].raw)
+    }));
+    if (!changes.length) return;
+    busy=true;
+    el('Reset').disabled=el('Close').disabled=el('Save').disabled=true;
+    el('Msg').textContent='กำลังตรวจสอบและปรับยอด…';
+    let completed=false;
+    try {
+      const result=await cloud.rpc('apply_stock_count',{p_counts:changes});
+      if (result.error) throw result.error;
+      completed=true;
+      if (!owner || owner!==cloudUser?.id) return;
+      for (const change of changes) draft.rows[change.id].expected=change.actual;
+      persist();
+    } catch {
+      // A lost response may still mean the transaction committed. Reload before retrying.
+    } finally {
+      const loaded=owner && owner===cloudUser?.id && await refreshCloud().catch(()=>false);
+      busy=false;
+      el('Reset').disabled=el('Close').disabled=false;
+      if (owner && owner===cloudUser?.id) {
+        if (loaded) { readItems();showAll(); }
+        else close();
+        alert((completed?'ปรับยอดแล้ว '+changes.length+' รายการ':'ยืนยันผลไม่ได้ กรุณาตรวจยอดล่าสุดก่อนลองอีกครั้ง')+
+          (loaded?'':' กรุณาเปิดตารางใหม่เพื่อโหลดข้อมูล'));
+      }
+    }
+  };
+  return {open,close};
+})();

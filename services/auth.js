@@ -48,6 +48,7 @@ if (cloud)
     const next = session?.user || null;
     if (next?.id === cloudUser?.id) return;
     resetStockSync();
+    stockCount.close();
     publicCatalogReady = false;
     cloudUser = next;
     resetPartnerPanel();

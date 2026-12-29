@@ -103,6 +103,8 @@ with sync_playwright() as p:
                 assert page.evaluate("S.sel.length===0")
                 page.evaluate("rand(true)")
                 assert page.evaluate("S.sel.length===1")
+                page.reload()
+                assert page.evaluate(Path("tests/stock-count.js").read_text())
             assert not errors,errors
             print(w,file,'14 pages and reload OK')
             page.close()
