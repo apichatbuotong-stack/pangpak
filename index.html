@@ -297,6 +297,20 @@
       </div>
     </div>
   </dialog>
+  <dialog id="stockInfo" aria-labelledby="stockInfoTitle">
+    <form id="stockInfoForm">
+      <h2 id="stockInfoTitle">แก้ชื่อ/หน่วย</h2>
+      <small id="stockInfoStatus"></small>
+      <label>ชื่อสินค้า<input name="product" required autofocus></label>
+      <label>หน่วยนับ<input name="unit" required placeholder="เช่น กก. กำ ถุง"></label>
+      <p>การเปลี่ยนหน่วยไม่แปลงจำนวน ราคา หรือปริมาณในสูตรให้อัตโนมัติ</p>
+      <p id="stockInfoMessage" role="alert"></p>
+      <div class="f2">
+        <button type="button" class="btn gh" id="stockInfoCancel">ยกเลิก</button>
+        <button class="btn" type="submit">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="countEditor" aria-labelledby="countName">
     <form id="countEditForm">
       <small>แก้หมวดสินค้า</small>

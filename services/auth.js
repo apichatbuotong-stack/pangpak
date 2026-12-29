@@ -49,6 +49,7 @@ if (cloud)
     if (next?.id === cloudUser?.id) return;
     resetStockSync();
     stockCount.close();
+    document.getElementById('stockInfo').close();
     publicCatalogReady = false;
     cloudUser = next;
     resetPartnerPanel();

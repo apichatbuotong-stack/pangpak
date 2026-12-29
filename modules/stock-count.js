@@ -17,7 +17,7 @@ const stockCount = (() => {
   function state(x) {
     const row = draft.rows[x.id];
     if (!row) return 'todo';
-    if (row.expected !== Number(x.s) || row.unit !== x.u || row.name !== x.n) return 'stale';
+    if (row.expected !== Number(x.s) || row.unit !== x.u || (row.name !== x.n && !(x.src==='external' && row.name===x.n+' (ร้านอื่น)'))) return 'stale';
     if (!/^\d+(?:\.\d{1,3})?$/.test(row.raw) || Number(row.raw) > 10000000) return 'invalid';
     return Number(row.raw) === row.expected ? 'ok' : 'diff';
   }

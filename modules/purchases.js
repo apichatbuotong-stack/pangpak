@@ -8,7 +8,8 @@ function biOpts() {
     if (!L.length) return;
     o += '<optgroup label="' + ALLCAT[k] + '">';
     L.forEach(function (x) {
-      o += '<option value="' + x.id + '">' + x.n + ' (' + x.u + ')</option>';
+      var status = x.archived ? ' · เลิกขาย' : isStoreStock(x) ? '' : ' · ซื้อร้านอื่น';
+      o += new Option(x.n + ' (' + x.u + ')' + status, x.id).outerHTML;
     });
     o += '</optgroup>';
   });

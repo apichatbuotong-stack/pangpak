@@ -387,29 +387,69 @@ function adm() {
     : '<div class="emp"><i>🔍</i>ไม่พบรายการ</div>';
 }
 function editStockInfo(id) {
-  var it = itm(id);
-  if (!it || !cloudUser || !cloudReady) return alert('กรุณาเข้าสู่ระบบคลาวด์ก่อน');
-  var name = prompt('แก้ไขชื่อสินค้า', it.n);
-  if (name === null) return;
-  name = name.trim();
-  if (!name) return alert('ชื่อสินค้าห้ามว่าง');
-  if (
-    S.V.concat(S.G).some(function (x) {
-      return x.id !== id && !x.archived && x.n.trim() === name;
-    })
-  )
-    return alert('ชื่อสินค้าซ้ำ');
-  var unit = prompt('แก้ไขหน่วยนับ (เช่น กก., กำ, ถุง)', it.u);
-  if (unit === null) return;
-  unit = unit.trim();
-  if (!unit) return alert('หน่วยนับห้ามว่าง');
-  it.n = name;
-  it.u = unit;
-  saveStock(id);
-  adm();
-  biOpts();
-  if (onPage(3)) vlist();
-  toast('แก้ไขข้อมูลสินค้าแล้ว');
+  const it = itm(id);
+  if (!it || !cloudUser || !cloudReady || previewOnly || !S.auth) return toast('กรุณาเข้าสู่ระบบคลาวด์ก่อน');
+  if (stockBusy()) return toast('กำลังซิงค์สต๊อก กรุณาลองอีกครั้ง');
+  const session = sync, owner = cloudUser.id, before = session.original.get(id);
+  const dialog = document.getElementById('stockInfo');
+  const form = document.getElementById('stockInfoForm');
+  const message = document.getElementById('stockInfoMessage');
+  const fields = form.elements;
+  document.getElementById('stockInfoStatus').textContent = id + ' · ' +
+    (isStoreStock(it) ? 'ของในร้าน' : 'ซื้อร้านอื่น');
+  fields.product.value = it.n;
+  fields.unit.value = it.u;
+  message.textContent = '';
+  let saving = false;
+  document.getElementById('stockInfoCancel').onclick = () => dialog.close();
+  dialog.oncancel = e => { if (saving) e.preventDefault(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (saving || !dialog.open) return;
+    const n = fields.product.value.trim(), u = fields.unit.value.trim();
+    if (!n || !u || /[<>]/.test(n + u)) {
+      message.textContent = 'กรอกชื่อและหน่วยให้ครบ โดยไม่ใช้เครื่องหมาย < หรือ >';
+      return;
+    }
+    if (session !== sync || owner !== cloudUser?.id || !cloudReady || stockBusy() ||
+        !before || before !== JSON.stringify(it)) {
+      message.textContent = 'ข้อมูลเปลี่ยน กรุณาโหลดสต๊อกล่าสุดก่อนแก้ไข';
+      return;
+    }
+    if (n === it.n && u === it.u) return dialog.close();
+    if (S.V.concat(S.G).some(x => x.id !== id && !x.archived && x.n.trim() === n)) {
+      message.textContent = 'ชื่อสินค้าซ้ำกับรายการที่ใช้อยู่';
+      return;
+    }
+    saving = session.busy = true;
+    for (const field of fields) field.disabled = true;
+    message.textContent = 'กำลังบันทึก…';
+    try {
+      const {data,error} = await stockTable().update({data:{...it,n,u},updated_by:owner})
+        .eq('id',String(id)).eq('updated_by',owner).eq('data',before).select('id');
+      if (session !== sync || owner !== cloudUser?.id) return;
+      if (error) throw error;
+      if (data?.length !== 1) {
+        message.textContent = 'ข้อมูลเปลี่ยนหรือไม่มีสิทธิ์ กรุณาโหลดสต๊อกล่าสุด';
+        return;
+      }
+      Object.assign(it,{n,u});
+      rememberStock(it);
+      save();
+      dialog.close();
+      toast('แก้ไขข้อมูลสินค้าแล้ว');
+      adm();
+      biOpts();
+      if (onPage(3)) vlist();
+    } catch {
+      message.textContent = 'ยืนยันผลบันทึกไม่ได้ กรุณาตรวจการเชื่อมต่อและโหลดสต๊อกล่าสุด';
+    } finally {
+      saving = session.busy = false;
+      for (const field of fields) field.disabled = false;
+      if (session === sync && session.pending.size) void uploadStock();
+    }
+  };
+  dialog.showModal();
 }
 function restoreStockItem(id) {
   var it = itm(id);
