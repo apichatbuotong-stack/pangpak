@@ -387,10 +387,13 @@
     $('ppFilters').replaceChildren();
 
     [
-      ['all', 'ผักทั้งหมด'],
+      ['all', 'สินค้าทั้งหมด'],
       ['G', 'ผักทั่วไป'],
       ['S', 'ผักปรุงรส'],
       ['L', 'ผักพื้นบ้าน'],
+      ['P', 'เนื้อสัตว์/ไข่'],
+      ['D', 'ของแห้ง'],
+      ['O', 'บรรจุภัณฑ์'],
     ].forEach(([key, name]) => {
       const button = document.createElement('button');
 

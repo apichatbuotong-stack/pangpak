@@ -45,7 +45,7 @@ function externalIngredient(it) {
 function defaultBuyStore(it) {
   if (externalIngredient(it)) return 'ร้านอื่น';
   if (S.buyStore[it.id]) return S.buyStore[it.id];
-  if (it.c === 'G' || it.c === 'S' || it.c === 'L') return 'แผงผักตลาดศรีเมือง';
+  if (isShop(it.id) || it.c === 'G' || it.c === 'S' || it.c === 'L') return 'แผงผักตลาดศรีเมือง';
   if (it.c === 'P') return 'ร้านขายเนื้อ';
   return 'ร้านขายของแห้ง';
 }

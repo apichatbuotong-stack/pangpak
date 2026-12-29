@@ -5,7 +5,7 @@ function vfilters() {
   var r1 =
     '<div class="chip sm2 ' +
     (vcatF === 'all' ? 'on' : '') +
-    '" onclick="vcatF=\'all\';vfilters();vlist()">🥬 ผักทั้งหมด</div>' +
+    '" onclick="vcatF=\'all\';vfilters();vlist()">🛒 สินค้าทั้งหมด</div>' +
     '<div class="chip sm2 ' +
     (vcatF === 'G' ? 'on' : '') +
     '" onclick="vcatF=\'G\';vfilters();vlist()">🥗 ผักทั่วไป</div>' +
@@ -15,6 +15,10 @@ function vfilters() {
     '<div class="chip sm2 ' +
     (vcatF === 'L' ? 'on' : '') +
     '" onclick="vcatF=\'L\';vfilters();vlist()">🌿 ผักพื้นบ้าน</div>';
+  for (const key of ['P','D','O']) {
+    r1 += '<div class="chip sm2 ' + (vcatF === key ? 'on' : '') +
+      '" onclick="vcatF=\'' + key + '\';vfilters();vlist()">' + ALLCAT[key] + '</div>';
+  }
   var r2 =
     '<div class="chip sm2 ' +
     (vtrendF === 'all' ? 'on' : '') +

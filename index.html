@@ -297,6 +297,29 @@
       </div>
     </div>
   </dialog>
+  <dialog id="offerDialog" aria-labelledby="offerName">
+    <form id="offerForm">
+      <small id="offerFrom"></small>
+      <h2 id="offerName"></h2>
+      <p id="offerStock"></p>
+      <p id="offerRelated" hidden></p>
+      <label>หมวดที่แสดงในร้าน<select id="offerCat" required></select></label>
+      <label>จำนวนพร้อมขาย <span id="offerUnit"></span>
+        <input id="offerQty" type="number" inputmode="decimal" required min="0.001" max="10000000" step="0.001" placeholder="กรอกยอดนับจริง">
+      </label>
+      <div class="f2">
+        <label>ทุนต่อหน่วย (บาท)<input id="offerCost" type="number" inputmode="decimal" required min="0" max="10000000" step="0.01"></label>
+        <label>ขายต่อหน่วย (บาท)<input id="offerPrice" type="number" inputmode="decimal" required min="0.01" max="10000000" step="0.01" placeholder="ระบุราคา"></label>
+      </div>
+      <p id="offerMargin" aria-live="polite"></p>
+      <p>ยืนยันแล้วจะเปิดขายทันที ใช้ยอดนี้แทนยอดเดิมและยกเลิกราคาลดเดิมของสินค้านี้</p>
+      <p id="offerError" role="alert"></p>
+      <div class="f2">
+        <button type="button" class="btn gh" id="offerCancel">ยกเลิก</button>
+        <button type="submit" class="btn" id="offerSubmit">ยืนยันเปิดขาย</button>
+      </div>
+    </form>
+  </dialog>
   <div class="card" style="border:2px solid #b7dcc0;margin-bottom:12px">
     <button class="btn b" type="button" id="addStockToggle" onclick="toggleNewStockForm()" style="width:100%">➕ เพิ่มสินค้าใหม่เข้าสต๊อก</button>
     <form id="newStockForm" style="display:none;margin-top:12px" onsubmit="createNewStock(event)">

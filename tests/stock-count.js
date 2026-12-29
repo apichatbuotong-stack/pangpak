@@ -4,13 +4,13 @@ async () => {
   const notices=[];
   window.alert=t=>notices.push(t);
   const rows=S.V.slice(0,3).map((v,i)=>({...v,n:'ผัก'+i,s:i+1}));
-  rows.push({...S.V[3],src:'external',externalOnly:true},{...S.V[4],archived:true});
+  rows.push({...S.V[3],n:'ทดสอบ (ร้านอื่น)',c:'D',src:'external',externalOnly:true,ok:0,p:0},{...S.V[4],n:'ผักที่เลิกขาย',archived:true,ok:0});
   cloudUser={id:'test-counter'};
   S.auth=1;
   const changes=[];
   refreshPurchases=async()=>{};
   cloud={
-    from:()=>({select:async()=>({data:rows.map(x=>({id:x.id,kind:'vegetable',data:{...x}}))})}),
+    from:()=>({select:async()=>({data:rows.map(x=>({id:x.id,kind:x.externalOnly?'grocery':'vegetable',data:{...x}}))})}),
     rpc:async(name,{p_counts})=>{
       check(name==='apply_stock_count','wrong procedure');
       changes.push(p_counts);
@@ -47,6 +47,46 @@ async () => {
   set(0,'');set(0,'5');
   get('Scope').value='all';get('Scope').onchange();
   check(list().length===3 && get('Body').rows.length===5,'read only');
+  const field=id=>document.getElementById('offer'+id);
+  const offerButton=()=>get('Body').querySelector('.count-offer');
+  const scope=value=>{get('Scope').value=value;get('Scope').onchange();};
+  const calls=[];
+  cloud.rpc=async (name,args)=>{
+    check(name==='offer_stock_item','offer procedure');
+    calls.push(args);
+    const item=rows.find(x=>x.id===args.p_item_id);
+    Object.assign(item,{n:item.n.replace(' (ร้านอื่น)',''),s:args.p_quantity,c:args.p_category,
+      bp:args.p_cost,p:args.p_price,src:'market',ok:1,externalOnly:false,archived:false});
+    return {data:item.id};
+  };
+  scope('outside');
+  offerButton().click();
+  check(field('Dialog').open && !field('Qty').value,'no stale quantity');
+  check(!field('Form').checkValidity(),'quantity required');
+  field('Cancel').click();
+  check(!calls.length && !field('Dialog').open,'cancel');
+  for (const group of ['outside','archived']) {
+    scope(group);
+    const item=group==='outside'?rows[3]:rows[4];
+    const oldName=item.n;
+    get('Search').value=oldName;
+    get('Search').oninput();
+    offerButton().click();
+    check(field('Dialog').scrollWidth<=field('Dialog').clientWidth+1,'popup width');
+    field('Qty').value='1.25';
+    field('Price').value='0';
+    field('Cost').value='10';
+    check(!field('Form').checkValidity(),'zero price');
+    field('Price').value='30';
+    check(field('Form').checkValidity() && !field('Submit').disabled,'valid offer');
+    await field('Form').onsubmit({preventDefault(){}});
+    check(!field('Dialog').open && get('Scope').value===group && get('Search').value===oldName,'return to table');
+    check(item.s===1.25 && item.p===30 && item.ok===1 && !item.archived,'reopened');
+    check(isShop(item.id) && !planExternal(itm(item.id)) && defaultBuyStore(itm(item.id))==='แผงผักตลาดศรีเมือง','checkout route');
+    get('Search').value='';
+  }
+  scope('shop');
+  check(calls.length===2 && list().length===5 && get('Progress').value===5,'draft preserved');
   stockCount.close();
   window.alert=realAlert;
   return true;

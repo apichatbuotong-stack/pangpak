@@ -63,6 +63,88 @@ const stockCount = (() => {
       cell.textContent = status === 'ok' ? '✓ ตรง' : status === 'invalid' ? 'แก้ไข' : 'นับใหม่';
     }
   }
+  const offer = document.getElementById('offerDialog');
+  const field = suffix => document.getElementById('offer'+suffix);
+  let listing = null;
+  for (const [value,label] of Object.entries(ALLCAT)) field('Cat').add(new Option(label,value));
+  function margin() {
+    const delta = Number(field('Price').value)-Number(field('Cost').value);
+    field('Margin').classList.toggle('loss',delta<0);
+    field('Margin').textContent = field('Price').value && field('Cost').value
+      ? (delta<0?'ขายต่ำกว่าทุน ':'ส่วนต่างต่อหน่วย ') + Math.abs(delta).toFixed(2) + ' บาท' : '';
+  }
+  field('Form').oninput = margin;
+  field('Cancel').onclick = () => offer.close();
+  offer.oncancel = e => { if (busy) e.preventDefault(); };
+  function prepareOffer(x) {
+    if (busy || review || shop(x) || !owner || owner!==cloudUser?.id || !S.auth) return;
+    listing = JSON.parse(JSON.stringify(x));
+    const related = items.filter(y => y.id===x.replacesArchived || y.replacesArchived===x.id);
+    const title = x.n.replace(/ *[(]ร้านอื่น[)] *$/,'').trim();
+    const duplicate = items.find(y => shop(y) && y.u===x.u &&
+      (y.n.trim()===title || (related.includes(y) && (y.ok===1 || Number(y.s)>0))));
+    field('From').textContent = (x.archived?'เลิกขาย':'ซื้อร้านอื่น')+' → พร้อมขาย';
+    field('Name').textContent = title;
+    field('Stock').textContent = 'ยอดเดิม '+num(x.s)+' '+x.u+' · ใช้รหัสและหน่วยเดิม';
+    field('Related').hidden = !related.length;
+    field('Related').textContent = related.map(y =>
+      'รายการที่เกี่ยวข้อง '+y.n+' ('+y.u+') · '+(y.archived?'เลิกขาย':!shop(y)?'ซื้อร้านอื่น':y.ok?'พร้อมขาย':'ของในร้าน')
+    ).join(' / ') + ' • แยกยอดและสูตรตามรหัสสินค้า ไม่รวมยอดอัตโนมัติ';
+    field('Unit').textContent = '('+x.u+')';
+    field('Cat').value = related.find(y=>y.id===x.replacesArchived)?.c || x.c;
+    field('Qty').value = '';
+    field('Cost').value = x.bp ?? '';
+    field('Price').value = x.p>0 ? x.p : '';
+    field('Error').textContent = duplicate ? 'มี '+duplicate.n+' หน่วยเดียวกันในร้านแล้ว กรุณาตรวจสต๊อกรายการนั้นก่อน' : '';
+    field('Submit').disabled = !!duplicate;
+    margin();
+    offer.showModal();
+    offer.scrollTop=0;
+  }
+  field('Form').onsubmit = async e => {
+    e.preventDefault();
+    if (busy || !listing || !offer.open || field('Submit').disabled || !owner ||
+        owner!==cloudUser?.id || !S.auth || previewOnly) return;
+    if (!cloudReady || stockBusy()) {
+      field('Error').textContent = 'กรุณารอซิงค์สต๊อก หรือลองเปิดตารางใหม่';
+      return;
+    }
+    const x=listing, user=owner, scroll=el('Scroll').scrollTop;
+    const args = {p_item_id:x.id,p_expected:x,p_quantity:Number(field('Qty').value),
+      p_cost:Number(field('Cost').value),p_price:Number(field('Price').value),p_category:field('Cat').value};
+    busy=true;
+    field('Submit').disabled=field('Cancel').disabled=true;
+    field('Error').textContent='กำลังบันทึก…';
+    try {
+      const result = await cloud.rpc('offer_stock_item',args);
+      if (user!==owner || user!==cloudUser?.id) return;
+      if (result.error?.code==='P0001') {
+        field('Error').textContent=result.error.message;
+        return;
+      }
+      if (result.error || result.data!==x.id) throw Error();
+      const name = field('Name').textContent;
+      draft.rows[x.id]={raw:String(args.p_quantity),expected:args.p_quantity,unit:x.u,name};
+      persist();
+      if (!S.cart[x.id]) delete S.buyStore[x.id];
+      if (!await refreshCloud()) throw Error();
+      if (user!==owner || user!==cloudUser?.id) return;
+      readItems();
+      render();
+      offer.close();
+      el('Scroll').scrollTop=scroll;
+      el('Info').textContent='✓ เปิดขาย '+name+' แล้ว · ดูได้ใน “ของในร้าน”';
+    } catch {
+      if (owner===user) {
+        close();
+        alert('กรุณาเปิดตารางใหม่เพื่อตรวจยอดล่าสุดก่อนลองอีกครั้ง');
+      }
+    } finally {
+      busy=false;
+      field('Submit').disabled=field('Cancel').disabled=false;
+      if (dialog.open) summary();
+    }
+  };
   function render() {
     const q = el('Search').value.trim().toLowerCase();
     const scope = el('Scope').value;
@@ -79,7 +161,7 @@ const stockCount = (() => {
     const body = el('Body');
     body.replaceChildren();
     el('Info').textContent = review ? 'ยอดต่างทุกหมวด รวมรายการนอกตัวกรอง' :
-      'แสดง '+list.length+' รายการ · '+ (scope==='shop' ? 'แตะ “ตรง” หรือกรอกยอดจริง' : 'ของร้านอื่นและสินค้าเลิกขายดูได้อย่างเดียว');
+      'แสดง '+list.length+' รายการ · '+ (scope==='shop' ? 'แตะ “ตรง” หรือกรอกยอดจริง' : 'แตะ “เปิดขาย” เพื่อตรวจยอดและราคา');
     if (!list.length) {
       const cell = body.insertRow().insertCell();
       cell.colSpan=4;
@@ -95,7 +177,17 @@ const stockCount = (() => {
       tr.insertCell().textContent=num(x.s);
       const actual = tr.insertCell();
       tr.insertCell();
-      if (!shop(x)) { actual.textContent='—'; continue; }
+      if (!shop(x)) {
+        actual.colSpan=2;
+        tr.deleteCell(3);
+        const button=document.createElement('button');
+        button.className='count-offer';
+        button.textContent='เปิดขาย';
+        button.setAttribute('aria-label','เปิดขาย '+x.n);
+        button.onclick=()=>prepareOffer(x);
+        actual.append(button);
+        continue;
+      }
       if (review) actual.textContent=draft.rows[x.id].raw;
       else {
         const input = document.createElement('input');
@@ -169,6 +261,8 @@ const stockCount = (() => {
     finally { elOpen.disabled=false; }
   }
   function close() {
+    offer.close();
+    listing=null;
     dialog.close();
     el('Body').replaceChildren();
     items=[];
