@@ -297,6 +297,19 @@
       </div>
     </div>
   </dialog>
+  <dialog id="countEditor" aria-labelledby="countName">
+    <form id="countEditForm">
+      <small>แก้หมวดสินค้า</small>
+      <h2 id="countName"></h2>
+      <label>หมวดสินค้า<select id="countChoice" required></select></label>
+      <p>เปลี่ยนเฉพาะหมวด สถานะขาย ราคา และยอดสต๊อกยังคงเดิม</p>
+      <p id="countEditError" role="alert"></p>
+      <div class="f2">
+        <button type="button" class="btn gh" id="countCancel">ยกเลิก</button>
+        <button type="submit" class="btn" id="countApply">บันทึกหมวด</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="offerDialog" aria-labelledby="offerName">
     <form id="offerForm">
       <small id="offerFrom"></small>

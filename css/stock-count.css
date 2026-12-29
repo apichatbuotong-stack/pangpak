@@ -52,16 +52,20 @@
 #stockCount [hidden] { display:none; }
 
 #stockCount td .count-offer {background:#22663b;color:white;border:0;min-height:40px}
-#offerDialog {
+:is(#offerDialog,#countEditor) {
   margin:auto; width:min(94%,430px); max-height:93dvh; overflow:auto;
   color:var(--tx); border:none; border-radius:18px; padding:18px;
 }
-#offerDialog::backdrop {background:#0b241ec2}
-#offerForm h2 {margin:4px 0;font-size:1.25rem;overflow-wrap:anywhere}
+:is(#offerDialog,#countEditor)::backdrop {background:#0b241ec2}
+:is(#offerForm,#countEditForm) h2 {margin:4px 0;font-size:1.25rem;overflow-wrap:anywhere}
 #offerFrom, #offerMargin {color:var(--g);font-weight:700}
-#offerForm label {display:block;margin-top:10px;color:var(--tx);font-size:.9rem;min-width:0;flex:1}
-#offerForm input,#offerForm select {font-size:16px;min-width:0}
-#offerForm p {font-size:.86rem;line-height:1.55;margin:7px 0;color:#496451}
-#offerForm #offerRelated {padding:10px;color:#794215;background:#fff4de;border-radius:10px}
-#offerForm #offerError,#offerForm #offerMargin.loss {color:#ae341d}
-#offerForm .btn {flex:auto;white-space:nowrap;padding-inline:5px}
+:is(#offerForm,#countEditForm) label {display:block;margin-top:10px;color:var(--tx);font-size:.9rem;min-width:0;flex:1}
+:is(#offerForm,#countEditForm) input,:is(#offerForm,#countEditForm) select {font-size:16px;min-width:0}
+:is(#offerForm,#countEditForm) p {font-size:.86rem;line-height:1.55;margin:7px 0;color:#496451}
+:is(#offerForm,#countEditForm) #offerRelated {padding:10px;color:#794215;background:#fff4de;border-radius:10px}
+#countEditError,#offerForm #offerError,:is(#offerForm,#countEditForm) #offerMargin.loss {color:#ae341d}
+:is(#offerForm,#countEditForm) .btn {flex:auto;white-space:nowrap;padding-inline:5px}
+#stockCount td button.count-category {
+  width:auto;max-width:100%;margin-top:4px;white-space:normal;line-height:1.3;
+  font-size:.79rem;background:#f3f9f1;padding-inline:7px!important;
+}

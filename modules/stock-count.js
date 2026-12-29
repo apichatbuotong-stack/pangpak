@@ -91,7 +91,7 @@ const stockCount = (() => {
       'รายการที่เกี่ยวข้อง '+y.n+' ('+y.u+') · '+(y.archived?'เลิกขาย':!shop(y)?'ซื้อร้านอื่น':y.ok?'พร้อมขาย':'ของในร้าน')
     ).join(' / ') + ' • แยกยอดและสูตรตามรหัสสินค้า ไม่รวมยอดอัตโนมัติ';
     field('Unit').textContent = '('+x.u+')';
-    field('Cat').value = related.find(y=>y.id===x.replacesArchived)?.c || x.c;
+    field('Cat').value = x.c || related.find(y=>y.id===x.replacesArchived)?.c;
     field('Qty').value = '';
     field('Cost').value = x.bp ?? '';
     field('Price').value = x.p>0 ? x.p : '';
@@ -145,6 +145,57 @@ const stockCount = (() => {
       if (dialog.open) summary();
     }
   };
+  const editor=el('Editor'), choice=el('Choice'), apply=el('Apply');
+  let editing=null;
+  for (const [value,label] of Object.entries(ALLCAT)) choice.add(new Option(label,value));
+  function editCategory(x) {
+    if (busy || review) return;
+    editing=x;
+    el('Name').textContent=x.n;
+    el('EditError').textContent='';
+    choice.value=x.c;
+    apply.disabled=true;
+    editor.showModal();
+  }
+  choice.onchange=()=>{ apply.disabled=busy || choice.value===editing.c; };
+  el('Cancel').onclick=()=>editor.close();
+  editor.oncancel=e=>{ if (busy) e.preventDefault(); };
+  el('EditForm').onsubmit=async e=>{
+    e.preventDefault();
+    const x=editing, user=owner, c=choice.value, scroll=el('Scroll').scrollTop;
+    if (busy || !editor.open || !x || c===x.c || !Object.hasOwn(ALLCAT,c)) return;
+    const before=sync.original.get(x.id);
+    if (!cloudReady || stockBusy() || previewOnly || !S.auth || user!==cloudUser?.id ||
+        !before || before!==JSON.stringify(x)) {
+      el('EditError').textContent='กรุณาปิดแล้วเปิดตารางใหม่เพื่อโหลดข้อมูลล่าสุด';
+      return;
+    }
+    busy=apply.disabled=choice.disabled=el('Cancel').disabled=true;
+    el('EditError').textContent='กำลังบันทึก…';
+    try {
+      const {data,error}=await stockTable().update({data:{...x,c},updated_by:user})
+        .eq('id',String(x.id)).eq('updated_by',user).eq('data',before).select('id');
+      if (owner!==user || cloudUser?.id!==user) return;
+      if (error) throw error;
+      if (!await refreshCloud()) throw Error();
+      if (owner!==user || cloudUser?.id!==user) return;
+      readItems();
+      render();
+      editor.close();
+      el('Scroll').scrollTop=scroll;
+      el('Info').textContent=data?.length===1
+        ? '✓ ย้าย '+x.n+' ไปหมวด '+ALLCAT[c]+' แล้ว'
+        : 'บันทึกไม่ได้ ข้อมูลเปลี่ยนหรือไม่มีสิทธิ์ กรุณาตรวจรายการล่าสุด';
+    } catch {
+      if (owner===user) {
+        close();
+        alert('ยืนยันผลการแก้หมวดไม่ได้ กรุณาเปิดตารางใหม่เพื่อตรวจสอบ');
+      }
+    } finally {
+      busy=apply.disabled=choice.disabled=el('Cancel').disabled=false;
+      if (dialog.open) summary();
+    }
+  };
   function render() {
     const q = el('Search').value.trim().toLowerCase();
     const scope = el('Scope').value;
@@ -174,6 +225,14 @@ const stockCount = (() => {
       const unit = document.createElement('small');
       unit.textContent=x.u + (shop(x)?'':x.archived?' · เลิกขาย':' · ร้านอื่น');
       label.append(unit);
+      if (!review) {
+        const edit=document.createElement('button');
+        edit.className='count-category';
+        edit.textContent='แก้หมวด · '+(ALLCAT[x.c] || 'ไม่ระบุ');
+        edit.setAttribute('aria-label','แก้หมวด '+x.n+' หมวดปัจจุบัน '+(ALLCAT[x.c] || 'ไม่ระบุ'));
+        edit.onclick=()=>editCategory(x);
+        label.append(edit);
+      }
       tr.insertCell().textContent=shop(x) || x.archived ? num(x.s) : '—';
       const actual = tr.insertCell();
       tr.insertCell();
@@ -261,6 +320,8 @@ const stockCount = (() => {
     finally { elOpen.disabled=false; }
   }
   function close() {
+    editor.close();
+    editing=null;
     offer.close();
     listing=null;
     dialog.close();

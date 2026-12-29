@@ -10,7 +10,20 @@ async () => {
   const changes=[];
   refreshPurchases=async()=>{};
   cloud={
-    from:()=>({select:async()=>({data:rows.map(x=>({id:x.id,kind:x.externalOnly?'grocery':'vegetable',data:{...x}}))})}),
+    from:()=>({
+      update:patch=>{
+        const where={};
+        return {
+          eq(k,v){where[k]=v;return this;},
+          async select(){
+            const row=rows.find(r=>String(r.id)===where.id);
+            if(where.updated_by!==cloudUser.id || where.data!==JSON.stringify(row))return {data:[]};
+            Object.assign(row,patch.data);
+            return {data:[{id:row.id}]};
+          }
+        };
+      },
+      select:async()=>({data:rows.map(x=>({id:x.id,kind:x.externalOnly?'grocery':'vegetable',data:{...x}}))})}),
     rpc:async(name,{p_counts})=>{
       check(name==='apply_stock_count','wrong procedure');
       changes.push(p_counts);
@@ -26,11 +39,23 @@ async () => {
   await stockCount.open();
   check(list().length===3,'scope');
   check(get('Scroll').scrollWidth<=get('Scroll').clientWidth+1,'overflow');
-  get('Body').querySelector('button').click();
+  get('Body').querySelector('td:last-child button').click();
   set(1,'0');set(2,'-1');
   check(get('Save').disabled,'invalid');
   set(2,'3.125');
   check(!changes.length && get('Progress').value===3,'draft');
+  const edit=()=>get('Body').querySelector('.count-category').click();
+  const move=async c=>{
+    edit();
+    check(get('Apply').disabled && get('Editor').scrollWidth<=get('Editor').clientWidth+1,'category dialog');
+    get('Choice').value=c;
+    get('Choice').onchange();
+    await get('EditForm').onsubmit({preventDefault(){}});
+    check(!get('Editor').open,'category saved');
+  };
+  edit();get('Cancel').click();
+  await move('L');
+  check(rows[0].c==='L' && list()[2].value==='3.125','category preserves draft');
   get('Close').click();
   await stockCount.open();
   check(list()[1].value==='0','restore');
@@ -59,8 +84,21 @@ async () => {
       bp:args.p_cost,p:args.p_price,src:'market',ok:1,externalOnly:false,archived:false});
     return {data:item.id};
   };
+  scope('archived');
+  rows[4].s=88;
+  await move('S');
+  check(rows[4].s===88 && rows[4].archived && get('Info').textContent.includes('บันทึกไม่ได้'),'conflict');
+  await move('S');
+  check(rows[4].archived && rows[4].c==='S','still archived');
   scope('outside');
+  get('Cat').value='D';get('Cat').onchange();
+  const previous={...rows[3]};
+  await move('G');
+  check(!offerButton() && get('Cat').value==='D','moved out of filter');
+  check(JSON.stringify(rows[3])===JSON.stringify({...previous,c:'G'}),'only category changed');
+  get('Cat').value='';get('Cat').onchange();
   offerButton().click();
+  check(field('Cat').value==='G','offer uses category');
   check(field('Dialog').open && !field('Qty').value,'no stale quantity');
   check(!field('Form').checkValidity(),'quantity required');
   field('Cancel').click();

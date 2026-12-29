@@ -23,6 +23,7 @@ function save() {
       ['p', 'bp', 's', 'clr', 'mn', 'ok', 'core', 't'].forEach(function (k) {
         if (typeof o[k] === 'number' && isFinite(o[k])) m[k] = o[k];
       });
+      if (Object.hasOwn(ALLCAT, o.c)) m.c = o.c;
       if (o.pd) m.pd = o.pd;
       if (o.src) m.src = o.src;
     }
@@ -45,6 +46,7 @@ function save() {
       ['p', 'bp', 's', 'mn'].forEach(function (k) {
         if (typeof o[k] === 'number' && isFinite(o[k])) m[k] = o[k];
       });
+      if (Object.hasOwn(ALLCAT, o.c)) m.c = o.c;
       if (o.pd) m.pd = o.pd;
     }
     if (m.bp === undefined) m.bp = 0;
