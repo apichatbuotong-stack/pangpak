@@ -78,11 +78,15 @@ function hasDrop(m) {
     return !!(it && it.pd);
   });
 }
+// Store inventory is independent of the customer's selected shopping location.
+function isStoreStock(x) {
+  return !!x && !x.archived && !x.externalOnly && x.src !== 'external';
+}
 function isLow(x) {
-  return !!(x.core && x.s <= x.mn);
+  return isStoreStock(x) && !!x.core && x.s <= x.mn;
 }
 function lowG(x) {
-  return x.s <= x.mn;
+  return isStoreStock(x) && x.s <= x.mn;
 }
 function yieldMin(m) {
   var n = Number(m && m.bgMin);

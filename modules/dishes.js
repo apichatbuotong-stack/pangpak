@@ -212,6 +212,7 @@ function dishIngredientOptions(selected, category, search) {
           dishEsc(it.n) +
           ' · ' +
           dishEsc(dishCategoryLabel(it.c)) +
+          (it.archived ? ' · เลิกขาย' : isStoreStock(it) ? '' : ' · ซื้อร้านอื่น') +
           ' · ซื้อเป็น ' +
           dishEsc(it.u || 'หน่วย') +
           '</option>'
@@ -268,8 +269,8 @@ function dishRenderStockItems() {
           dishEsc(it.u || 'หน่วย') +
           ' · ราคาซื้อ ฿' +
           Number(it.bp || 0).toFixed(2) +
-          '</div></div><span class="mini">สต๊อก ' +
-          fmt(Number(it.s || 0)) +
+          '</div></div><span class="mini">' +
+          (it.archived ? 'เลิกขาย' : isStoreStock(it) ? 'สต๊อก ' + fmt(Number(it.s || 0)) : 'ซื้อร้านอื่น') +
           '</span></div>'
         );
       })
@@ -388,6 +389,10 @@ function dishToggleNewIngredient() {
   var f = document.getElementById('dishNewIngredientForm');
   if (f) f.style.display = f.style.display === 'none' ? 'block' : 'none';
 }
+function dishOutsideMode() {
+  const outside = document.getElementById('dishNewOutside').checked;
+  for (const id of ['dishNewIngSell','dishNewIngQty']) document.getElementById(id).disabled = outside;
+}
 async function dishQuickAddIngredient() {
   var status = document.getElementById('dishNewIngStatus'),
     button = document.getElementById('dishNewIngButton');
@@ -395,12 +400,13 @@ async function dishQuickAddIngredient() {
     status.textContent = 'ยังเพิ่มไม่ได้: กรุณาเข้าสู่ระบบผู้ดูแลและรอโหลดสต๊อกให้เสร็จก่อน';
     return;
   }
+  const outside = document.getElementById('dishNewOutside').checked;
   var name = val('dishNewIngName').trim(),
     cat = val('dishNewIngCat'),
     unit = val('dishNewIngUnit').trim(),
     buy = Number(val('dishNewIngBuy')),
-    sell = Number(val('dishNewIngSell')),
-    qty = Number(val('dishNewIngQty'));
+    sell = outside ? 0 : Number(val('dishNewIngSell')),
+    qty = outside ? 0 : Number(val('dishNewIngQty'));
   if (!name || !unit || ![buy, sell, qty].every(Number.isFinite) || buy < 0 || sell < 0 || qty < 0) {
     status.textContent = 'กรุณาตรวจสอบชื่อ หน่วย และราคาให้ถูกต้อง';
     return;
@@ -413,7 +419,7 @@ async function dishQuickAddIngredient() {
     status.textContent = 'มีวัตถุดิบชื่อนี้ในสต๊อกแล้ว สามารถค้นหาและเลือกจากรายการได้เลย';
     return;
   }
-  var veg = ['G', 'S', 'L'].indexOf(cat) >= 0,
+  var veg = !outside && ['G', 'S', 'L'].indexOf(cat) >= 0,
     id =
       'custom_' +
       (window.crypto && crypto.randomUUID
@@ -430,11 +436,12 @@ async function dishQuickAddIngredient() {
       u: unit,
       s: qty,
       mn: 0,
-      ok: 1,
+      ok: outside ? 0 : 1,
       clr: 0,
       t: 0,
       core: 0,
-      src: 'market',
+      src: outside ? 'external' : 'market',
+      externalOnly: outside,
     };
   button.disabled = true;
   button.textContent = 'กำลังบันทึก...';
@@ -455,6 +462,8 @@ async function dishQuickAddIngredient() {
       if (x.type === 'number') x.value = x.id === 'dishNewIngQty' ? '0' : '0';
       else x.value = '';
     });
+    document.getElementById('dishNewOutside').checked = true;
+    dishOutsideMode();
     document.getElementById('dishNewIngUnit').value = 'กก.';
     document.getElementById('dishNewIngBuy').value = '0';
     document.getElementById('dishNewIngSell').value = '0';

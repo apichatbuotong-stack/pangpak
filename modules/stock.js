@@ -27,7 +27,7 @@ function dropBox() {
   var box = document.getElementById('dropBox');
   if (!box) return;
   var D = S.V.concat(S.G).filter(function (x) {
-    return !!x.pd;
+    return isStoreStock(x) && !!x.pd;
   });
   if (!D.length) {
     box.innerHTML = '';
@@ -206,7 +206,7 @@ function adm() {
     });
   else if (af === 'DROP')
     L = L.filter(function (x) {
-      return !!x.pd;
+      return isStoreStock(x) && !!x.pd;
     });
   else if (af !== 'ALL')
     L = L.filter(function (x) {
@@ -218,7 +218,8 @@ function adm() {
     });
   var low = S.V.filter(isLow).length,
     lg = S.G.filter(lowG).length;
-  var worth = ALL.reduce(function (a, x) {
+  var inStore = ALL.filter(isStoreStock);
+  var worth = inStore.reduce(function (a, x) {
     return a + x.s * (parseFloat(x.bp) || 0);
   }, 0);
   document.getElementById('stkSum').innerHTML =
@@ -229,14 +230,27 @@ function adm() {
     worth.toFixed(0) +
     '</div>' +
     '<div class="sub">' +
-    ALL.length +
-    ' รายการ · ⚠️ ผักหลักใกล้หมด ' +
+    inStore.length +
+    ' รายการในร้าน · ⚠️ ผักหลักใกล้หมด ' +
     low +
     ' · 🥩 อื่น ' +
     lg +
     '</div></div>';
   box.innerHTML = L.length
     ? L.map(function (x) {
+        if (!isStoreStock(x)) {
+          return '<div class="card"><div class="nm">' + htmlSafe(x.n) +
+            ' <span class="tag t-b">ซื้อร้านอื่น</span></div>' +
+            '<label>ต้นทุนต่อ' + htmlSafe(x.u) +
+            ' (บาท)<input type="number" min="0" step="0.01" data-id="' + htmlSafe(x.id) +
+            '" value="' + Number(x.bp || 0) +
+            '" onchange="setF(this.dataset.id,\'bp\',this.value)"></label>' +
+            '<div class="mini">ใช้คำนวณสูตรอาหาร · เปิดขายได้ที่ตารางตรวจนับ → ซื้อร้านอื่น</div>' +
+            '<div class="row"><button class="btn gh sm" data-id="' + htmlSafe(x.id) +
+            '" onclick="editStockInfo(this.dataset.id)">แก้ชื่อ/หน่วย</button>' +
+            '<button class="btn gh sm" data-id="' + htmlSafe(x.id) +
+            '" onclick="archiveStockItem(this.dataset.id)">เลิกขาย</button></div></div>';
+        }
         var sp = isShop(x.id),
           tr = TR[String(x.t)] || TR['0'];
         var warn0 = sp && x.ok === 1 && x.s <= 0;

@@ -2,7 +2,7 @@
 const stockCount = (() => {
   const el = id => document.getElementById('count' + id);
   const dialog = document.getElementById('stockCount');
-  const shop = x => !x.archived && !x.externalOnly && x.src !== 'external';
+  const shop = isStoreStock;
   const num = n => String(+Number(n).toFixed(3));
   const now = () => new Date().toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'});
   let owner, draft, items = [], filter, review, busy = false, saved = true;
@@ -174,7 +174,7 @@ const stockCount = (() => {
       const unit = document.createElement('small');
       unit.textContent=x.u + (shop(x)?'':x.archived?' · เลิกขาย':' · ร้านอื่น');
       label.append(unit);
-      tr.insertCell().textContent=num(x.s);
+      tr.insertCell().textContent=shop(x) || x.archived ? num(x.s) : '—';
       const actual = tr.insertCell();
       tr.insertCell();
       if (!shop(x)) {

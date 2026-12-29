@@ -125,7 +125,7 @@ function restock() {
   box.innerHTML = h;
 }
 function lowGCheck(x) {
-  return x.s <= x.mn;
+  return lowG(x);
 }
 var rsId = '';
 function rsOpen(id) {

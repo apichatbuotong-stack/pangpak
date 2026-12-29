@@ -51,6 +51,15 @@ with sync_playwright() as p:
             assert page.evaluate('S.sel.includes(M[0].id)&&S.cart[S.V[0].id].q>0&&S.cart[S.V[0].id].cash===10')
             if file=='index.html':
                 assert page.evaluate('!previewOnly && cloud===null')
+                assert page.evaluate('DEF_G.every(x=>!isStoreStock(itm(x.id)) && externalIngredient(itm(x.id)))')
+                page.evaluate('''() => {
+                  const item=gi('d08');
+                  S.G=S.G.filter(x=>x.id!==item.id);
+                  S.V.push({...item,src:'market',externalOnly:false,ok:1});
+                  save();
+                }''')
+                page.reload()
+                assert page.evaluate("isShop('d08') && !gi('d08') && isStoreStock(itm('d08'))")
                 assert page.evaluate(Path('tests/header.js').read_text())
                 page.reload()
                 calls=page.evaluate(Path('tests/live.js').read_text())

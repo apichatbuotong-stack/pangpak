@@ -30,7 +30,10 @@ function save() {
     if (m.clr >= m.p) m.clr = 0;
     return m;
   });
-  S.G = DEF_G.map(function (d) {
+  // Products explicitly offered by the shop already live in S.V. Never
+  // recreate the same ID as a recipe-only ingredient during startup.
+  const offeredIds = new Set(oV.filter(Boolean).map(x => x.id));
+  S.G = DEF_G.filter(d => !offeredIds.has(d.id)).map(function (d) {
     var o = null;
     for (var i = 0; i < oG.length; i++)
       if (oG[i] && oG[i].id === d.id) {
@@ -45,11 +48,13 @@ function save() {
       if (o.pd) m.pd = o.pd;
     }
     if (m.bp === undefined) m.bp = 0;
-    m.ok = 1;
+    m.ok = 0;
+    m.externalOnly = true;
+    if (o?.archived) m.archived = true;
     m.clr = 0;
     m.t = 0;
     m.core = 0;
-    m.src = 'market';
+    m.src = 'external';
     return m;
   });
   // Keep user-created products across reloads; default items are still migrated above.
@@ -67,6 +72,7 @@ function save() {
     if (
       x &&
       x.id &&
+      !offeredIds.has(x.id) &&
       !S.G.some(function (y) {
         return y.id === x.id;
       })

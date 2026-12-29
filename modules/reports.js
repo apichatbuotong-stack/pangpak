@@ -110,7 +110,7 @@ function priceProfitReport() {
   if (!summary || !box) return;
   var cat = val('priceProfitCat') || 'ALL';
   var search = (val('priceProfitSearch') || '').trim().toLowerCase();
-  var rows = S.V.concat(S.G)
+  var rows = S.V.concat(S.G).filter(isStoreStock)
     .filter(function (it) {
       if (cat !== 'ALL' && it.c !== cat) return false;
       if (search && it.n.toLowerCase().indexOf(search) === -1) return false;
@@ -134,7 +134,7 @@ function priceProfitReport() {
         stockProfit: stock * profit,
       };
     });
-  var all = S.V.concat(S.G);
+  var all = S.V.concat(S.G).filter(isStoreStock);
   var totalCost = all.reduce(function (sum, it) {
     return sum + (parseFloat(it.s) || 0) * (parseFloat(it.bp) || 0);
   }, 0);

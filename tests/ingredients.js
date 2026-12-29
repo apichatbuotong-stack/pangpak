@@ -1,6 +1,12 @@
 async () => {
   const stock = {id:'ext_test',u:'กก.',c:'D',n:'ข่า',src:'external',s:0,p:0,ok:0};
   S.G.push(stock);
+  if (isStoreStock(stock) || lowG(stock) || lowGCheck(stock)) throw Error('external in stock totals');
+  const outside = document.getElementById('dishNewOutside');
+  if (!outside.checked || !document.getElementById('dishNewIngQty').disabled) throw Error('recipe default');
+  outside.click();
+  if (document.getElementById('dishNewIngQty').disabled) throw Error('shop opt-in');
+  outside.click();
   if (!planExternal({...S.V[0],s:0})) throw Error('missing alternative store');
   if (defaultBuyStore(stock)!=='ร้านอื่น' || isShop(stock.id)) throw Error('external routing');
   const dish={id:'test',n:'ต้ม',c:'ต้ม',bg:5,sp:40,g:[[stock.id,100,'กรัม',1000]],source:{row:2},
