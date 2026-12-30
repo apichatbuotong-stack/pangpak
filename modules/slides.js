@@ -8,7 +8,7 @@ function dishUnitCost(m) {
   const cost=complete ? menuCost(m)/yieldMin(m) : Number(m.ingredientCostPerBag);
   return cost>0 && Number.isFinite(cost) ? cost : Infinity;
 }
-function dishCover(m) {
+function dishCover(m, lazy = false) {
   const box=document.createElement('span');
   box.className='dish-cover';
   box.textContent=MIC[m.c] || m.ic || '🍽️';
@@ -17,6 +17,8 @@ function dishCover(m) {
   if (sources.length) {
     const img=new Image();
     img.alt='';
+    if (lazy) img.loading='lazy';
+    img.decoding='async';
     img.referrerPolicy='no-referrer';
     img.onerror=()=>{ if(sources.length) img.src=sources.shift(); else img.remove(); };
     img.src=sources.shift();

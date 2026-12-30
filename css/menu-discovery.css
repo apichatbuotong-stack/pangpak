@@ -69,3 +69,20 @@
 .shuffle-dish {display:inline-block;vertical-align:middle;line-height:0;width:26px;margin-right:4px}
 .shuffle-dish svg {display:block;width:100%}
 .pick-choice .shuffle-dish {width:51px;margin:0;filter:drop-shadow(0 3px 2px #38240a24)}
+
+#mlist .recipe-top {
+  display:grid;grid-template-columns:clamp(100px,38%,170px) minmax(0,1fr) 40px;
+  gap:10px;align-items:center;margin-bottom:8px;
+}
+.recipe-photo {
+  width:100%;border:0;border-radius:12px;padding:0;overflow:hidden;
+  cursor:pointer;background:#eff5ee;
+}
+.recipe-photo .dish-cover {aspect-ratio:1.52;font-size:2.25rem}
+.recipe-top .add {width:40px;height:40px}
+#mlist .mu {color:#53675a}
+#mlist .tag {max-width:100%;overflow-wrap:anywhere}
+@media(max-width:360px){
+  #mlist .recipe-top {grid-template-columns:36% minmax(0,1fr) 36px;gap:7px}
+  .recipe-top .add {width:36px;height:38px}
+}

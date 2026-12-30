@@ -94,14 +94,8 @@ function mlist() {
         return (
           '<div class="card ' +
           (s ? 'hl' : 'ok') +
-          '"><div class="row nowrap">' +
-          '<div class="mimg mi-' +
-          m.c +
-          '" onclick="recOpen(\'' +
-          m.id +
-          '\')">' +
-          dishVisual(m) +
-          '</div>' +
+          '"><div class="recipe-top">' +
+          '<button type="button" class="recipe-photo" aria-label="ดูสูตร ' + dishEsc(m.n) + '"></button>' +
           '<div class="grow"><div class="nm">' +
           m.n +
           '</div><div>' +
@@ -116,6 +110,14 @@ function mlist() {
           ' · ขาย ฿' +
           m.sp +
           '</div>' +
+          '</div>' +
+          '<button class="add ' +
+          (s ? 'rm' : '') +
+          '" onclick="tog(\'' +
+          m.id +
+          '\')">' +
+          (s ? '−' : '+') +
+          '</button></div>' +
           '<div class="mu">🥬 ' +
           veg +
           '</div>' +
@@ -130,20 +132,17 @@ function mlist() {
           m.w +
           '</span>' +
           tags +
-          '</div>' +
-          '<button class="add ' +
-          (s ? 'rm' : '') +
-          '" onclick="tog(\'' +
-          m.id +
-          '\')">' +
-          (s ? '−' : '+') +
-          '</button></div>' +
           '<button class="btn gh" style="margin-top:6px" onclick="recOpen(\'' +
           m.id +
           '\')">📖 ดูสูตร &amp; วิธีทำ</button></div>'
         );
       }).join('')
     : '<div class="emp"><i>🔍</i>ไม่พบเมนูตามตัวกรองนี้</div>';
+  document.querySelectorAll('#mlist .recipe-photo').forEach((button, i) => {
+    const dish = L[i];
+    button.append(dishCover(dish, true));
+    button.onclick = () => recOpen(dish.id);
+  });
 }
 
 function recOpen(id) {

@@ -83,6 +83,19 @@ with sync_playwright() as p:
                   dishApplyRows(demo);
                 }""")
                 assert page.locator('#slider .dish-rate').all_text_contents()==['฿10 / ถุง','฿15 / ถุง','฿18 / ถุง']
+                page.evaluate("""() => {
+                  const m=mOf(samplePicks[2].id);
+                  m.yt='https://youtu.be/A3ImcxZIXPY';
+                  m.img='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="green"/></svg>');
+                  mlist();
+                }""")
+                cover=page.locator('#mlist .recipe-photo').nth(2)
+                assert cover.locator('img').get_attribute('src')==page.locator('#slider .dish-cover img').first.get_attribute('src')
+                assert cover.locator('img').get_attribute('loading')=='lazy'
+                assert cover.evaluate("el=>Math.abs(el.offsetWidth/el.offsetHeight-1.52)<0.04 && el.closest('.card').scrollWidth<=el.closest('.card').clientWidth+1")
+                cover.click()
+                assert page.locator('#recbox.on').count()==1
+                page.evaluate('recClose()')
                 page.locator('#slider .dish-add').first.click()
                 assert page.evaluate("S.sel.includes(samplePicks[2].id)")
                 page.locator('#mflt button').filter(has_text='เมนูเด็ด').click()
