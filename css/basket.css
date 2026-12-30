@@ -51,3 +51,11 @@
     scroll-margin-block:105px calc(145px + env(safe-area-inset-bottom));
   }
 }
+
+#p2 .bom-item .grow {min-width:0;overflow-wrap:anywhere}
+.plan-trash {
+  display:grid;place-items:center;flex:0 0 42px;height:42px;
+  color:#ad3434;background:#fff5f3;border:1px solid #f5d7d1;border-radius:11px;
+  cursor:pointer;scroll-margin-block:105px 150px;
+}
+.plan-trash:hover,.plan-trash:active {background:#ffe4df}

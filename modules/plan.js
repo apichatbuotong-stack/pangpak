@@ -178,18 +178,29 @@ function tick(id) {
   save();
 }
 function tickEnough() {
-  var need = needMap(),
-    n = 0;
-  Object.keys(need).forEach(function (id) {
-    if (S.hid.indexOf(id) > -1) return;
-    if (S.done.indexOf(id) === -1) {
-      S.done.push(id);
-      n++;
-    }
-  });
+  const visible = Object.keys(needMap()).filter(id => !S.hid.includes(id));
+  if (!visible.length) return;
+  const done = new Set(S.done);
+  const clear = visible.every(id => done.has(id));
+  for (const id of visible) {
+    if (clear) done.delete(id);
+    else done.add(id);
+  }
+  S.done = [...done];
   bom();
   save();
-  toast(n ? '✅ ติ๊กเลือกรายการที่มีของแล้ว ' + n + ' รายการ' : 'เลือกครบแล้ว');
+  toast(clear ? 'ยกเลิกการติ๊กทั้งหมดแล้ว' : 'ติ๊กทุกรายการแล้ว');
+}
+function hidePlanItems(ids) {
+  S.hid = [...new Set([...S.hid, ...ids])];
+  S.done = S.done.filter(id => !ids.includes(id));
+  save();
+  bom();
+}
+function removePlanItem(id) {
+  if (!Object.hasOwn(needMap(), id) || S.hid.includes(id)) return;
+  hidePlanItems([id]);
+  toast('ลบจากแผนซื้อแล้ว · กด “คืนรายการที่ลบ” เพื่อกู้คืน');
 }
 function delPicked() {
   var need = needMap();
@@ -214,14 +225,7 @@ function delPicked() {
       names +
       '\n\nรายการที่ลบจะไม่ถูกนำไปคำนวณและไม่เข้าตะกร้า\nยืนยันลบหรือไม่?',
     function () {
-      picked.forEach(function (id) {
-        if (S.hid.indexOf(id) === -1) S.hid.push(id);
-      });
-      S.done = S.done.filter(function (id) {
-        return picked.indexOf(id) === -1;
-      });
-      save();
-      bom();
+      hidePlanItems(picked);
       toast('🗑️ ลบ ' + picked.length + ' รายการแล้ว');
     },
   );
@@ -271,7 +275,15 @@ function bomCard(r) {
         qtyText(r.it, r.quote.q) +
         (r.quote.unknown ? ' · รอตรวจราคา' : ' ≈ ฿' + r.cost.toFixed(2)) +
         '</div>') +
-    '</div></div>' +
+    '</div>' +
+    `<button type="button" class="plan-trash" data-id="${dishEsc(r.it.id)}"
+      aria-label="ลบ ${dishEsc(r.it.n)} ออกจากแผนซื้อ" title="ลบออกจากแผนซื้อ"
+      onclick="removePlanItem(this.dataset.id)">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"
+        stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7"/>
+      </svg>
+    </button></div>` +
     '<div class="bom-controls" style="grid-template-columns:1fr">' +
     '<div class="bom-control">' +
     '<span class="mini">ต้องการก่อนคิดขั้นต่ำ:</span>' +
@@ -426,8 +438,9 @@ function priceAdjustRender() {
     .join('');
 }
 function planActions(total, checked) {
+  const all = total > 0 && checked === total;
   return `<div class="plan-actions" role="group" aria-label="จัดการรายการในแผนซื้อ">
-    <button onclick="tickEnough()" ${checked===total?'disabled':''}><span aria-hidden="true">☑️</span>ติ๊กทั้งหมดมีของแล้ว</button>
+    <button onclick="tickEnough()" ${total?'':'disabled'}><span aria-hidden="true">${all?'☐':'☑️'}</span>${all?'ยกเลิกติ๊กทั้งหมด':'ติ๊กทั้งหมดมีของแล้ว'}</button>
     <button onclick="delPicked()" ${checked?'':'disabled'}><span aria-hidden="true">🗑️</span>ลบรายการที่มีของ</button>
     <button onclick="restoreHid()" ${S.hid.length?'':'disabled'}><span aria-hidden="true">↩️</span>คืนรายการที่ลบ</button>
   </div>`;
