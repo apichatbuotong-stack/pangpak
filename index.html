@@ -12,6 +12,7 @@
 <link rel="stylesheet" id="pp-mobile-cart-styles" href="css/mobile-cart.css">
 
 <link rel="stylesheet" href="css/checklist.css"><link rel="stylesheet" href="css/basket.css"><link rel="stylesheet" href="css/affiliate.css">
+<link rel="stylesheet" href="css/menu-discovery.css">
 </head>
 <body>
 
@@ -114,31 +115,24 @@
 
 <!-- 1 กับข้าว -->
 <section id="p1" class="page on">
-  <div class="dash-pair">
-    <div class="bar">
-      <div style="font-size:.78rem;opacity:.85">เมนูที่เลือกวันนี้</div>
-      <div class="big"><span id="mc">0</span> เมนู</div>
-      <div class="sub" id="mcost">ต้นทุน ฿0</div>
-
-    </div>
-    <div class="bar profit-banner" role="button" tabindex="0" onclick="go(2,null)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go(2,null)}">
-      <div style="font-size:.78rem;opacity:.9">💰 สรุปเมนูที่เลือกวันนี้</div>
-      <div class="big">ภาพรวมกำไรวันนี้</div>
-      <div class="sub" id="profitBannerSummary">เลือกเมนูเพื่อดูต้นทุน รายรับ และกำไรรวม</div>
-      <div class="sub" style="margin-top:5px;font-weight:700">แตะเพื่อดูรายละเอียด →</div>
-    </div>
-  </div>
+  <section class="dish-tools">
+    <div class="dish-heading"><h2>เลือกเมนูตามใจ</h2><button id="dishReset" type="button" onclick="resetDishFilters()">ล้างตัวกรอง</button></div>
+    <div class="dish-strip" id="mflt" role="group" aria-label="ตัวกรองเมนู"></div>
+    <div id="dishFilterNote" role="status"></div>
+  </section>
+  <section id="dishDeals">
+    <div class="dish-heading"><h2>เมนูแนะนำวันนี้</h2><span>ทุนวัตถุดิบต่ำสุดก่อน</span></div>
+    <div id="slider" aria-label="เมนูต้นทุนต่ำ"></div>
+  </section>
+  <section>
+    <div class="dish-heading"><h2>ประเภทอาหาร</h2><span id="dishCount" role="status"></span></div>
+    <div class="dish-strip" id="mcat" role="group" aria-label="ประเภทอาหาร"></div>
+  </section>
+  <button id="dishSummary" onclick="go(2)" hidden>
+    <span>เลือก <b id="mc">0</b> เมนู · <span id="mcost"></span></span>
+    <span id="profitBannerSummary"></span><b>ดูแผนซื้อ →</b>
+  </button>
   <section class="card picks" id="menuPicks" aria-label="จัดชุดเมนู"></section>
-  <div class="slwrap">
-    <div class="slhd" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>⭐ เมนูแนะนำวันนี้</b><button class="btn gh sm" onclick="refreshSlides()">🔄 เปลี่ยนคำแนะนำ</button></div>
-    <div class="slider" id="slider"></div><div class="dots" id="dots"></div>
-  </div>
-  <div class="wchips"><div class="flab">🍳 ประเภทอาหาร · แตะรูปเพื่อดูสูตร</div><div id="mcat" style="display:contents"></div></div>
-  <div class="wchips"><div class="flab">💰 กำไร &amp; ราคา &amp; ประหยัด</div><div id="mprofit" style="display:contents"></div></div>
-  <div class="wchips"><div class="flab" style="display:flex;justify-content:space-between;align-items:center">
-    <span>💚 เมนูสุขภาพ &amp; เมนูเด็ก</span>
-    <button class="morebtn" id="moreBtn" onclick="toggleMore()">ดูทั้งหมด ▾</button></div>
-    <div id="mflt" style="display:contents"></div></div>
   <div class="card" id="healthInfo" role="status" hidden></div>
   <div id="mlist"></div>
   <div class="aff-slide-wrap" hidden>

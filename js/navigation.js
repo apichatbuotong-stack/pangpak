@@ -12,9 +12,8 @@ function go(n, el) {
   if (el) el.classList.add('on');
   else if (n <= 5) nb[n - 1].classList.add('on');
   window.scrollTo(0, 0);
-  stopSlide();
   stopVSlide();
-  if (n === 1) startSlide();
+  if (n === 1) { mcat(); mlist(); }
   if (n === 2) {
     sclUI();
     bom();

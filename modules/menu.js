@@ -1,102 +1,66 @@
 /* ========== 1 เมนู ========== */
-function mcat() {
-  var seen = [],
-    cs = ['all'];
-  M.forEach(function (m) {
-    if (seen.indexOf(m.c) === -1) {
-      seen.push(m.c);
-      cs.push(m.c);
-    }
-  });
-  document.getElementById('mcat').innerHTML = cs
-    .map(function (c) {
-      return (
-        '<div class="chip ' +
-        (mf === c ? 'on' : '') +
-        '" onclick="mf=\'' +
-        c +
-        '\';mcat();mlist()">' +
-        (c === 'all' ? 'ทุกประเภท' : (MIC[c] || '') + ' ' + c) +
-        '</div>'
-      );
-    })
-    .join('');
-  document.getElementById('mprofit').innerHTML =
-    '<div class="chip ' +
-    (prf === 'all' ? 'on' : '') +
-    '" onclick="setPRF(\'all\')">ทั้งหมด</div>' +
-    '<div class="chip gold ' +
-    (prf === 'profit' ? 'on' : '') +
-    '" onclick="setPRF(\'profit\')">💰 เพิ่มกำไร</div>' +
-    '<div class="chip gold ' +
-    (prf === 'save' ? 'on' : '') +
-    '" onclick="setPRF(\'save\')">🏷️ ประหยัด</div>' +
-    '<div class="chip ' +
-    (prf === 'cheap' ? 'on' : '') +
-    '" onclick="setPRF(\'cheap\')">💵 ทุนต่ำ</div>' +
-    '<div class="chip ' +
-    (prf === 'fast' ? 'on' : '') +
-    '" onclick="setPRF(\'fast\')">⚡ ทำเร็ว</div>';
-  var h = '<div class="chip ' + (hf === 'all' ? 'on' : '') + '" onclick="setHF(\'all\')">ทั้งหมด</div>';
-  const tags = showAllH ? [...new Set(['เมนูสุขภาพ', ...HTAGS])] : TOPH;
-  tags.forEach(function (t) {
-    h +=
-      '<div class="chip ' +
-      (hf === t ? 'on' : '') +
-      '" onclick="setHF(\'' +
-      t +
-      '\')">' +
-      (HICON[t] || '💚') +
-      ' ' +
-      t + (t === 'เมนูสุขภาพ' ? ' (' + M.filter(isHealthDish).length + ')' : '') +
-      '</div>';
-  });
-  document.getElementById('mflt').innerHTML = h;
-  var mb = document.getElementById('moreBtn');
-  if (mb) mb.textContent = showAllH ? 'ย่อ ▴' : 'ดูทั้งหมด (' + HTAGS.length + ') ▾';
+const menuFilters = [
+  ['cheap','💸','ทุนต่ำ'], ['profit','📈','กำไรดี'], ['เมนูสุขภาพ','🥗','เมนูสุขภาพ'],
+  ['hot','🔥','เมนูเด็ด'], ['fast','⚡','ทำเร็ว'], ['เมนูเด็ก','🧒','เมนูเด็ก'], ['price','🏷️','ราคาขาย ↑']
+];
+function dishStrip(id, options, active, choose) {
+  const strip = document.getElementById(id);
+  const focused = strip.contains(document.activeElement);
+  const left = strip.scrollLeft;
+  strip.replaceChildren();
+  for (const [key, icon, label] of options) {
+    const button = document.createElement('button');
+    button.className = 'chip dish-filter';
+    button.setAttribute('aria-pressed', String(active === key));
+    const art = document.createElement('span');
+    art.setAttribute('aria-hidden','true');
+    art.textContent = icon;
+    button.append(art,label);
+    button.onclick = () => choose(active === key ? 'all' : key);
+    strip.append(button);
+  }
+  strip.scrollLeft = left;
+  if (focused) strip.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
-function toggleMore() {
-  showAllH = !showAllH;
+function mcat() {
+  const seen = new Set(M.map(m=>m.c).filter(Boolean));
+  if (!seen.has(mf)) mf='all';
+  const types = [...new Set([...Object.keys(MIC), ...seen])].filter(c=>seen.has(c));
+  dishStrip('mcat', [['all','🍽️','ทั้งหมด'], ...types.map(c=>[c,MIC[c] || '🍴',c])], mf,
+    key=>{mf=key; mcat(); mlist();});
+  dishStrip('mflt',menuFilters,hf==='all'?prf:hf,
+    key=>key==='เมนูสุขภาพ'||key==='เมนูเด็ก'?setHF(key):setPRF(key));
+  document.getElementById('dishReset').disabled = mf==='all' && prf==='all' && hf==='all';
+}
+function resetDishFilters() {
+  mf=prf=hf='all';
   mcat();
+  mlist();
+  for(const id of ['mflt','mcat']) document.getElementById(id).scrollLeft=0;
 }
 function setHF(k) {
-  hf = k;
-  mcat();
-  mlist();
+  hf=k; prf='all';
+  mcat(); mlist();
 }
 function setPRF(k) {
-  prf = k;
-  mcat();
-  mlist();
+  prf=k; hf='all';
+  mcat(); mlist();
 }
 function mlist() {
   renderMenuPicks();
-  var L =
-    mf === 'all'
-      ? M.slice()
-      : M.filter(function (m) {
-          return m.c === mf;
-        });
-  if (prf === 'profit')
-    L = L.filter(isProfit).sort(function (a, b) {
-      return marginOf(b) - marginOf(a);
-    });
-  else if (prf === 'save')
-    L = L.filter(function (m) {
-      return hasClr(m) || m.h.indexOf('ประหยัด') > -1;
-    });
-  else if (prf === 'cheap')
-    L = L.filter(function (m) {
-      return menuCost(m) / m.bg <= 22;
-    });
-  else if (prf === 'fast')
-    L = L.filter(function (m) {
-      return parseInt(m.tm, 10) <= 15;
-    });
-  if (hf !== 'all')
-    L = L.filter(function (m) {
-      return m.h.indexOf(hf) > -1;
-    });
+  document.getElementById('dishSummary').hidden = !S.sel.length;
+  let L = M.filter(m=>(mf==='all' || m.c===mf) && (hf==='all' || (m.h||[]).includes(hf)));
+  const costs = new Map(L.map(m=>[m,dishUnitCost(m)]));
+  const margin = m => m.sp>0 ? 100*(1-costs.get(m)/m.sp) : 0;
+  if (prf==='profit') L=L.filter(m=>margin(m)>=45).sort((a,b)=>margin(b)-margin(a));
+  if (prf==='price') L=L.filter(m=>m.sp>0).sort((a,b)=>a.sp-b.sp);
+  if (prf==='cheap') L=L.filter(m=>costs.get(m)<=LOW_COST_LIMIT).sort((a,b)=>costs.get(a)-costs.get(b));
+  if (prf==='fast') L=L.filter(m=>parseInt(m.tm,10)<=15 || m.h.includes('ทำเร็ว'));
+  if (prf==='hot') L=L.filter(m=>m.h.some(t=>['ขายดี','เมนูขายดี','เมนูเด็ด'].includes(t)));
+  document.getElementById('dishCount').textContent = L.length+' เมนู';
+  renderSlides(L,costs);
+  const detail = document.getElementById('dishFilterNote');
+  detail.textContent = ({cheap:'ทุนวัตถุดิบไม่เกิน ฿22 ต่อถุง',profit:'กำไรขั้นต้นตั้งแต่ 45% ก่อนหักค่าแรง',price:'เรียงราคาขายต่อถุงจากต่ำไปสูง',hot:'เมนูที่ติดป้ายขายดีหรือเมนูเด็ด',fast:'สูตรไม่เกิน 15 นาที หรือมีป้ายทำเร็ว'})[prf] || '';
   const info = document.getElementById('healthInfo');
   info.hidden = hf !== 'เมนูสุขภาพ';
   if (!info.hidden) {
@@ -109,7 +73,7 @@ function mlist() {
   document.getElementById('mlist').innerHTML = L.length
     ? L.map(function (m) {
         var s = inSel(m.id),
-          mg = marginOf(m);
+          mg = margin(m);
         var veg = (m.b || [])
           .map(function (p) {
             var it = itm(p[0]);
@@ -117,7 +81,7 @@ function mlist() {
           })
           .filter(Boolean)
           .join(' · ');
-        var tags = m.h
+        var tags = [...new Set(m.h.map(t=>t==='เมนูขายดี'?'ขายดี':t))]
           .slice(0, 3)
           .map(function (x) {
             return '<span class="tag t-b">' + (HICON[x] || '💚') + ' ' + x + '</span>';
@@ -350,7 +314,6 @@ function applyMenuSelection(ids, fresh = false) {
   S.hid = S.hid.filter(unchanged);
   for (const id of Object.keys(S.buyq)) if (!unchanged(id)) delete S.buyq[id];
   mlist();
-  renderSlides();
   badge();
   save();
   if (onPage(2)) bom();

@@ -2,9 +2,6 @@
 (function boot() {
   try {
     applyFS();
-    pickSlides();
-    renderSlides();
-    startSlide();
     vslidePick();
     mcat();
     mlist();

@@ -98,6 +98,7 @@ async function refreshCloud(manual = false) {
     if (session === sync) cloudLoading = false;
   }
   acat();
+  if (onPage(1)) mlist();
   adm();
   vlist();
   cartList();
@@ -126,12 +127,14 @@ async function refreshPublicCatalog(allowBuyer = false) {
     return false;
   }
   const rows = Array.isArray(data) ? data : [];
+  const previousMenuPrices = JSON.stringify([S.V,S.G]);
   // Replace the cached catalog even when the store has zero active products.
   // This prevents an old local stock snapshot from appearing orderable.
   S.V = rows.filter((r) => r.kind === 'vegetable').map((r) => r.data);
   S.G = rows.filter((r) => r.kind === 'grocery').map((r) => r.data);
   localStorage.setItem(LS, JSON.stringify({ ...S, auth: 0 }));
   try {
+    if (onPage(1) && previousMenuPrices !== JSON.stringify([S.V,S.G])) mlist();
     adm();
     vlist();
     cartList();

@@ -75,6 +75,22 @@ with sync_playwright() as p:
                   }));
                   dishApplyRows(samplePicks);
                 }""")
+                page.evaluate("""() => {
+                  const demo = [25,15,10,0,18].map((cost,i) => {
+                    const r=samplePicks[i];
+                    return {...r,data:{...r.data,b:[['unknown',1]],ingredientCostPerBag:cost,h:[i?'ขายดี':'เมนูขายดี']}};
+                  });
+                  dishApplyRows(demo);
+                }""")
+                assert page.locator('#slider .dish-rate').all_text_contents()==['฿10 / ถุง','฿15 / ถุง','฿18 / ถุง']
+                page.locator('#slider .dish-add').first.click()
+                assert page.evaluate("S.sel.includes(samplePicks[2].id)")
+                page.locator('#mflt button').filter(has_text='เมนูเด็ด').click()
+                assert page.locator('#mlist .card').count()==5
+                page.locator('#mflt button').filter(has_text='ทุนต่ำ').click()
+                assert page.locator('#mlist .card').count()==3
+                page.locator('#dishReset').click()
+                page.evaluate("dishApplyRows(samplePicks)")
                 page.locator('#menuPicks .pick-actions button').first.click()
                 assert page.evaluate('S.sel.length===2 && new Set(S.sel.map(x=>mOf(x).c)).size===2')
                 page.locator('#menuPicks .pick-actions button').last.click()

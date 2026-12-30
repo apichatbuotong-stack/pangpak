@@ -141,7 +141,6 @@ function dishApplyRows(rows) {
   try {
     mcat();
     mlist();
-    renderSlides();
     badge();
     if (onPage(2)) bom();
   } catch (e) {
