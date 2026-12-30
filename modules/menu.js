@@ -363,7 +363,7 @@ function swapDish(id) {
 function renderMenuPicks() {
   const selected = S.sel.map(mOf).filter(Boolean);
   const groups = menuGroups();
-  for (const key of ['menuPicks', 'planPicks']) {
+  for (const key of ['menuChosen', 'planPicks']) {
     const panel = document.getElementById(key);
     if (!panel) continue;
     const plan = key === 'planPicks';
@@ -383,20 +383,39 @@ function renderMenuPicks() {
       el.onclick = action;
       return el;
     }
-    const head = add(panel, 'div', 'pick-head');
-    add(head, 'b', '', selected.length
-      ? (plan ? 'เมนูในแผนซื้อ' : 'เมนูที่เลือก') + ' · ' + selected.length + ' เมนู'
-      : 'วันนี้ทำอะไรดี?');
-    if (selected.length) button(head, 'ล้างทั้งหมด', clearSel, 'btn sm pick-remove');
+    const controls = plan ? panel : document.getElementById('menuRandom');
+    if (!plan) {
+      controls.replaceChildren();
+      add(controls, 'h2', 'pick-title', 'วันนี้จะแกงอะไรดี');
+    }
+    function selectedHeading() {
+      const head = add(panel, 'div', 'pick-head');
+      add(head, 'b', '', (plan ? 'เมนูในแผนซื้อ' : 'เมนูที่เลือก') + ' · ' + selected.length + ' เมนู');
+      button(head, 'ล้างทั้งหมด', clearSel, 'btn sm pick-remove');
+    }
+    if (plan) selectedHeading();
     if (hf === 'เมนูสุขภาพ') {
-      const mode = add(panel, 'div', 'pick-head');
+      const mode = add(controls, 'div', 'pick-head');
       add(mode, 'small', '', '💚 สุ่มเฉพาะเมนูสุขภาพจากทุกประเภท');
       button(mode, 'ยกเลิกตัวกรอง', () => setHF('all'));
     }
-    const actions = add(panel, 'div', 'pick-actions');
-    button(actions, '🎲 สุ่ม 2 ต่างประเภท', () => rand(), 'btn sm').disabled = groups.size < 2;
-    button(actions, 'สุ่มประเภทละ 1 (' + groups.size + ')', () => rand(true)).disabled = !groups.size;
+    const actions = add(controls, 'div', 'pick-actions');
+    if (plan) {
+      button(actions, '🎲 สุ่ม 2 ต่างประเภท', () => rand(), 'btn sm').disabled = groups.size < 2;
+      button(actions, 'สุ่มประเภทละ 1 (' + groups.size + ')', () => rand(true)).disabled = !groups.size;
+    } else {
+      function randomCard(each, icon, label, detail) {
+        const card = button(actions, '', () => rand(each), 'pick-choice');
+        add(card, 'span', 'pick-icon', icon).setAttribute('aria-hidden', 'true');
+        add(card, 'strong', '', label);
+        add(card, 'small', '', detail);
+        card.disabled = groups.size < (each ? 1 : 2);
+      }
+      randomCard(false, '🎲', 'สุ่ม 2 เมนู', 'ไม่ซ้ำประเภท');
+      randomCard(true, '🍱', 'สุ่มประเภทละ 1', 'รวม ' + groups.size + ' เมนู');
+    }
     if (!selected.length) continue;
+    if (!plan) selectedHeading();
     add(panel, 'p', 'pick-hint', 'สุ่มใหม่จะแทนที่ทั้งชุด • เปลี่ยนเฉพาะจานจะได้ประเภทเดิม');
     const list = add(panel, 'div', 'pick-list');
     list.setAttribute('aria-live', 'polite');

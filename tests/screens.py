@@ -91,6 +91,11 @@ with sync_playwright() as p:
                 assert page.locator('#mlist .card').count()==3
                 page.locator('#dishReset').click()
                 page.evaluate("dishApplyRows(samplePicks)")
+                assert page.locator('#menuPicks h2').inner_text()=='วันนี้จะแกงอะไรดี'
+                assert page.evaluate('''() => {
+                  const [a,b]=Array.from(document.querySelectorAll('#menuPicks .pick-choice'),el=>el.getBoundingClientRect());
+                  return a.y===b.y && Math.abs(a.width-b.width)<1 && a.height===b.height && a.right<b.left && b.right<=innerWidth;
+                }''')
                 page.locator('#menuPicks .pick-actions button').first.click()
                 assert page.evaluate('S.sel.length===2 && new Set(S.sel.map(x=>mOf(x).c)).size===2')
                 page.locator('#menuPicks .pick-actions button').last.click()
@@ -110,7 +115,7 @@ with sync_playwright() as p:
                 page.reload()
                 page.evaluate('rows=>dishApplyRows(rows)',rows)
                 assert selected==page.evaluate('S.sel')
-                page.locator('#menuPicks > button').click()
+                page.locator('#dishSummary').click()
                 assert page.evaluate("S.sel.every(id=>document.getElementById('planPicks').textContent.includes(mOf(id).n))")
                 assert page.evaluate("document.querySelector('#planPicks').scrollWidth<=document.querySelector('#planPicks').clientWidth+1")
                 page.evaluate('tick(S.V[1].id)')
