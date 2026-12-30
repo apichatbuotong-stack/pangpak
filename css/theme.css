@@ -27,35 +27,6 @@ body.pp-mode {
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
-.pp-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.pp-brand {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--g);
-}
-.pp-brand em {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--mut);
-  font-style: normal;
-  font-weight: 400;
-  margin-top: 2px;
-}
-.pp-sticker {
-  background: var(--g);
-  color: #fff;
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
 .pp-tools {
   display: flex;
   flex-wrap: wrap;
@@ -96,20 +67,6 @@ body.pp-mode {
   background: #fff;
   color: var(--g);
   border: 1.5px solid var(--g);
-}
-.pp-filter {
-  background: #fff;
-  color: var(--mut);
-  border: 1.5px solid #dfe7df;
-  border-radius: 20px;
-  padding: 6px 12px;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.pp-filter.active {
-  background: var(--g);
-  color: white;
-  border-color: var(--g);
 }
 .pp-layout {
   display: flex;
@@ -398,17 +355,6 @@ body.pp-mode {
   line-height: 1.5;
   margin-top: 8px;
 }
-.pp-original-toggle {
-  margin: 10px 0;
-  width: 100%;
-}
-.pp-mode #p3.pp-simple > #vlist,
-.pp-mode #p3.pp-simple > #vfilters,
-.pp-mode #p3.pp-simple > h2,
-.pp-mode #p3.pp-simple > .slwrap,
-.pp-mode #p3.pp-simple > .bar.o {
-  display: none;
-}
 #ppGhost {
   position: fixed;
   z-index: 150;
@@ -588,3 +534,45 @@ body.pp-mode {
     gap: 5px;
   }
 }
+
+/* Vegetable storefront */
+#ppMarket h2 {font-size:1.1rem;color:#173d2a;margin:0;font-weight:800}
+#ppMarket .pp-tools {flex-wrap:nowrap;align-items:center}
+#ppMarket #ppSearch {font:inherit;font-size:16px;height:42px;min-width:0;flex:1}
+#ppHelp {padding-inline:10px}
+.pp-categories {padding:11px 6px 5px;background:#f4f7f3;border-radius:15px}
+.pp-categories h2 {padding:0 6px 7px}
+#ppFilters .dish-filter[aria-pressed=true] span {background:#dff6df;box-shadow:inset 0 0 0 2px #217344}
+#ppMarket section,#ppMarket .pp-shelf-heading {margin-bottom:12px}
+#ppOffers {display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x proximity;padding:10px 0 5px;scrollbar-width:thin;scrollbar-color:#ccdfd0 transparent}
+.pp-offer {
+  flex:0 0 42%;min-width:max(138px,9.2rem);max-width:190px;position:relative;
+  border:none;background:#e6f4e9;color:#163f2e;font:inherit;text-align:left;
+  cursor:pointer;scroll-snap-align:start;border-radius:15px;overflow:hidden;padding:0 0 9px;
+}
+.pp-offer:nth-child(3n+2) {background:#fff0d9;color:#723e0f}
+.pp-offer:nth-child(3n) {background:#e4f3fa;color:#19466b}
+.pp-offer .pp-produce {display:grid;place-items:center;aspect-ratio:1.6;background:linear-gradient(135deg,#ffffff54,#0000000d);font-size:3.3rem;position:relative}
+.pp-offer .pp-produce img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pp-offer-tag {position:absolute;left:6px;top:6px;font-size:.69rem;font-weight:600;padding:2px 6px;border-radius:7px;background:#fff;color:#215b36}
+.pp-offer-tag.sale {background:#ba3723;color:white}
+.pp-offer b,.pp-offer .pp-rate,.pp-offer small {display:block;margin:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-offer b {font-size:.94rem;margin-top:7px}
+.pp-offer .pp-rate,.pp-offer small {margin-right:42px}
+.pp-offer .pp-rate {font-weight:700;font-size:.9rem}
+.pp-offer small {font-size:.73rem}
+.pp-offer-add {position:absolute;bottom:9px;right:7px;background:#20673d;color:#fff;width:33px;height:33px;border-radius:50%;font:23px/33px sans-serif;text-align:center}
+.pp-shelf-heading {display:flex;align-items:center;justify-content:space-between}
+#ppResultCount {font-size:.83rem;color:#506759}
+#ppMarket .pp-product {padding:6px;border-radius:14px}
+#ppMarket .pp-pan {padding:0;overflow:hidden}
+#ppMarket .pp-pan-inner {height:clamp(60px,17vw,80px);background:#f2f7ef}
+#ppMarket .pp-pan-inner .pp-produce img {width:100%;height:clamp(60px,17vw,80px);object-fit:contain}
+#ppMarket .pp-tag {margin-top:4px;padding:4px;font-size:.9rem}
+#ppMarket .pp-tag small,#ppMarket .pp-stock:not(.low) {font-size:.78rem;color:#476452}
+#ppShelf>p {grid-column:1/-1;padding:16px 4px;text-align:center}
+#ppMarket :is(.pp-offer,.dish-filter):focus-visible {outline:3px solid #1376bc;outline-offset:-3px}
+
+.pp-offer .pp-produce .pp-botanical {object-fit:contain;padding:15px 6px 4px}
+#ppMarket .pp-pan-inner .pp-botanical {padding:4px}
+.pp-offer .pp-produce {padding-top:10px}

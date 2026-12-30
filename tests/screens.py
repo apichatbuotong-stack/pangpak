@@ -40,6 +40,22 @@ with sync_playwright() as p:
             page.locator('#p2 input[onchange^="tick("]').first.check()
             assert page.evaluate('S.done.length===1')
             page.evaluate('go(3)')
+            if file=='index.html':
+                assert not page.locator('#p3 .pp-original-toggle,#p3 #tot,#p3 .slwrap').count()
+                assert page.locator('#ppFilters button').count()==7
+                page.locator('#ppFilters [data-category="G"]').click()
+                page.fill('#ppSearch','กะหล่ำปลีเขียว')
+                assert page.locator('#ppShelf .pp-product').count()==1 and page.locator('#ppPicks').is_hidden()
+                page.fill('#ppSearch','')
+                page.locator('#ppFilters [data-category="all"]').click()
+                assert page.locator('#ppOffers .pp-offer').first.locator('.sale').count()==1
+                assert page.locator('#ppOffers .pp-offer').first.evaluate('el=>el.clientWidth<el.parentNode.clientWidth*0.6')
+                offer=page.locator('#ppOffers .pp-offer').first
+                offer_id=offer.get_attribute('data-offer')
+                offer.click()
+                page.locator('.pp-mobile-order button').first.click()
+                assert page.evaluate("id=>S.cart[id].cash===5",offer_id)
+                page.evaluate("id=>delCart(id)",offer_id)
             if w==390:
                 page.locator('#ppMobileCartBar').click(timeout=3000)
             qty=page.evaluate('S.cart[S.V[0].id].q')

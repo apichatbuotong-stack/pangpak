@@ -2,7 +2,6 @@
 (function boot() {
   try {
     applyFS();
-    vslidePick();
     mcat();
     mlist();
     sclUI();

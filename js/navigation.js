@@ -12,7 +12,6 @@ function go(n, el) {
   if (el) el.classList.add('on');
   else if (n <= 5) nb[n - 1].classList.add('on');
   window.scrollTo(0, 0);
-  stopVSlide();
   if (n === 1) { mcat(); mlist(); }
   if (n === 2) {
     sclUI();
@@ -20,9 +19,6 @@ function go(n, el) {
   }
   if (n === 3) {
     if (typeof cloudUser !== 'undefined' && !cloudUser) refreshPublicCatalog();
-    vslidePick();
-    vslideRender();
-    startVSlide();
     cartList();
     vfilters();
     vlist();

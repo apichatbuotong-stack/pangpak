@@ -68,31 +68,19 @@
 
   market.innerHTML = `
 
-  <div class="pp-head">
-
-    <div class="pp-brand">
-
-      แผงผัก
-
-      <em>หยิบความสด ใส่ตะกร้าของคุณ</em>
-
-    </div>
-
-    <div class="pp-sticker">สดใหม่ เลือกเองได้!</div>
-
-  </div>
-
   <div class="pp-tools">
-
-    <label class="pp-sr" for="ppSearch">ค้นหาสินค้า</label>
-
-    <input id="ppSearch" type="search" placeholder="ค้นหาผักที่อยากได้…">
-
-    <button class="pp-btn light" id="ppHelp" type="button">วิธีหยิบผัก ?</button>
-
+    <input id="ppSearch" type="search" aria-label="ค้นหาสินค้า" placeholder="ค้นหาผักที่อยากได้…">
+    <button class="pp-btn light" id="ppHelp" type="button">วิธีหยิบผัก</button>
   </div>
-
-  <div class="pp-tools" id="ppFilters"></div>
+  <section class="pp-categories">
+    <h2>เลือกประเภทสินค้า</h2>
+    <div class="dish-strip" id="ppFilters" role="group" aria-label="ประเภทสินค้า"></div>
+  </section>
+  <section id="ppPicks" hidden>
+    <h2>ผักแนะนำ</h2>
+    <div id="ppOffers" aria-label="ผักลดราคาและผักพื้นบ้าน"></div>
+  </section>
+  <div class="pp-shelf-heading"><h2>สินค้าในแผง</h2><span id="ppResultCount" role="status"></span></div>
 
   <div class="pp-layout">
 
@@ -192,24 +180,6 @@
   if (matchMedia('(max-width:600px)').matches) {
     $('ppMobileCartClose').style.display = 'inline-flex';
   }
-
-  page.classList.add('pp-simple');
-
-  const toggle = document.createElement('button');
-
-  toggle.type = 'button';
-
-  toggle.className = 'pp-btn light pp-original-toggle';
-
-  toggle.textContent = 'แสดงรายการแบบละเอียด';
-
-  market.after(toggle);
-
-  toggle.onclick = () => {
-    const simple = page.classList.toggle('pp-simple');
-
-    toggle.textContent = simple ? 'แสดงรายการแบบละเอียด' : 'ซ่อนรายการแบบละเอียด';
-  };
 
   const ghost = document.createElement('div');
 
@@ -333,14 +303,52 @@
 
   /* All product/user strings are inserted as text, not HTML. */
 
+  // Draw local vegetables whose shapes are missing from the emoji set.
+  function localGreens(name) {
+    let art = '';
+    if (name === 'มะเขือพวง') {
+      art = '<path stroke="#437036" stroke-width="4" fill="none" d="M24 11Q60 24 68 68M46 25L26 59M54 37L82 24M45 25L61 13M59 46L87 56"/>';
+      for (const [x,y] of [[61,17],[81,26],[38,38],[25,58],[49,61],[64,45],[84,58],[65,72]]) {
+        art += `<g transform="translate(${x} ${y})"><circle r="12" fill="#54852b"/><circle cy="-2" r="10.5" fill="#94bf45"/><circle cx="-3" cy="-4" r="4" fill="#c7dc67"/><path d="M-10-7L-4-12L-2-17L1-12L9-10L2-9L0-5L-4-9Z" fill="#396b32"/></g>`;
+      }
+    } else if (name === 'ชะอม') {
+      for(const angle of [-33,0,32]) {
+        art += `<g transform="rotate(${angle} 54 81)"><path d="M54 83V10" stroke="#548835" stroke-width="2.5"/>`;
+        for(let i=0;i<9;i++) {
+          const y=17+i*7;
+          art += `<path transform="translate(54 ${y}) scale(${0.48+i*.055} 1)" fill="${i<4?'#89ba32':'#408339'}" d="M0 0Q-11 4-21-10Q-9-11 0 0Q11-11 21-10Q11 4 0 0"/>`;
+        }
+        art+='</g>';
+      }
+    } else if (name === 'ยอดตำลึง') {
+      art='<path stroke="#427638" stroke-width="3" fill="none" d="M25 82Q68 62 60 25Q54 0 79 10Q95 18 78 25Q67 25 74 16"/>';
+      for(const [x,y,a,c] of [[41,39,-40,'#5a9029'],[73,56,50,'#78b737']]) {
+        art+=`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 23Q-20 20-27 2L-17 4L-24-18L-9-11L0-31L9-11L24-18L17 4L27 2Q18 22 0 23" fill="${c}"/><path d="M0 26V-22M-16-10L0 9L16-10" stroke="#c8df7b" stroke-width="2" fill="none"/></g>`;
+      }
+    }
+    if (!art) return null;
+    const img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    img.className = 'pp-botanical';
+    img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 90">'+art+'</svg>');
+    return img;
+  }
+
   function produce(it) {
     const node = document.createElement('div');
 
     node.className = 'pp-produce';
 
-    const index = typeof lastPhoto === 'function' ? lastPhoto(it.id) : -1;
-
-    const url = index >= 0 && S.buys[index] ? S.buys[index].ph : null;
+    const url = it.img;
+    const fallback = () => {
+      const art = localGreens(it.n);
+      if (art) return node.replaceChildren(art);
+      const symbol = /พริก/.test(it.n) ? '🌶️' : /มะเขือ/.test(it.n) ? '🍆' :
+        /ข่า|กระชาย|ขมิ้น/.test(it.n) ? '🫚' : /โหระพา|กะเพรา|กระเพรา|แมงลัก/.test(it.n) ? '🌿' :
+        it.ic === '🛍️' ? '🥬' : it.ic || '🥬';
+      node.textContent = symbol;
+    };
 
     if (typeof url === 'string' && /^(https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(url)) {
       const img = document.createElement('img');
@@ -353,13 +361,11 @@
 
       img.draggable = false;
 
-      img.onerror = () => {
-        node.replaceChildren(document.createTextNode(it.ic || '🥬'));
-      };
+      img.onerror = fallback;
 
       node.append(img);
     } else {
-      node.textContent = it.ic || '🥬';
+      fallback();
     }
 
     return node;
@@ -367,7 +373,7 @@
 
   function visibleItems() {
     return S.V.filter((it) => {
-      if (it.ok !== 1 || it.archived) return false;
+      if (it.ok !== 1 || !isStoreStock(it)) return false;
 
       if (category !== 'all' && it.c !== category) return false;
 
@@ -384,37 +390,67 @@
   }
 
   function renderFilters() {
-    $('ppFilters').replaceChildren();
-
-    [
-      ['all', 'สินค้าทั้งหมด'],
-      ['G', 'ผักทั่วไป'],
-      ['S', 'ผักปรุงรส'],
-      ['L', 'ผักพื้นบ้าน'],
-      ['P', 'เนื้อสัตว์/ไข่'],
-      ['D', 'ของแห้ง'],
-      ['O', 'บรรจุภัณฑ์'],
-    ].forEach(([key, name]) => {
+    const filters = $('ppFilters');
+    const options = [['all', '🧺', 'ทั้งหมด'], ...Object.entries(ALLCAT).map(([key,label]) => {
+      const [icon, ...words] = label.split(' ');
+      return [key, icon, words.join(' ')];
+    })];
+    filters.replaceChildren();
+    for (const [key, icon, name] of options) {
       const button = document.createElement('button');
-
       button.type = 'button';
-
-      button.className = 'pp-btn pp-filter' + (category === key ? ' active' : '');
-
-      button.textContent = name;
-
+      button.className = 'chip dish-filter';
+      button.dataset.category = key;
+      const art = document.createElement('span');
+      art.setAttribute('aria-hidden', 'true');
+      art.textContent = icon;
+      button.append(art, name);
       button.setAttribute('aria-pressed', String(category === key));
-
       button.onclick = () => {
         category = key;
-
-        renderFilters();
-
+        for (const b of filters.children) b.setAttribute('aria-pressed', String(b===button));
+        button.scrollIntoView({block:'nearest',inline:'nearest'});
+        $('ppOffers').scrollLeft = 0;
         renderShelf();
       };
+      filters.append(button);
+    }
+  }
 
-      $('ppFilters').append(button);
-    });
+  function renderOffers(list) {
+    const rail = $('ppOffers');
+    const sale = it => Number(pz(it)) < Number(it.p);
+    const rank = it => sale(it) ? 0 : it.pd ? 1 : it.c==='L' ? 2 : 3;
+    const picks = list.filter(it=>['G','S','L'].includes(it.c) && pz(it)>0)
+      .sort((a,b)=>rank(a)-rank(b) || Number(b.s>0)-Number(a.s>0)).slice(0,8);
+    $('ppPicks').hidden = !picks.length || !!search;
+    rail.replaceChildren();
+    if ($('ppPicks').hidden) return;
+    for (const it of picks) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'pp-offer';
+      card.dataset.offer = it.id;
+      const tag = document.createElement('span');
+      tag.className = 'pp-offer-tag';
+      tag.textContent = sale(it) ? 'ลดราคา' : it.pd ? 'ราคาลง' : it.c==='L' ? 'ผักพื้นบ้าน' : 'แนะนำ';
+      if (sale(it)) tag.classList.add('sale');
+      const name = document.createElement('b');
+      name.textContent = it.n;
+      const price = document.createElement('span');
+      price.className = 'pp-rate';
+      price.textContent = '฿'+amount(pz(it))+' / '+it.u;
+      const state = document.createElement('small');
+      state.textContent = S.cart[it.id] ? 'ในตะกร้า '+amount(cartQuote(it,S.cart[it.id]).q)+' '+it.u :
+        it.s>0 ? 'เหลือ '+amount(it.s)+' '+it.u : 'สต๊อก 0 · รับสั่ง';
+      const plus = document.createElement('span');
+      plus.className = 'pp-offer-add';
+      plus.textContent = '+';
+      plus.setAttribute('aria-hidden','true');
+      card.append(produce(it),tag,name,price,state,plus);
+      card.onclick = () => openProductOrder(it.id);
+      rail.append(card);
+    }
   }
 
   function renderShelf() {
@@ -423,6 +459,8 @@
     shelf.replaceChildren();
 
     const list = visibleItems();
+    $('ppResultCount').textContent = list.length+' รายการ';
+    renderOffers(list);
 
     if (!list.length) {
       const empty = document.createElement('p');
@@ -890,7 +928,6 @@
 
       badge();
 
-      vslideRender();
     } finally {
       restoring = false;
     }
@@ -1133,62 +1170,65 @@
     cancelHeld();
   });
 
+  function openProductOrder(id) {
+    const it = itm(id);
+    if (!isStoreStock(it) || it.ok !== 1) return;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'pp-mobile-order';
+    const title = document.createElement('h3');
+    title.textContent = it.n + ' · ' + currency(pz(it)) + '/' + it.u;
+    dlg.append(title);
+    const label = document.createElement('p');
+    label.textContent = 'ตามจำนวนเงิน';
+    dlg.append(label);
+    [5, 10, 15, 20].forEach((n) => {
+      const btn = document.createElement('button');
+      btn.textContent = n + ' บาท';
+      btn.disabled = !(pz(it) > 0);
+      btn.onclick = () => {
+        moneyAdd(it.id, n);
+        dlg.close();
+      };
+      dlg.append(btn);
+    });
+    const custom = document.createElement('button');
+    custom.textContent = 'กำหนดเอง (ขั้นต่ำ 5 บาท)';
+    custom.onclick = () => {
+      dlg.close();
+      moneyCustom(it.id);
+    };
+    dlg.append(custom);
+    const wt = document.createElement('p');
+    wt.textContent = 'ตามน้ำหนัก / จำนวน (' + it.u + ')';
+    dlg.append(wt);
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0.001';
+    input.step = '0.001';
+    input.value = S.cart[it.id] ? fmt(cartQuote(it, S.cart[it.id]).q) : stepOf(it);
+    dlg.append(input);
+    const add = document.createElement('button');
+    add.textContent = S.cart[it.id] ? 'ปรับจำนวนในตะกร้า' : 'เพิ่มลงตะกร้า';
+    add.onclick = () => {
+      if (input.checkValidity() && Number(input.value) > 0) {
+        wSet(it.id, input.value);
+        dlg.close();
+      } else input.reportValidity();
+    };
+    dlg.append(add);
+    const cancel = document.createElement('button');
+    cancel.textContent = 'ยกเลิก';
+    cancel.onclick = () => dlg.close();
+    dlg.append(cancel);
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+  }
+
   $('ppShelf').addEventListener('click', (e) => {
     if (matchMedia('(max-width:600px)').matches) {
       const source = e.target.closest('[data-product]');
-      if (!source) return;
-      const it = itm(source.dataset.product);
-      if (!it || it.ok !== 1) return;
-      const dlg = document.createElement('dialog');
-      dlg.className = 'pp-mobile-order';
-      const title = document.createElement('h3');
-      title.textContent = it.n + ' · ' + currency(pz(it)) + '/' + it.u;
-      dlg.append(title);
-      const label = document.createElement('p');
-      label.textContent = 'ตามจำนวนเงิน';
-      dlg.append(label);
-      [5, 10, 15, 20].forEach((n) => {
-        const btn = document.createElement('button');
-        btn.textContent = n + ' บาท';
-        btn.disabled = !(pz(it) > 0);
-        btn.onclick = () => {
-          moneyAdd(it.id, n);
-          dlg.close();
-        };
-        dlg.append(btn);
-      });
-      const custom = document.createElement('button');
-      custom.textContent = 'กำหนดเอง (ขั้นต่ำ 5 บาท)';
-      custom.onclick = () => {
-        dlg.close();
-        moneyCustom(it.id);
-      };
-      dlg.append(custom);
-      const wt = document.createElement('p');
-      wt.textContent = 'ตามน้ำหนัก / จำนวน (' + it.u + ')';
-      dlg.append(wt);
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = '0.001';
-      input.step = '0.001';
-      input.value = S.cart[it.id] ? fmt(cartQuote(it, S.cart[it.id]).q) : 0.5;
-      dlg.append(input);
-      const add = document.createElement('button');
-      add.textContent = 'เพิ่มลงตะกร้า';
-      add.onclick = () => {
-        if (input.checkValidity() && Number(input.value) > 0) {
-          wSet(it.id, input.value);
-          dlg.close();
-        } else input.reportValidity();
-      };
-      dlg.append(add);
-      const cancel = document.createElement('button');
-      cancel.textContent = 'ยกเลิก';
-      cancel.onclick = () => dlg.close();
-      dlg.append(cancel);
-      dlg.addEventListener('close', () => dlg.remove());
-      document.body.append(dlg);
-      dlg.showModal();
+      if (source) openProductOrder(source.dataset.product);
       return;
     }
     /* Keyboard and assistive-technology activation. */
@@ -1231,6 +1271,7 @@
 
   $('ppSearch').addEventListener('input', (e) => {
     search = e.target.value.trim().toLowerCase();
+    $('ppOffers').scrollLeft = 0;
 
     renderShelf();
   });

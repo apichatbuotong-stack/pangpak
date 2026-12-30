@@ -148,7 +148,6 @@ function delCart(id) {
   save();
   cartList();
   vlist();
-  vslideRender();
   badge();
   toast('ลบ ' + it.n + ' แล้ว');
 }
