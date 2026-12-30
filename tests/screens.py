@@ -112,7 +112,15 @@ with sync_playwright() as p:
                 assert page.evaluate("S.sel.length===0")
                 page.evaluate("rand(true)")
                 assert page.evaluate("S.sel.length===1")
+                # Cached non-default items need escaping before the cloud scripts load.
+                page.evaluate("""() => {
+                  S.G.push({...S.G[0],id:'cached-item',n:'ผัก <สด>',archived:true,src:'external'});
+                  save();
+                }""")
                 page.reload()
+                assert not errors,errors
+                assert page.evaluate("""() => !document.querySelector('#askbox.on') &&
+                    document.querySelector('#archivedStockPanel').textContent.includes('ผัก <สด>')""")
                 assert page.evaluate(Path("tests/stock-count.js").read_text())
             assert not errors,errors
             print(w,file,'14 pages and reload OK')

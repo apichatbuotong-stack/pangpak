@@ -1,11 +1,6 @@
 // ===== ฐานข้อมูลกับข้าวบน Supabase =====
 var dishDbInitialized = false,
   dishAdminCache = [];
-function dishEsc(v) {
-  return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-  });
-}
 function dishVisual(m) {
   return m && m.img
     ? '<img class="dish-img" src="' +

@@ -1,3 +1,9 @@
+// Used by cached stock and meal plans during boot, before cloud modules load.
+function dishEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
 function applyFS() {
   document.documentElement.style.setProperty('--fs', S.fs + 'px');
   ['fs1', 'fs2', 'fs3'].forEach(function (k, i) {
