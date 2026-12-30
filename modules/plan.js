@@ -2,6 +2,26 @@ function planExternal(it) {
   return externalIngredient(it) || (isShop(it.id) && (!it.ok || Number(it.s) <= 0));
 }
 /* ========== 2 แผนซื้อ (ปรับให้ต้องซื้อทั้งหมดก่อน กำหนดให้สต๊อกในแผนเป็น 0) ========== */
+// Preserve existing scaled plans when loading the mode selector for the first time.
+function sellingPlan() {
+  return S.planMode === 'seller' || (!S.planMode && S.scale > 1);
+}
+function setPlanMode(mode) {
+  if (sellingPlan() === (mode === 'seller')) return;
+  if (mode === 'home') {
+    S.sellerScale = S.scale;
+    S.scale = 1;
+    priceAdjustClose();
+  } else {
+    S.scale = SCALES.some(([n]) => n === S.sellerScale) ? S.sellerScale : 1;
+  }
+  S.planMode = mode;
+  // Keep the checklist, manual purchase quantities and current cart intact.
+  sclUI();
+  bom();
+  badge();
+  save();
+}
 function previewDishPrice(m) {
   return dishPricePreview[m.id] !== undefined
     ? Math.max(0, Number(dishPricePreview[m.id]) || 0)
@@ -49,6 +69,10 @@ function needMap() {
   return n;
 }
 function sclUI() {
+  const seller = sellingPlan();
+  document.getElementById('planHome').setAttribute('aria-pressed', String(!seller));
+  document.getElementById('planSeller').setAttribute('aria-pressed', String(seller));
+  document.getElementById('planScale').hidden = !seller;
   var el = document.getElementById('scl');
   if (!el) return;
   el.innerHTML = SCALES.map(function (x) {
@@ -66,6 +90,7 @@ function sclUI() {
   if (current) current.textContent = S.scale === 1 ? 'สูตรปกติ ×1' : 'กำลังทำ ×' + S.scale;
 }
 function setScale(n) {
+  if (!sellingPlan()) return;
   S.scale = n;
   S.buyq = {};
   sclUI();
@@ -326,6 +351,7 @@ function profitOverview(est, purchaseTotal) {
 }
 
 function priceAdjustOpen() {
+  if (!sellingPlan()) return;
   if (!S.sel.length) {
     toast('กรุณาเลือกเมนูก่อน');
     return;
@@ -399,6 +425,13 @@ function priceAdjustRender() {
     })
     .join('');
 }
+function planActions(total, checked) {
+  return `<div class="plan-actions" role="group" aria-label="จัดการรายการในแผนซื้อ">
+    <button onclick="tickEnough()" ${checked===total?'disabled':''}><span aria-hidden="true">☑️</span>ติ๊กทั้งหมดมีของแล้ว</button>
+    <button onclick="delPicked()" ${checked?'':'disabled'}><span aria-hidden="true">🗑️</span>ลบรายการที่มีของ</button>
+    <button onclick="restoreHid()" ${S.hid.length?'':'disabled'}><span aria-hidden="true">↩️</span>คืนรายการที่ลบ</button>
+  </div>`;
+}
 function bom() {
   var box = document.getElementById('bom');
   if (!box) return;
@@ -410,17 +443,12 @@ function bom() {
   var keys = Object.keys(need).filter(function (k) {
     return S.hid.indexOf(k) === -1;
   });
+  const seller = sellingPlan();
   if (!keys.length) {
-    var estEmpty = selectedEstimate();
     box.innerHTML =
-      profitOverview(estEmpty, 0) +
-      '<div class="emp"><i>✅</i>ไม่มีรายการที่ต้องซื้อเพิ่มแล้ว' +
-      (S.hid.length ? '<br><span class="mini">ซ่อน ' + S.hid.length + ' รายการ</span>' : '') +
-      '</div>' +
-      '<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน (' +
-      S.hid.length +
-      ')</button>';
-    box.innerHTML += '<button class="btn gh" onclick="clearSel()">🧹 ล้างเมนูที่เลือก</button>';
+      (seller ? profitOverview(selectedEstimate(), 0) : '') +
+      '<div class="emp"><i>✅</i>ไม่มีรายการที่ต้องซื้อเพิ่มแล้ว</div>' +
+      (S.hid.length ? planActions(0, 0) : '');
     return;
   }
   var rows = keys.map(function (i) {
@@ -460,11 +488,11 @@ function bom() {
   var pn = rows.filter(function (r) {
     return prepOf(r.it.id) > 0;
   }).length;
-  var est = selectedEstimate();
+  var est = seller ? selectedEstimate() : null;
   const excess = rows.reduce((sum, r) => sum + (r.quote.extra || 0), 0);
   const salt = S.sel.some((id) => mOf(id) && reservedCost(mOf(id)) > 0);
   const missing = Object.keys(need).filter((id) => !unitCost(itm(id))).length;
-  var h =
+  var h = (seller ?
     profitOverview(est, sum) +
     '<div class="card"><b>ประมาณการต่อถุง ' +
     moneyBand(est.cost / Math.max(est.hi, 1), est.cost / Math.max(est.lo, 1), 2) +
@@ -475,7 +503,7 @@ function bom() {
     '<div class="mini">รวมวัตถุดิบซ้ำก่อนคิดขั้นต่ำ 5 บาทต่อรายการ ราคาซื้อร้านอื่นเป็นค่าประมาณ</div>' +
     (salt ? '<div>เผื่อเกลือ 0.20 บาท/ช้อนชาในต้นทุน ยังไม่รวมยอดซื้อเป็นถุง</div>' : '') +
     (missing ? '<div>ยังขาดราคา ' + missing + ' รายการ ยอดต้นทุนและกำไรยังไม่ครบ</div>' : '') +
-    '</div>' +
+    '</div>' : (missing ? '<div class="card mini">ยังขาดราคา '+missing+' รายการ ยอดซื้ออาจไม่ครบ</div>' : '')) +
     '<div class="bar"><div style="font-size:.78rem;opacity:.85">งบซื้อหลังหักรายการที่มีแล้ว</div>' +
     '<div class="big">฿' +
     sum.toFixed(2) +
@@ -499,17 +527,7 @@ function bom() {
     '/' +
     rows.length +
     ' รายการ</div></div>' +
-    '<div class="card mini">💡 <b>ระบบตั้งต้นให้ต้องซื้อเต็มจำนวน</b> ติ๊ก ☑ หน้ารายการที่<b>มีของพอแล้ว</b> หรือเมื่อซื้อครบแล้ว หากต้องการซ่อนรายการที่ติ๊ก ให้กดปุ่มนำรายการออกด้านบน</div>';
-  h +=
-    '<div class="basket-actions">' +
-    '<button class="btn gh" onclick="tickEnough()">☑️ ติ๊กทั้งหมดว่ามีของพอแล้ว</button>' +
-    '<button class="btn ghr" onclick="delPicked()">🗑️ นำรายการที่มีของแล้วออกจากแผนซื้อ' +
-    (pk ? ' (' + pk + ')' : '') +
-    '</button>' +
-    '<button class="btn gh" onclick="restoreHid()">↩️ คืนรายการที่ซ่อน (' +
-    S.hid.length +
-    ')</button>' +
-    '</div>';
+    planActions(rows.length, pk);
   h += '<div class="basket-intro"><b>🧺 ตะกร้าวัตถุดิบจากสูตรอาหาร</b><span>แยกตามประเภทสินค้า</span></div>';
   Object.keys(ALLCAT).forEach(function (k) {
     if (!gr[k] || !gr[k].length) return;
@@ -526,10 +544,7 @@ function bom() {
       '</span></div>';
     h += '<div class="basket-items">' + gr[k].map(bomCard).join('') + '</div></div>';
   });
-  h +=
-    '<div class="basket-actions">' +
-    '<button class="btn" onclick="toCart()">🛒 สั่งผักใส่ตะกร้า</button>' +
-    '<button class="btn gh" onclick="clearSel()">🧹 ล้างเมนูที่เลือก</button></div>';
+  h += '<button class="btn plan-cart" onclick="toCart()">🛒 สั่งผักใส่ตะกร้า</button>';
   box.innerHTML = h;
 }
 function toCart() {

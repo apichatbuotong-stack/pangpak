@@ -7,3 +7,47 @@
 .pp-right {
   overflow-anchor: none;
 }
+
+.plan-mode {margin:0 0 13px}
+.plan-mode h2 {font-size:1.25rem;margin:0 0 9px;color:#173e2a}
+.plan-options,.plan-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plan-options button,.plan-actions button {
+  cursor:pointer;font:inherit;color:#254b38;background:white;
+  border:1px solid #d4e3d8;border-radius:15px;padding:10px 3px;
+}
+.plan-options button {
+  display:grid;grid-template-rows:40px auto 1fr;align-items:center;gap:1px;
+  position:relative;line-height:1.45;box-shadow:0 2px 5px #12402509;
+}
+.plan-options span {font-size:2rem}
+.plan-options strong {font-size:1.06rem;font-weight:800}
+.plan-options small {font-size:.81rem}
+.plan-options button[aria-pressed=true] {
+  color:#145e37;background:linear-gradient(140deg,#f0fbed,#d9f2d9);border-color:#28834a;
+  box-shadow:inset 0 0 0 1px #28834a;
+}
+#planSeller[aria-pressed=true] {
+  color:#593580;background:linear-gradient(140deg,#fbf7ff,#eee3ff);
+  border-color:#7854ae;box-shadow:inset 0 0 0 1px #7854ae;
+}
+.plan-options [aria-pressed=true]::after {
+  content:'✓';position:absolute;right:9px;top:9px;border-radius:50%;width:20px;
+  height:20px;line-height:20px;font-weight:800;background:white;
+}
+#planScale[hidden] {display:none}
+.plan-actions {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.plan-actions button {
+  border-radius:11px;line-height:1.4;font-size:.81rem;font-weight:600;
+  padding:7px 3px;min-height:60px;text-wrap:balance;overflow-wrap:anywhere;
+}
+.plan-actions span {display:block;font-size:1.17rem;margin-bottom:3px;line-height:1.2}
+.plan-actions button:nth-child(2) {color:#a53229;background:#fff6f4;border-color:#f1d5cf}
+.plan-actions button:last-child {color:#215d87;background:#f4f9ff;border-color:#cddff2}
+.plan-actions button:disabled {color:#657267;border-color:#dae3db;background:#eef2ee;cursor:default}
+.plan-actions button:disabled span {filter:grayscale(1)}
+#bom .plan-cart {margin:14px 0 5px;width:100%}
+@media(max-width:600px) {
+  #p2 :is(.plan-actions,.plan-actions button,.plan-cart) {
+    scroll-margin-block:105px calc(145px + env(safe-area-inset-bottom));
+  }
+}

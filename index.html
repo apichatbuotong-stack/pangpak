@@ -148,10 +148,21 @@
 
 <!-- 2 แผนซื้อ -->
 <section id="p2" class="page">
+  <section class="plan-mode" aria-labelledby="planModeTitle">
+    <h2 id="planModeTitle">สำหรับทำกินหรือทำขาย</h2>
+    <div class="plan-options" role="group" aria-labelledby="planModeTitle">
+      <button type="button" id="planHome" onclick="setPlanMode('home')">
+        <span aria-hidden="true">🏡</span><strong>แม่บ้าน</strong><small>ทำกินในบ้าน</small>
+      </button>
+      <button type="button" id="planSeller" onclick="setPlanMode('seller')">
+        <span aria-hidden="true">👩🏻‍🍳</span><strong>แม่ค้าแกง</strong><small>ปรับสูตรและราคาขาย</small>
+      </button>
+    </div>
+  </section>
   <section class="card picks" id="planPicks" aria-label="เมนูในแผนซื้อ" hidden></section>
   <div class="card"><b>📋 เช็กลิสต์แผนซื้อ</b><div class="mini">ติ๊กรายการที่มีอยู่แล้วหรือซื้อครบแล้ว เพื่อดูว่าต้องซื้ออะไรเพิ่ม ใช้เดินซื้อเองหรือส่งรายการที่เหลือไปหน้าสั่งผักได้</div></div>
-  <details class="card scale-opts">
-    <summary><span>⚙️ ปรับขนาดสูตร <span style="font-weight:400">(ตัวเลือกเสริม)</span></span><span class="scale-current" id="scaleCurrent">สูตรปกติ ×1</span></summary>
+  <details class="card scale-opts" id="planScale" hidden>
+    <summary><span>⚙️ ปรับขนาดสูตร</span><span class="scale-current" id="scaleCurrent">สูตรปกติ ×1</span></summary>
     <div class="scale-hint">เลือกเมื่ออยากทำมากกว่าสูตรปกติ ระบบจะคูณปริมาณวัตถุดิบในแผนซื้อให้</div>
     <div class="wchips" id="scl" style="margin:6px 0 0"></div>
   </details>

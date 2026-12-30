@@ -118,6 +118,31 @@ with sync_playwright() as p:
                 page.locator('#dishSummary').click()
                 assert page.evaluate("S.sel.every(id=>document.getElementById('planPicks').textContent.includes(mOf(id).n))")
                 assert page.evaluate("document.querySelector('#planPicks').scrollWidth<=document.querySelector('#planPicks').clientWidth+1")
+                assert page.locator('#planScale').is_hidden()
+                assert 'กำไร' not in page.locator('#bom').inner_text()
+                assert page.locator('#bom > button').all_text_contents()==['🛒 สั่งผักใส่ตะกร้า']
+                assert page.evaluate("""() => {
+                  const buttons=[...document.querySelectorAll('.plan-actions button')];
+                  return buttons.length===3 && buttons.every(b=>b.offsetTop===buttons[0].offsetTop && b.scrollWidth<=b.clientWidth+1);
+                }""")
+                base=page.evaluate('needMap()[S.V[0].id]')
+                page.locator('#planSeller').click()
+                page.locator('#planScale summary').click()
+                page.locator('#scl .chip').nth(1).click()
+                assert page.evaluate('needMap()[S.V[0].id]')==base*2
+                page.locator('#bom button[onclick="priceAdjustOpen()"]').click()
+                assert page.locator('#priceAdjustBox.on').count()==1
+                assert page.evaluate('priceAdjustSet(S.sel[0],87);priceAdjustClose();previewDishPrice(mOf(S.sel[0]))===87')
+                page.locator('#planHome').click()
+                assert page.evaluate('needMap()[S.V[0].id]')==base
+                assert 'ประมาณการต่อถุง' not in page.locator('#bom').inner_text()
+                page.locator('#planSeller').click()
+                assert page.evaluate('S.scale===2 && previewDishPrice(mOf(S.sel[0]))===87')
+                page.locator('#planHome').click()
+                page.evaluate('tickEnough();delPicked();askYes()')
+                assert page.evaluate("S.hid.length>0 && !document.querySelector('#bom .plan-cart')")
+                page.evaluate('restoreHid();askYes()')
+                assert page.evaluate("!S.hid.length && !!document.querySelector('#bom .plan-cart')")
                 page.evaluate('tick(S.V[1].id)')
                 page.locator('#planPicks .pick-row').first.locator('button').nth(1).click()
                 assert page.evaluate("""prev=>S.sel[0]!==prev[0] && mOf(S.sel[0]).c===mOf(prev[0]).c &&
