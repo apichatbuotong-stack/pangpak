@@ -45,3 +45,59 @@
 #partnerDisclosure {
   padding: 10px;
 }
+
+body:has(#p5.on), body:has(#p5.on) nav {max-width:1100px}
+#p5 {background:white;min-height:80vh;padding:14px clamp(10px,2vw,22px)}
+.shop-head,#shopStore,#shopCat,.shop-prices {display:flex;align-items:center;gap:8px}
+.shop-head h2 {font-size:1.3rem}
+#shopCount {font-size:.82rem;color:#54645c}
+#shopSearch {flex:1;min-width:0;max-width:360px;margin:0 0 0 auto;border-radius:22px;padding:8px 14px;background:#f6f8f6;font-size:16px}
+#shopStore,#shopCat {overflow-x:auto;scrollbar-width:thin;padding:10px 0}
+#shopStore {gap:6px}
+#p5 button {font:inherit;cursor:pointer}
+#p5 .shop-store {border-radius:22px;border:1px solid #dce6df;color:#344a3c;background:white;font-size:.86rem;padding:6px 12px;white-space:nowrap}
+#p5 .shop-store[aria-pressed=true] {background:#216c3e;color:white;border-color:#216c3e}
+#shopCat {align-items:start;gap:4px;border-block:1px solid #edf0ed;margin-bottom:14px}
+#p5 .shop-cat {display:grid;justify-items:center;gap:6px;flex:1 0 78px;border:0;background:white;font-size:.81rem;color:#293b31;line-height:1.4}
+.shop-icon {display:grid;place-items:center;border:1px solid #dde4de;border-radius:50%;width:56px;height:56px}
+.shop-icon img {width:40px;height:40px;object-fit:contain}
+#p5 .shop-cat[aria-pressed=true] {color:#146637;font-weight:800}
+.shop-cat[aria-pressed=true] .shop-icon {background:#eff9ed;border:2px solid #298348}
+.shop-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:500px){.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:620px){.shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:720px){.shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:960px){.shop-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.shop-card {position:relative;border:1px solid #dfe6e1;border-radius:9px;container-type:inline-size;background:white}
+.shop-card:hover {border-color:#9ec9a6;box-shadow:0 4px 14px #143e2110}
+.shop-card .partner-link {display:flex;flex-direction:column;align-items:stretch;gap:5px;height:100%;padding:0 9px 10px;border:0}
+.shop-media {aspect-ratio:1;margin:0 -9px;position:relative}
+.shop-media img {position:absolute;width:100%;height:100%;padding:10px;object-fit:contain}
+.shop-star {position:absolute;top:6px;left:6px;background:#206f3a;color:white;font-size:.73rem;padding:2px 7px;border-radius:6px}
+#p5 .shop-plus {position:absolute;right:6px;top:calc(100cqw - 44px);width:38px;height:38px;border-radius:9px;border:2px solid white;background:#60ab04;color:white;font:500 28px/1 sans-serif;box-shadow:0 1px 4px #0002}
+#p5 .shop-plus:hover {background:#357c04}
+.shop-title {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.5;font-size:.95rem;color:#1e3145;min-height:3em}
+.shop-seller {color:#245eab;font-size:.8rem;font-weight:600}
+.shop-prices {flex-wrap:wrap;gap:4px 7px;color:#d42b1c;margin-top:auto}
+.shop-prices strong {font-size:1.18rem}
+.shop-prices del {color:#66716b;font-size:.83rem}
+.shop-sale {font-size:.75rem;font-weight:600;border:1px solid currentColor;border-radius:4px;padding:0 3px}
+#partnerDisclosure {text-align:center;color:#58685b;margin:10px auto}
+#shopDetail {margin:auto;border:none;border-radius:18px;width:min(92vw,390px);max-height:90dvh;padding:18px;color:#1e3145}
+#shopDetail::backdrop {background:#10221899}
+#shopDetail button {position:absolute;right:10px;top:10px;border:none;background:#edf4ed;border-radius:50%;width:40px;height:40px;font-size:1.5rem}
+#shopDetailContent {display:grid;gap:12px;overflow-wrap:anywhere}
+#shopDetail img {width:100%;height:min(32dvh,240px);object-fit:contain}
+.shop-go {text-decoration:none;text-align:center}
+#partnerPhoto {width:100px;height:100px;object-fit:contain}
+.aff-slide-item .shop-photo {width:54px;height:64px;object-fit:contain}
+
+body:has(#p5.on) #ppMobileCartBar {display:none!important}
+.shop-seller::after {content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg) translateY(-1px)}
+.shop-media:has(img[alt="ภาพประกอบ"])::after {
+  content:'ภาพประกอบ';position:absolute;bottom:5px;left:5px;font-size:10px;background:#ffffffed;color:#59655d;border-radius:3px;padding:1px 3px;
+}
+@media(max-width:360px){
+  #p5 .shop-store {padding:6px 8px}
+  #p5 .shop-cat {flex-basis:74px}
+}

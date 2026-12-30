@@ -2,6 +2,7 @@ var STORES={bigc:{n:'Big C',ic:'🔵',cls:'sh-bigc',dl:'ส่งใน 2 ชม
  s711:{n:'7-Eleven',ic:'🟢',cls:'sh-711',dl:'7Delivery ส่งใน 30 นาที',u:'https://www.7eleven.co.th'},
  makro:{n:'Makro',ic:'🔴',cls:'sh-makro',dl:'ซื้อยกลัง ราคาส่ง',u:'https://www.makro.pro'}};
 var SCAT={sauce:'🧂 เครื่องปรุง',pack:'📦 บรรจุภัณฑ์',tool:'🔪 อุปกรณ์ครัว',dry:'🌾 ของแห้ง'};
+SCAT.clean='🧽 ทำความสะอาด';
 SCAT.other='อื่น ๆ';
 var SHOP=[];
 var partnerSuggestionsData=[

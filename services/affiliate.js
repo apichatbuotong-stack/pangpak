@@ -10,12 +10,13 @@ async function loadPartners() {
   const request = ++partnerRequest;
   const { data, error } = await cloud
     .from('affiliate_links')
-    .select('id,store,category,title,price,url,featured')
+    .select('id,store,category,title,price,original_price,image_url,url,featured')
     .eq('active', true)
     .order('featured', { ascending: false })
     .order('created_at', { ascending: false });
   if (request !== partnerRequest) return;
   SHOP = error ? [] : data.filter((p) => Object.hasOwn(STORES, p.store) && partnerURL(p.url));
+  shopCatUI();
   shopList();
   if (error) partnerEl('shopCount').textContent = 'โหลดลิงก์ไม่สำเร็จ';
   renderAffSliders();
@@ -41,8 +42,20 @@ for (const [value, label] of Object.entries(SCAT)) partnerFields.category.add(ne
 for (const item of partnerSuggestionsData)
   partnerEl('partnerSuggestions').append(new Option(item.n, item.n));
 partnerFields.url.oninput = showPartnerURL;
+const photo = partnerEl('partnerPhoto');
+function showPartnerPhoto() {
+  const url = partnerURL(partnerFields.image_url.value.trim());
+  photo.hidden = true;
+  if (url) photo.src = url.href;
+  else photo.removeAttribute('src');
+}
+photo.onload = () => { photo.hidden = false; };
+photo.onerror = () => { photo.hidden = true; partnerStatus('เปิดรูปไม่ได้ กรุณาตรวจลิงก์รูป'); };
+partnerFields.image_url.onchange = showPartnerPhoto;
 partnerForm.onreset = () => {
   partnerEdit = null;
+  photo.hidden = true;
+  photo.removeAttribute('src');
   partnerEl('partnerTitle').textContent = 'เพิ่มลิงก์สินค้า';
   partnerEl('partnerPreview').hidden = true;
   partnerStatus('');
@@ -50,11 +63,12 @@ partnerForm.onreset = () => {
 function editPartner(p) {
   partnerForm.reset();
   partnerEdit = p.id;
-  for (const name of ['store', 'category', 'title', 'url', 'price'])
+  for (const name of ['store', 'category', 'title', 'url', 'price', 'original_price', 'image_url'])
     partnerFields[name].value = p[name] ?? '';
   for (const name of ['featured', 'active']) partnerFields[name].checked = p[name];
   partnerEl('partnerTitle').textContent = 'แก้ไขลิงก์สินค้า';
   showPartnerURL();
+  showPartnerPhoto();
   partnerForm.scrollIntoView({ block: 'center' });
 }
 async function affRep() {
@@ -124,10 +138,15 @@ partnerForm.onsubmit = async (e) => {
     category: fields.category,
     title: fields.title.trim(),
     price: fields.price ? Number(fields.price) : null,
+    original_price: fields.original_price ? Number(fields.original_price) : null,
+    image_url: fields.image_url.trim() || null,
     url: fields.url.trim(),
     active: !!fields.active,
     featured: !!fields.featured,
   };
+  if (row.image_url && !partnerURL(row.image_url)) return partnerStatus('กรุณาใช้ลิงก์รูป https://');
+  if (row.original_price != null && (!row.price || row.original_price <= row.price))
+    return partnerStatus('ราคาก่อนลดต้องสูงกว่าราคาขาย');
   if (!row.title || !partnerURL(row.url)) return partnerStatus('กรุณาระบุชื่อและลิงก์ https:// ที่ถูกต้อง');
   if (
     row.active &&

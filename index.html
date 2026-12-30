@@ -251,20 +251,17 @@
 
 <!-- 5 ร้านค้า -->
 <section id="p5" class="page">
-  <div class="bar v">
-    <div style="font-size:.78rem;opacity:.85">🛒 สินค้าร่วมรายการ · สั่งออนไลน์</div>
-    <div class="big" id="shopCount">0 รายการ</div>
-    <div class="sub">Big C · 7-Eleven · Makro</div>
+  <div class="shop-head"><h2>ร้านค้า</h2><span id="shopCount" aria-live="polite"></span>
+    <input type="search" id="shopSearch" placeholder="ค้นหาสินค้า" aria-label="ค้นหาสินค้า" oninput="shopList()">
   </div>
-  <div class="wchips" id="shopCat"></div>
-  <div class="wchips" id="shopStore"></div>
-  <p class="mini" id="partnerDisclosure" hidden>โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันจากการซื้อผ่านลิงก์ โปรดตรวจราคาและเงื่อนไขที่ร้านปลายทาง</p><div id="shopList"></div>
-  <div class="aff-slide-wrap" hidden>
-    <div class="aff-slide-title"><b>🛒 สินค้าแนะนำสำหรับร้านค้า</b><button class="btn gh sm" onclick="go(5,null)">ดูทั้งหมด</button></div>
-    <div class="mini" style="margin-bottom:7px">สินค้าใช้ประจำจาก Big C, Makro และ 7-Eleven</div>
-    <div class="aff-slide" id="affSlider5"></div>
-    <div class="mini" style="text-align:center;margin-top:6px">โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันเมื่อคุณซื้อผ่านลิงก์</div>
-  </div>
+  <div id="shopStore" role="group" aria-label="เลือกร้านค้า"></div>
+  <div id="shopCat" role="group" aria-label="ประเภทสินค้า"></div>
+  <div id="shopList"></div>
+  <p class="mini" id="partnerDisclosure" hidden>โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันจากการซื้อผ่านลิงก์ โปรดตรวจราคาและเงื่อนไขที่ร้านปลายทาง</p>
+  <dialog id="shopDetail" aria-labelledby="shopDetailTitle">
+    <form method="dialog"><button aria-label="ปิดรายละเอียด">×</button></form>
+    <div id="shopDetailContent"></div>
+  </dialog>
 </section>
 
 <!-- 6 สต๊อก -->
@@ -470,7 +467,10 @@
       </div>
       <label>ชื่อสินค้า<input name="title" required maxlength="120" list="partnerSuggestions" placeholder="เช่น น้ำมันพืช 1 ลิตร"></label>
       <datalist id="partnerSuggestions"></datalist>
-      <label>ราคาโดยประมาณ (บาท) · เว้นว่างได้<input name="price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
+      <label>ราคาขาย (บาท) · เว้นว่างได้<input name="price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
+      <label>ราคาก่อนลด (บาท) · ถ้ามี<input name="original_price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
+      <label>ลิงก์รูปสินค้า · ถ้ามี<input name="image_url" type="url" maxlength="4096" placeholder="https://…/product.jpg"></label>
+      <img id="partnerPhoto" hidden alt="ตัวอย่างรูปสินค้า" referrerpolicy="no-referrer">
       <label>ลิงก์ Affiliate ของสินค้า<input name="url" type="url" required maxlength="4096" placeholder="https://" autocomplete="off"></label>
       <a id="partnerPreview" target="_blank" rel="noopener sponsored" hidden></a>
       <label><input type="checkbox" name="featured"> แสดงก่อนในแถบแนะนำ</label>
@@ -623,6 +623,7 @@
 <script src="modules/cart.js"></script>
 <script src="modules/checkout.js"></script>
 <script src="modules/poster.js"></script>
+<script src="modules/shop-art.js"></script>
 <script src="modules/shop.js"></script>
 <script src="modules/stock.js"></script>
 <script src="modules/purchases.js"></script>
