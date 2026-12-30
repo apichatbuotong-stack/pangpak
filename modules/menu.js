@@ -399,19 +399,42 @@ function renderMenuPicks() {
       add(mode, 'small', '', '💚 สุ่มเฉพาะเมนูสุขภาพจากทุกประเภท');
       button(mode, 'ยกเลิกตัวกรอง', () => setHF('all'));
     }
+    function shuffleDish() {
+      const icon = document.createElement('span');
+      icon.className = 'shuffle-dish';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = `<svg viewBox="0 0 58 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="23" cy="24" r="22" fill="#cee2e2"/>
+        <circle cx="23" cy="22" r="21" fill="#fff"/>
+        <circle cx="23" cy="22" r="17" fill="#e2edef"/>
+        <circle cx="23" cy="22" r="15.5" fill="#ffa942"/>
+        <path fill="#a04b24" d="M9 23q8-9 16-2t11 4q-3 14-17 11Q8 33 9 23"/>
+        <path fill="#62ae3e" d="M12 25Q4 15 16 12q3 7-4 13M16 33q1-10 11-7-2 8-11 7M29 11q9-3 10 8-9 1-10-8"/>
+        <path fill="#fffaf0" d="M16 17q-2-7 6-9 6-2 8 4 6 3 3 10-2 4-9 3-9 0-8-8"/>
+        <circle cx="24" cy="16.5" r="5.2" fill="#ffac0b"/>
+        <path stroke="#eb4526" stroke-width="3" stroke-linecap="round" d="m12 27 4-2m12 5 3-2"/>
+        <circle cx="44" cy="34" r="13" fill="#ff8620" stroke="#fff" stroke-width="2"/>
+        <path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"
+          d="M37 39c7 0 6-10 13-10m-3-3 3 3-3 3M37 29q3 0 4 2m4 6q2 2 5 2m-3-3 3 3-3 3"/>
+      </svg>`;
+      return icon;
+    }
     const actions = add(controls, 'div', 'pick-actions');
     if (plan) {
-      button(actions, '🎲 สุ่ม 2 ต่างประเภท', () => rand(), 'btn sm').disabled = groups.size < 2;
+      const pair = button(actions, 'สุ่ม 2 ต่างประเภท', () => rand(), 'btn sm');
+      pair.prepend(shuffleDish());
+      pair.disabled = groups.size < 2;
       button(actions, 'สุ่มประเภทละ 1 (' + groups.size + ')', () => rand(true)).disabled = !groups.size;
     } else {
       function randomCard(each, icon, label, detail) {
         const card = button(actions, '', () => rand(each), 'pick-choice');
-        add(card, 'span', 'pick-icon', icon).setAttribute('aria-hidden', 'true');
+        if (icon) add(card, 'span', 'pick-icon', icon).setAttribute('aria-hidden', 'true');
+        else card.append(shuffleDish());
         add(card, 'strong', '', label);
         add(card, 'small', '', detail);
         card.disabled = groups.size < (each ? 1 : 2);
       }
-      randomCard(false, '🎲', 'สุ่ม 2 เมนู', 'ไม่ซ้ำประเภท');
+      randomCard(false, null, 'สุ่ม 2 เมนู', 'ไม่ซ้ำประเภท');
       randomCard(true, '🍱', 'สุ่มประเภทละ 1', 'รวม ' + groups.size + ' เมนู');
     }
     if (!selected.length) continue;
