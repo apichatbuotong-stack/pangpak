@@ -42,12 +42,54 @@ function clearSentLine() {
 function externalIngredient(it) {
   return it.src === 'external' || it.archived || S.buyStore[it.id] === 'ร้านอื่น';
 }
+// Keep the original checkout key for saved carts and pending order retries.
+function storeLabel(store) {
+  return store === 'แผงผักตลาดศรีเมือง' ? 'แผงผัก' : store;
+}
 function defaultBuyStore(it) {
   if (externalIngredient(it)) return 'ร้านอื่น';
+  if (S.buyStore[it.id] === 'แผงผัก') return 'แผงผักตลาดศรีเมือง';
   if (S.buyStore[it.id]) return S.buyStore[it.id];
   if (isShop(it.id) || it.c === 'G' || it.c === 'S' || it.c === 'L') return 'แผงผักตลาดศรีเมือง';
   if (it.c === 'P') return 'ร้านขายเนื้อ';
   return 'ร้านขายของแห้ง';
+}
+function cartQuantityInput(it, order) {
+  const input = document.createElement('input');
+  input.className = 'cart-quantity';
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.enterKeyHint = 'done';
+  input.autocomplete = 'off';
+  input.dataset.id = it.id;
+  input.dataset.action = 'quantity';
+  input.setAttribute('aria-label', 'จำนวน ' + it.n + ' (' + it.u + ')');
+  input.title = 'จำนวน (' + it.u + ')';
+  input.value = fmt(order.q);
+  input.defaultValue = input.value;
+  input.onfocus = () => input.select();
+  input.onkeydown = e => {
+    if (e.key === 'Escape') input.value = input.defaultValue;
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      input.blur();
+    }
+  };
+  input.onchange = () => {
+    const raw = input.value.trim().replace(',', '.');
+    const qty = Number(raw);
+    input.value = input.defaultValue;
+    if (!/^(?:[0-9]+(?:[.][0-9]{0,3})?|[.][0-9]{1,3})$/.test(raw) || !Number.isFinite(qty) || qty <= 0) {
+      toast('กรอกจำนวนมากกว่า 0 ทศนิยมไม่เกิน 3 ตำแหน่ง');
+      return;
+    }
+    if (!S.cart[it.id] || qty === Number(input.defaultValue)) return;
+    wSet(it.id, qty);
+    const actual = cartQuote(it, S.cart[it.id]).q;
+    if (actual > qty) toast('ปรับตามยอดขั้นต่ำ ' + MIN_BAHT + ' บาท เป็น ' + qtyText(it, actual));
+  };
+  return input;
 }
 function cartList() {
   var box = document.getElementById('cartBox');
@@ -102,7 +144,7 @@ function cartList() {
         '</div><div class="pz">฿' +
         cost.toFixed(2) +
         '</div>' +
-        '<div class="qty"><button onclick="qc(\'' +
+        '<div class="qty" data-item="' + dishEsc(id) + '"><button onclick="qc(\'' +
         id +
         '\',-1)">-</button>' +
         '<button onclick="qc(\'' +
@@ -128,7 +170,7 @@ function cartList() {
   Object.keys(groups).forEach(function (store) {
     html +=
       '<div class="card"><div class="row nowrap" style="margin-bottom:5px"><b>🏪 ' +
-      store +
+      dishEsc(storeLabel(store)) +
       '</b>' +
       '<span class="mini">' +
       groups[store].length +
@@ -137,6 +179,10 @@ function cartList() {
       '</div>';
   });
   box.innerHTML = html;
+  box.querySelectorAll('.qty[data-item]').forEach(controls => {
+    const it = itm(controls.dataset.item);
+    controls.firstElementChild.after(cartQuantityInput(it, cartQuote(it, S.cart[it.id])));
+  });
 }
 function delCart(id) {
   var it = itm(id);

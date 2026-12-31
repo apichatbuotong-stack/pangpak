@@ -576,3 +576,32 @@ body.pp-mode {
 .pp-offer .pp-produce .pp-botanical {object-fit:contain;padding:15px 6px 4px}
 #ppMarket .pp-pan-inner .pp-botanical {padding:4px}
 .pp-offer .pp-produce {padding-top:10px}
+
+@media (max-width:600px) {
+  body:has(#p3.on) {overflow-x:visible}
+  #ppCategoryStart {scroll-margin-top:var(--menu-header-height,0px)}
+  #ppMarket .pp-categories {
+    position:sticky;top:var(--menu-header-height,0px);z-index:40;
+    margin-inline:-12px;padding:7px 12px 0;border-radius:0;
+    border-bottom:1px solid #dce9df;
+  }
+  #ppMarket .pp-categories h2 {padding:0 0 2px}
+  #ppFilters .dish-filter span {height:42px;width:42px;font-size:1.65rem}
+  #ppFilters .dish-filter {gap:3px}
+}
+#cartBox .cartrow .qty {margin-left:auto}
+#cartBox .cartrow .grow {min-width:95px}
+#cartBox .qty, #ppMarket .pp-qty {
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  width:100%;gap:4px;max-width:144px;
+}
+#cartBox .qty {max-width:188px}
+#cartBox .qty > *, #ppMarket .pp-qty > * {
+  width:100%;min-width:0;height:38px;padding:0;margin:0;
+  font-size:16px;text-align:center;border-radius:8px;
+}
+#p3 .cart-quantity {
+  border:1px solid #9cbfa5;color:#174b2f;background:white;
+  font-weight:600;font-variant-numeric:tabular-nums;
+}
+#p3 .cart-quantity:focus {outline:2px solid #29834b}

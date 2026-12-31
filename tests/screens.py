@@ -43,7 +43,14 @@ with sync_playwright() as p:
             if file=='index.html':
                 assert not page.locator('#p3 .pp-original-toggle,#p3 #tot,#p3 .slwrap').count()
                 assert page.locator('#ppFilters button').count()==7
+                if w==390:
+                    page.evaluate('scrollTo(0,600)')
+                    page.wait_for_function("Math.abs(document.querySelector('.pp-categories').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom)<1",timeout=4000)
                 page.locator('#ppFilters [data-category="G"]').click()
+                if w==390:
+                    assert page.evaluate("document.querySelector('#ppPicks').getBoundingClientRect().top>=document.querySelector('.pp-categories').getBoundingClientRect().bottom-1")
+                    page.evaluate('scrollTo(0,0)')
+                    assert page.evaluate("document.querySelector('.pp-categories').getBoundingClientRect().top>document.querySelector('header').getBoundingClientRect().bottom+20")
                 page.fill('#ppSearch','กะหล่ำปลีเขียว')
                 assert page.locator('#ppShelf .pp-product').count()==1 and page.locator('#ppPicks').is_hidden()
                 page.fill('#ppSearch','')
@@ -58,6 +65,20 @@ with sync_playwright() as p:
                 page.evaluate("id=>delCart(id)",offer_id)
             if w==390:
                 page.locator('#ppMobileCartBar').click(timeout=3000)
+            if file=='index.html':
+                assert 'แผงผักตลาดศรีเมือง' not in page.locator('#cartBox').inner_text()
+                quantity=page.locator('.pp-qty .cart-quantity').first
+                quantity.fill('1.25')
+                quantity.press('Enter')
+                assert page.evaluate('S.cart[S.V[0].id].q===1.25')
+                assert page.locator('#cartBox .cart-quantity').first.input_value()=='1.25'
+                for selector in ['#cartBox .qty','.pp-qty']:
+                    assert page.locator(selector).first.evaluate('el=>Math.abs(el.children[0].offsetWidth-el.children[1].offsetWidth)<=1 && el.children[0].offsetHeight===el.children[1].offsetHeight')
+                page.evaluate('''()=>{const field=document.querySelector('#cartBox .cart-quantity');field.value='2,5';field.dispatchEvent(new Event('change'));}''')
+                page.wait_for_function("document.querySelector('.pp-qty input').value==='2.5'",timeout=4000)
+                quantity.fill('-1')
+                quantity.press('Enter')
+                assert page.evaluate('S.cart[S.V[0].id].q===2.5')
             qty=page.evaluate('S.cart[S.V[0].id].q')
             page.locator('[data-action="plus"]').first.click(timeout=3000)
             assert page.evaluate('S.cart[S.V[0].id].q')>qty

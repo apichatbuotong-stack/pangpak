@@ -72,6 +72,7 @@
     <input id="ppSearch" type="search" aria-label="ค้นหาสินค้า" placeholder="ค้นหาผักที่อยากได้…">
     <button class="pp-btn light" id="ppHelp" type="button">วิธีหยิบผัก</button>
   </div>
+  <div id="ppCategoryStart" aria-hidden="true"></div>
   <section class="pp-categories">
     <h2>เลือกประเภทสินค้า</h2>
     <div class="dish-strip" id="ppFilters" role="group" aria-label="ประเภทสินค้า"></div>
@@ -407,11 +408,15 @@
       button.append(art, name);
       button.setAttribute('aria-pressed', String(category === key));
       button.onclick = () => {
+        const anchor = $('ppCategoryStart');
+        const pinned = matchMedia('(max-width:600px)').matches &&
+          anchor.getBoundingClientRect().top <= document.querySelector('body > header').getBoundingClientRect().bottom+1;
         category = key;
         for (const b of filters.children) b.setAttribute('aria-pressed', String(b===button));
         button.scrollIntoView({block:'nearest',inline:'nearest'});
         $('ppOffers').scrollLeft = 0;
         renderShelf();
+        if (pinned) anchor.scrollIntoView({block:'start',behavior:'instant'});
       };
       filters.append(button);
     }
@@ -653,7 +658,7 @@
 
           quantity.className = 'pp-item-qty';
 
-          quantity.textContent = qtyText(it, order.q) + (externalIngredient(it) ? ' · ร้านอื่น' : '');
+          quantity.textContent = fmt(order.q) + ' ' + it.u + (externalIngredient(it) ? ' · ร้านอื่น' : '');
 
           const controls = document.createElement('div');
 
@@ -685,6 +690,7 @@
             };
 
             controls.append(btn);
+            if (delta === -1) controls.append(cartQuantityInput(it, order));
           });
 
           const remove = document.createElement('button');
@@ -1282,7 +1288,7 @@
 
       'คอมพิวเตอร์: ลากรูปผักลงตะกร้า หรือคลิกผักแล้วคลิกตะกร้า\n\n' +
         'มือถือ: แตะผักแล้วแตะตะกร้า หรือแตะค้างประมาณครู่หนึ่งเพื่อเริ่มลาก\n\n' +
-        'กด + / − ในตะกร้าเพื่อปรับจำนวน\n' +
+        'กด + / − หรือกรอกจำนวนตามหน่วยสินค้าในช่องกลาง\n' +
         'ตั้งค่าน้ำหนักละเอียด บริการเตรียม และร้านผู้ขายในรายการด้านล่าง\n\n' +
         'สต๊อกที่แสดงเป็นข้อมูลอ้างอิง การใส่ตะกร้าไม่จองหรือตัดสต๊อก',
     );
@@ -1343,7 +1349,7 @@
       const prep = prepOf(it.id);
 
       detail.textContent =
-        qtyText(it, order.q) + ' · ' + defaultBuyStore(it) + (prep ? ' · ' + PREP[prep] : '');
+        qtyText(it, order.q) + ' · ' + storeLabel(defaultBuyStore(it)) + (prep ? ' · ' + PREP[prep] : '');
 
       left.append(detail);
 

@@ -25,7 +25,7 @@ function dishStrip(id, options, active, choose) {
 const menuHeader = document.querySelector('body > header');
 const typeStart = document.getElementById('dishTypeStart');
 function syncMenuHeader() {
-  document.getElementById('p1').style.setProperty('--menu-header-height', menuHeader.getBoundingClientRect().height+'px');
+  document.documentElement.style.setProperty('--menu-header-height', menuHeader.getBoundingClientRect().height+'px');
 }
 syncMenuHeader();
 if (typeof ResizeObserver === 'function') new ResizeObserver(syncMenuHeader).observe(menuHeader);

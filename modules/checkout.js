@@ -90,7 +90,7 @@ async function toLine() {
       '\n';
     Object.keys(groups).forEach(function (store) {
       var group = groups[store];
-      message += '\nร้าน: ' + store + '\n';
+      message += '\nร้าน: ' + storeLabel(store) + '\n';
       group.rows.forEach(function (row, index) {
         message += index + 1 + '. ' + row.text + '\n';
       });
