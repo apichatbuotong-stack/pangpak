@@ -33,12 +33,12 @@ function draw() {
   x.fillStyle = T[2];
   x.font = '800 84px "Noto Sans Thai"';
   var nm = val('sName');
-  (nm.length > 14 ? [nm.slice(0, 14), nm.slice(14)] : [nm]).forEach(function (t, i) {
-    x.fillText(t, 540, 330 + i * 100);
-  });
+  const split = nm.indexOf(' ');
+  const names = x.measureText(nm).width > 920 && split>0 ? [nm.slice(0,split),nm.slice(split+1)] : [nm];
+  names.forEach((line,i)=>x.fillText(line,540,(names.length===1 ? 377 : 324)+i*100,920));
   x.fillStyle = T[3];
   x.font = '600 38px "Noto Sans Thai"';
-  x.fillText(val('sSub'), 540, 505);
+  x.fillText(val('sSub'), 540, 505, 930);
   x.strokeStyle = T[3];
   x.lineWidth = 4;
   x.beginPath();
@@ -50,7 +50,29 @@ function draw() {
   if (L.length) {
     x.textAlign = 'left';
     L.forEach(function (m, i) {
-      var y = 650 + i * 115;
+      const slot = 980 / L.length;
+      const y = 590 + (i + .5) * slot;
+      const height = Math.min(slot - 20, 540);
+      if (L.length <= 3) {
+        x.fillStyle = 'rgba(255,255,255,.14)';
+        rr(x, 80, y - height / 2, 920, height, 36);
+        x.fill();
+        x.textAlign = 'center';
+        x.fillStyle = T[2];
+        x.font = '96px serif';
+        x.fillText(m.ic || '🍽️',540,y - (sp ? 45 : 10));
+        x.font = '800 66px "Noto Sans Thai"';
+        x.fillText(m.n,540,y + (sp ? 38 : 88),830);
+        if (sp) {
+          x.fillStyle = 'rgba(0,0,0,.38)';
+          rr(x,364,y+56,352,84,40);
+          x.fill();
+          x.fillStyle = T[2];
+          x.font = '800 60px "Noto Sans Thai"';
+          x.fillText('฿' + previewDishPrice(m),540,y + 119,310);
+        }
+        return;
+      }
       x.fillStyle = 'rgba(255,255,255,.14)';
       rr(x, 110, y - 54, 860, 92, 20);
       x.fill();
@@ -58,12 +80,12 @@ function draw() {
       x.font = '42px serif';
       x.fillText(m.ic, 140, y + 10);
       x.font = '600 44px "Noto Sans Thai"';
-      x.fillText(m.n.length > 16 ? m.n.slice(0, 16) + '…' : m.n, 208, y + 6);
+      x.fillText(m.n, 208, y + 6, sp ? 570 : 710);
       if (sp) {
         x.textAlign = 'right';
         x.fillStyle = T[3];
         x.font = '800 44px "Noto Sans Thai"';
-        x.fillText('฿' + m.sp, 945, y + 6);
+        x.fillText('฿' + previewDishPrice(m), 945, y + 6);
         x.textAlign = 'left';
       }
     });
@@ -83,7 +105,7 @@ function draw() {
   x.fillText('LINE ' + val('sLine'), 540, 1805);
   x.font = '400 29px "Noto Sans Thai"';
   x.fillStyle = 'rgba(255,255,255,.65)';
-  x.fillText('วัตถุดิบสดใหม่ทุกวัน จากตลาดศรีเมือง', 540, 1868);
+  x.fillText(val('sFooter'), 540, 1868, 930);
   buildPrompt(S.sel.map(mOf).filter(Boolean));
 }
 function buildPrompt(selectedMenus) {
@@ -93,6 +115,7 @@ function buildPrompt(selectedMenus) {
     start = val('sStart') || '40';
   var telTx = val('sMask') === '1' ? '***-***-****' : tel;
   var L = selectedMenus && selectedMenus.length ? selectedMenus : M.slice(0, 3);
+  if (selectedMenus?.some(m=>dishPricePreview[m.id]!==undefined)) start=Math.min(...L.map(previewDishPrice));
   var dishes = L.map(function (m, i) {
     var ing = (m.b || [])
       .concat(m.g || [])
@@ -103,7 +126,7 @@ function buildPrompt(selectedMenus) {
       })
       .filter(Boolean)
       .join(', ');
-    return 'Dish ' + (i + 1) + ': "' + m.n + '" made with authentic ingredients (' + ing + ')';
+    return 'Dish ' + (i + 1) + ': "' + m.n + '" priced at ' + previewDishPrice(m) + ' THB made with authentic ingredients (' + ing + ')';
   }).join(' | ');
   document.getElementById('ai').textContent =
     'A vertical 9:16 commercial food photography poster for Thai restaurant "' +
@@ -134,7 +157,7 @@ function shareCap() {
   var L = S.sel.map(mOf).filter(Boolean);
   var lines = L.length
     ? L.map(function (m) {
-        return m.ic + ' ' + m.n + ' ฿' + m.sp + ' — ' + m.w;
+        return m.ic + ' ' + m.n + ' ฿' + previewDishPrice(m) + ' — ' + m.w;
       }).join('\n')
     : '• (ยังไม่ได้เลือกเมนู)';
   sendLine(

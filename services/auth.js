@@ -1,8 +1,10 @@
 function accountForm(signup) {
   const dialog = document.createElement('dialog');
+  dialog.className = 'account-dialog';
+  dialog.setAttribute('aria-labelledby','accountTitle');
   const title = signup ? 'สมัครบัญชี' : 'เข้าสู่ระบบ';
   dialog.innerHTML = `<form method="dialog">
-    <h2>${title}</h2>
+    <h2 id="accountTitle">${title}</h2>
     <label>อีเมล<input type="email" name="email" autocomplete="username" required></label>
     <label>รหัสผ่าน<input type="password" name="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required></label>
     <button class="btn" value="submit">${title}</button>

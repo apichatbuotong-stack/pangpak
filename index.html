@@ -3,6 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="เลือกเมนูกับข้าว ดูสูตร คำนวณต้นทุน วางแผนซื้อวัตถุดิบและสั่งผักสดสำหรับทำกินหรือทำขาย">
+<meta name="theme-color" content="#21683c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="แผงผัก • วันนี้จะแกงอะไรดี">
+<meta property="og:description" content="เลือกเมนู ดูสูตร คำนวณต้นทุนและจัดตะกร้าผักสำหรับทำกินหรือทำขาย">
+<meta property="og:url" content="https://pangpak.vercel.app/">
+<meta property="og:image" content="https://pangpak.vercel.app/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="แผงผัก เลือกเมนู วางแผนซื้อ สั่งผักสด">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
 <title>แผงผัก v1</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
@@ -35,7 +49,7 @@
     <a onclick="dClose();go(1,null)">🍲 กับข้าว</a>
     <a onclick="dClose();go(2,null)">📝 แผนซื้อ</a>
     <a onclick="dClose();go(3,null)">🛍️ สั่งผัก</a>
-    <a onclick="dClose();go(4,null)">🎨 ทำป้าน</a>
+    <a onclick="dClose();go(4,null)">🎨 ทำป้าย</a>
     <a onclick="dClose();go(5,null)">🛒 ร้านค้า</a>
     <div class="dhd">⚙️ หลังบ้าน · สำหรับผู้ดูแล</div>
     <a class="hi" onclick="openDishAdmin()">🍲 จัดการฐานข้อมูลกับข้าว</a>
@@ -111,9 +125,10 @@
 </div>
 
 <input id="camFallback" type="file" accept="image/*" capture="environment" style="display:none" onchange="camPick(this)">
-<div class="lightbox" id="lb" onclick="this.classList.remove('on')"><img id="lbImg" alt=""></div>
+<div class="lightbox" id="lb" onclick="this.classList.remove('on')"><img id="lbImg" alt="ภาพขยาย"></div>
 
 <!-- 1 กับข้าว -->
+<main>
 <section id="p1" class="page on">
   <section class="picks" id="menuPicks" aria-label="จัดชุดเมนู">
     <div id="menuRandom"></div>
@@ -229,7 +244,8 @@
   <h2>🎨 สตูดิโอป้ายโปรโมท 9:16</h2>
   <div class="card">
     <div class="f"><label>ชื่อร้าน</label><input id="sName" value="ครัวป้าณี ข้าวแกงปักษ์ใต้" onchange="draw()"></div>
-    <div class="f"><label>คำโปรย</label><input id="sSub" value="กับข้าวถุงละ 40.- อร่อยเหมือนทำเอง" onchange="draw()"></div>
+    <div class="f"><label>คำโปรย</label><input id="sSub" value="อร่อยเหมือนทำเอง" onchange="draw()"></div>
+    <div class="f"><label for="sFooter">ข้อความท้ายป้าย</label><input id="sFooter" maxlength="70" value="วัตถุดิบสดใหม่ทุกวัน" oninput="draw()"></div>
     <div class="f2"><div class="f"><label>เบอร์โทร</label><input id="sTel" value="089-123-4567" onchange="draw()"></div>
       <div class="f"><label>LINE ID</label><input id="sLine" value="@paneekitchen" onchange="draw()"></div></div>
     <div class="f2"><div class="f"><label>ราคาเริ่มต้น</label><input id="sStart" type="number" value="40" onchange="draw()"></div>
@@ -400,7 +416,7 @@
     <div id="biCalcBox" class="card mini" style="margin-bottom:8px"></div>
     <div class="f"><label>ซื้อจากแผง</label><input id="biS" placeholder="เช่น แผงเจ๊หมวย"></div>
     <div class="f"><label>รูปหลักฐาน</label>
-      <img id="buyImg" class="photo" style="display:none" onclick="lbShow(biPhoto)">
+      <img id="buyImg" alt="ภาพใบซื้อสินค้า" class="photo" style="display:none" onclick="lbShow(biPhoto)">
       <button class="btn b" id="buyCamBtn" onclick="camOpen('buy')">📷 เปิดกล้องถ่ายรูป</button>
       <button class="btn gh" id="buyClrBtn" style="display:none" onclick="camReset('buy')">🗑️ ลบรูป</button></div>
     <button class="btn" onclick="saveBuy()">💾 บันทึก &amp; อัปเดตราคาซื้อ</button>
@@ -424,7 +440,7 @@
     <div class="f"><label>คุณภาพ</label><select id="vpQ">
       <option value="3">⭐⭐⭐ สดมาก</option><option value="2" selected>⭐⭐ ปกติ</option><option value="1">⭐ ช้ำ</option></select></div>
     <div class="f"><label>รูปสินค้า</label>
-      <img id="vpImg" class="photo" style="display:none" onclick="lbShow(vpPhoto)">
+      <img id="vpImg" alt="ภาพประกอบราคาจากผู้ขาย" class="photo" style="display:none" onclick="lbShow(vpPhoto)">
       <button class="btn b" id="vpCamBtn" onclick="camOpen('vp')">📷 ถ่ายรูป</button>
       <button class="btn gh" id="vpClrBtn" style="display:none" onclick="camReset('vp')">🗑️ ลบรูป</button></div>
     <button class="btn b" onclick="saveVP()">➕ บันทึกราคา</button>
@@ -603,6 +619,7 @@
   <div id="dishAdminList"></div>
 </section>
 
+</main>
 <div class="toast" id="toast"></div>
 
 <nav>
@@ -621,6 +638,7 @@
 <script src="js/state.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/storage.js"></script>
+<script src="data/ingredient-estimates.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/helpers.js"></script>
 <script src="js/navigation.js"></script>

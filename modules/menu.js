@@ -139,13 +139,10 @@ function mlist() {
           '<div class="mu">🥬 ' +
           veg +
           '</div>' +
-          '<div class="mu">💵 ทุน ฿' +
-          menuCost(m).toFixed(0) +
-          ' (ผัก ฿' +
-          vegCost(m).toFixed(0) +
-          ' + อื่น ฿' +
-          otherCost(m).toFixed(0) +
-          ')</div>' +
+          '<div class="mu">💵 ' +
+          (completeRecipeCost(m) ? 'ทุน ฿' + menuCost(m).toFixed(2) :
+            (Number(m.ingredientCostPerBag)>0 ? 'ทุนอ้างอิง ฿'+Number(m.ingredientCostPerBag)+'/ถุง' : 'รอตรวจราคาวัตถุดิบ')) +
+          '</div>' +
           '<span class="tag t-g">💚 ' +
           m.w +
           '</span>' +
@@ -170,7 +167,7 @@ function recOpen(id) {
   var ing = bomOf(m)
     .map(function (p) {
       var it = itm(p[0]);
-      if (!it) return '';
+      if (!it) return '<div class="ingrow">รอตรวจสอบวัตถุดิบ</div>';
       return (
         '<div class="ingrow"><span>' +
         (it.ic || '•') +
@@ -179,15 +176,19 @@ function recOpen(id) {
         '</span>' +
         '<b style="white-space:nowrap">' +
         ingredientLabel(p) +
-        ' · ฿' +
-        ingredientCost(p).toFixed(2) +
+        (ingredientCost(p)>0 ? ' · ฿'+ingredientCost(p).toFixed(2) : ' · รอตรวจราคา') +
         '</b></div>'
       );
     })
     .join('');
-  var steps = m.r
+  for (const line of m.unitReview || []) {
+    const estimate = Number(line.estimatedUnitCost) * line.quantity;
+    ing += '<div class="ingrow"><span>'+dishEsc(line.raw)+'</span><b>'+
+      (estimate>0 ? '≈ ฿'+estimate.toFixed(2) : 'รอตรวจราคา')+'</b></div>';
+  }
+  var steps = (m.r || [])
     .map(function (t) {
-      return '<li>' + t + '</li>';
+      return '<li>' + dishEsc(t.replace(/^\d+[.)]\s*/,'')) + '</li>';
     })
     .join('');
   var tags = m.h
@@ -209,11 +210,7 @@ function recOpen(id) {
   document.getElementById('recBody').innerHTML =
     '<div class="row nowrap" style="margin-bottom:8px"><b style="font-size:1rem">📖 สูตรอาหาร</b>' +
     '<button class="btn gh sm" onclick="recClose()">✕</button></div>' +
-    '<div class="bigimg mi-' +
-    m.c +
-    '">' +
-    dishVisual(m) +
-    '</div>' +
+    (m.img ? '<div class="bigimg">'+dishVisual(m)+'</div>' : '') +
     '<div class="nm" style="font-size:1.1rem">' +
     m.n +
     '</div>' +
@@ -228,22 +225,23 @@ function recOpen(id) {
     '</div>' +
     '<div style="margin:6px 0"><span class="tag t-y">ประมาณการเบื้องต้น · ผลผลิตจริงอาจแตกต่าง</span></div>' +
     (m.yt && dishYouTubeId(m.yt)
-      ? '<div class="sec">▶️ วิดีโอสาธิตวิธีทำ</div>' +
+      ? '<details><summary>▶ ดูวิดีโอวิธีทำ</summary>' +
         dishVideoEmbed(dishYouTubeId(m.yt), m.n) +
         '<a class="btn gh" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://www.youtube.com/watch?v=' +
         dishYouTubeId(m.yt) +
-        '" target="_blank" rel="noopener">เปิดวิดีโอบน YouTube ↗</a>'
+        '" target="_blank" rel="noopener">เปิดวิดีโอบน YouTube ↗</a></details>'
       : '') +
     '<div style="margin:6px 0"><span class="tag t-g">💚 ' +
     m.w +
     '</span>' +
     tags +
     '</div>' +
+    (completeRecipeCost(m) ?
     '<div class="card ' +
     (mg >= 45 ? 'drop' : 'ok') +
     '">' +
     '<div class="row nowrap"><span class="mini">ต้นทุนวัตถุดิบต่อหม้อ/สูตร</span><b>฿' +
-    cost.toFixed(0) +
+    cost.toFixed(2) +
     '</b></div>' +
     '<div class="row nowrap"><span class="mini">จำนวนถุงที่คาดว่าจะได้</span><b>' +
     yieldLabel(m) +
@@ -260,15 +258,14 @@ function recOpen(id) {
     '<div class="row nowrap"><span class="mini">จุดคุ้มทุน (จำนวนถุง)</span><b>' +
     (breakEven === null ? '-' : breakEven + ' ถุง') +
     '</b></div>' +
-    '<div class="mini" style="margin-top:6px">คำนวณจากต้นทุนวัตถุดิบและราคาขาย ยังไม่รวมค่าแก๊ส ค่าแรง บรรจุภัณฑ์ ของเสีย และถุงที่ขายไม่หมด</div></div>' +
+    '<div class="mini" style="margin-top:6px">คำนวณจากต้นทุนวัตถุดิบและราคาขาย ยังไม่รวมค่าแก๊ส ค่าแรง บรรจุภัณฑ์ ของเสีย และถุงที่ขายไม่หมด</div></div>' 
+    : '<div class="card">ราคาวัตถุดิบยังไม่ครบ จึงยังไม่แสดงกำไรและจุดคุ้มทุน</div>') +
     '<div class="sec">🧺 ส่วนผสมตามสูตรมาตรฐาน</div>' +
     ing +
     '<div class="sec">👩‍🍳 วิธีทำ</div><ol class="steps">' +
-    steps +
+    (steps || '<li>รอเพิ่มวิธีทำ</li>') +
     '</ol>' +
-    '<div class="card hl"><div class="mini"><b>💡 เคล็ดลับ</b><br>' +
-    m.tip +
-    '</div></div>' +
+    (m.tip ? '<div class="card hl"><div class="mini"><b>💡 เคล็ดลับ</b><br>' + m.tip + '</div></div>' : '') +
     '<button class="btn ' +
     (s ? 'r' : '') +
     '" onclick="tog(\'' +
@@ -282,6 +279,7 @@ function recOpen(id) {
     m.id +
     '\')">💬 ส่งสูตรเข้า LINE</button>';
   document.getElementById('recbox').classList.add('on');
+  document.getElementById('recbox').scrollTop = 0;
 }
 function recClose() {
   document.getElementById('recbox').classList.remove('on');
@@ -296,9 +294,10 @@ function recShare(id) {
     })
     .filter(Boolean)
     .join('\n');
-  var st = m.r
+  for (const line of m.unitReview || []) ing += '\n• ' + line.raw;
+  var st = (m.r || [])
     .map(function (t, i) {
-      return i + 1 + '. ' + t;
+      return i + 1 + '. ' + t.replace(/^\d+[.)]\s*/,'');
     })
     .join('\n');
   recClose();

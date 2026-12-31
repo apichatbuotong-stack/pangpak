@@ -117,7 +117,7 @@ function buyAdj(id, d) {
 }
 function buySet(id, rv) {
   var n = parseFloat(String(rv).replace(/,/g, ''));
-  S.buyq[id] = isNaN(n) ? 0 : Math.max(0, Math.round(n * 1000) / 1000);
+  S.buyq[id] = isNaN(n) ? 0 : Math.max(0, Math.round(n * 1000) / 1000) / volumeFactor(itm(id));
   save();
   bom();
 }
@@ -264,9 +264,7 @@ function bomCard(r) {
     (S.buyq[r.it.id] !== undefined ? ' <span class="tag t-b">ปรับเอง</span>' : '') +
     '</div>' +
     '<div class="mu">ต้องใช้สูตร ' +
-    fmt(r.q) +
-    ' ' +
-    r.it.u +
+    qtyText(r.it,r.q) +
     (planExternal(r.it) ? ' · ตรวจราคาที่ร้านอื่น' : ' · ฿' + pz(r.it) + '/' + r.it.u) +
     '</div>' +
     (picked
@@ -291,7 +289,7 @@ function bomCard(r) {
     r.it.id +
     '\',-1)">−</button>' +
     '<input class="qnum buy" type="number" min="0" step="0.001" value="' +
-    fmt(r.buy) +
+    inputQuantity(r.it,r.buy) +
     '" onchange="buySet(\'' +
     r.it.id +
     '\',this.value)">' +
@@ -299,7 +297,7 @@ function bomCard(r) {
     r.it.id +
     '\',1)">+</button></div>' +
     '<span class="mini">' +
-    r.it.u +
+    inputUnit(r.it) +
     '</span>' +
     (S.buyq[r.it.id] !== undefined
       ? '<button class="btn gh sm" onclick="buyReset(\'' + r.it.id + '\')">↩️ ทั้งหมด</button>'
@@ -505,7 +503,7 @@ function bom() {
   const excess = rows.reduce((sum, r) => sum + (r.quote.extra || 0), 0);
   const salt = S.sel.some((id) => mOf(id) && reservedCost(mOf(id)) > 0);
   const missing = Object.keys(need).filter((id) => !unitCost(itm(id))).length;
-  var h = (seller ?
+  var h = (seller && !missing ?
     profitOverview(est, sum) +
     '<div class="card"><b>ประมาณการต่อถุง ' +
     moneyBand(est.cost / Math.max(est.hi, 1), est.cost / Math.max(est.lo, 1), 2) +
@@ -601,7 +599,7 @@ function bomLine() {
     var c = quote.total,
       pp = prepOf(id);
     var line =
-      it.n + ' ' + fmt(buy) + ' ' + it.u + (pp ? ' (' + PREP[pp] + ')' : '') + ' = ฿' + c.toFixed(2);
+      it.n + ' ' + qtyText(it,buy) + (pp ? ' (' + PREP[pp] + ')' : '') + ' = ฿' + c.toFixed(2);
     if (isShop(id) && !planExternal(it)) {
       tv += c;
       lv.push(lv.length + 1 + '. ' + line);

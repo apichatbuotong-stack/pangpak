@@ -132,8 +132,12 @@ async function refreshPublicCatalog(allowBuyer = false) {
   // This prevents an old local stock snapshot from appearing orderable.
   S.V = rows.filter((r) => r.kind === 'vegetable').map((r) => r.data);
   S.G = rows.filter((r) => r.kind === 'grocery').map((r) => r.data);
+  for (const [id,n,u,estimate] of recipeSubstitutes) {
+    if (!itm(id)) S.G.push({id,n,u,estimate,src:'external',archived:true,ok:0,p:0,s:0,c:'D'});
+  }
   localStorage.setItem(LS, JSON.stringify({ ...S, auth: 0 }));
   try {
+    if (onPage(2) && previousMenuPrices !== JSON.stringify([S.V,S.G])) bom();
     if (onPage(1) && previousMenuPrices !== JSON.stringify([S.V,S.G])) mlist();
     adm();
     vlist();

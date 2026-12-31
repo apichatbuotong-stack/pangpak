@@ -94,7 +94,7 @@ function wSet(id, rv) {
   var it = itm(id);
   if (!it) return;
   var n = parseFloat(String(rv).replace(/,/g, ''));
-  n = isNaN(n) ? 0 : Math.max(0, Math.round(n * 1000) / 1000);
+  n = isNaN(n) ? 0 : Math.max(0, volumeFactor(it)>1 ? n : Math.round(n * 1000) / 1000);
   if (n <= 0) {
     delete S.cart[id];
     delete S.linePick[id];
@@ -222,7 +222,7 @@ function vlist() {
         var photoIndex = lastPhoto(x.id);
         var thumbHTML =
           photoIndex >= 0
-            ? '<img class="order-photo" src="' +
+            ? '<img alt="รูปสินค้าจากการซื้อครั้งล่าสุด" class="order-photo" src="' +
               S.buys[photoIndex].ph +
               '" onclick="event.stopPropagation();lbShow(S.buys[' +
               photoIndex +

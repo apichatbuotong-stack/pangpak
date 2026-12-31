@@ -187,7 +187,7 @@ function biList() {
       .map(function (b, i) {
         var th =
           typeof b.ph === 'string' && b.ph.length > 100
-            ? '<img class="pthumb" src="' + b.ph + '" onclick="lbShow(S.buys[' + i + '].ph)">'
+            ? '<img alt="รูปใบซื้อสินค้า" class="pthumb" src="' + b.ph + '" onclick="lbShow(S.buys[' + i + '].ph)">'
             : '<div class="nophoto">📷</div>';
         return (
           '<div class="card"><div class="row nowrap">' +

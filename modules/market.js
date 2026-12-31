@@ -576,7 +576,7 @@
         it.c,
         it.p,
         it.clr,
-        order.q,
+        order.q, order.total, externalIngredient(it),
         mode[it.id] || 'weight',
         prepOf(it.id),
       ]),
@@ -654,7 +654,7 @@
 
           quantity.className = 'pp-item-qty';
 
-          quantity.textContent = fmt(order.q) + ' ' + it.u + (externalIngredient(it) ? ' · ร้านอื่น' : '');
+          quantity.textContent = inputQuantity(it,order.q) + ' ' + inputUnit(it) + (externalIngredient(it) ? ' · ร้านอื่น' : '');
 
           const controls = document.createElement('div');
 
@@ -806,7 +806,10 @@
       liner.append(grid);
     }
 
-    const total = items.reduce((sum, x) => sum + (externalIngredient(x.it) ? 0 : x.order.total), 0);
+    const total = items.reduce((sum,x)=>sum+x.order.total,0);
+    const outside = items.filter(x=>externalIngredient(x.it));
+    const otherTotal = outside.reduce((sum,x)=>sum+x.order.total,0);
+    const unknown = items.filter(x=>x.order.unknown).length;
 
     const saving = items.reduce((sum, x) => sum + Math.max(0, x.it.p - pz(x.it)) * x.order.q, 0);
 
@@ -814,13 +817,14 @@
     const mobileCount = $('ppMobileCartCount');
     const mobileTotal = $('ppMobileCartTotal');
     if (mobileCount) mobileCount.textContent = 'ตะกร้าของฉัน · ' + items.length + ' รายการ';
-    if (mobileTotal) mobileTotal.textContent = currency(total);
+    if (mobileTotal) mobileTotal.textContent = (outside.length ? '≈ ' : '') + currency(total);
 
     $('ppSaving').textContent =
       saving > 0 ? 'ประหยัด ' + currency(saving) : 'เลือกบริการเตรียมได้ในแต่ละรายการ';
 
-    if (items.some((x) => externalIngredient(x.it)))
-      $('ppSaving').textContent = 'ยอดรวมไม่รวมรายการซื้อร้านอื่น';
+    if (outside.length)
+      $('ppSaving').textContent = 'งบรวมโดยประมาณ · สั่งซื้อ ' + currency(total-otherTotal) + ' · ซื้อเอง ≈ ' + currency(otherTotal);
+    if (unknown) $('ppSaving').textContent += ' · ขาดราคา ' + unknown + ' รายการ';
     $('ppReview').disabled = !items.length;
 
     $('ppUndo').disabled = !history.length;
@@ -1330,21 +1334,21 @@
           qtyText(it, order.q) + (prep ? ' · ' + PREP[prep] : '');
         left.append(detail);
         const right = document.createElement('b');
-        right.textContent = externalIngredient(it) ? 'เช็กราคา' : currency(order.total);
+        right.textContent = order.unknown ? 'เช็กราคา' : (externalIngredient(it) ? '≈ ' : '') + currency(order.total);
         row.append(left, right);
         section.append(row);
-        if (!externalIngredient(it)) subtotal += order.total;
+        subtotal += order.total;
       }
-      if (store !== 'ร้านอื่น') {
+      {
         const sum = document.createElement('div');
         sum.className = 'pp-store-total';
-        sum.textContent = 'รวมร้านนี้ ' + currency(subtotal);
+        sum.textContent = (store==='ร้านอื่น' ? 'ซื้อเองโดยประมาณ ' : 'รวมร้านนี้ ') + currency(subtotal);
         section.append(sum);
       }
       total += subtotal;
       lines.append(section);
     }
-    $('ppReceiptTotal').previousElementSibling.textContent = groups['ร้านอื่น'] ? 'รวมเฉพาะรายการที่มีราคา' : 'ยอดรวม';
+    $('ppReceiptTotal').previousElementSibling.textContent = items.some(x=>x.order.unknown) ? 'รวมเฉพาะที่มีราคา' : groups['ร้านอื่น'] ? 'งบรวมโดยประมาณ' : 'ยอดรวม';
     $('ppReceiptTotal').textContent = currency(total);
     $('ppBuyer').value = $('orderBuyerName').value || '';
     receipt.showModal();

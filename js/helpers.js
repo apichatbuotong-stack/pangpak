@@ -39,11 +39,17 @@ function ingredientStockQty(p, it) {
 }
 function ingredientCost(p) {
   var it = itm(p[0]);
-  return it ? (Number(it.bp) > 0 ? Number(it.bp) : Number(it.p || 0)) * ingredientStockQty(p, it) : 0;
+  return unitCost(it) * ingredientStockQty(p, it);
 }
 function ingredientLabel(p) {
   var it = itm(p[0]);
+  if (it && ingredientUseUnit(p,it)==='ขวด' && volumeFactor(it)>1) return qtyText(it,ingredientStockQty(p,it));
   return it ? fmt(Number(p[1])) + ' ' + ingredientUseUnit(p, it) : fmt(Number(p[1]));
+}
+function completeRecipeCost(m) {
+  const lines = bomOf(m);
+  return lines.length>0 && lines.every(p=>ingredientCost(p)>0) &&
+    (m.unitReview||[]).every(p=>Number(p.estimatedUnitCost)>0);
 }
 function menuCost(m) {
   return (
@@ -112,7 +118,7 @@ function moneyBand(a, b, d) {
 }
 function marginOf(m) {
   var y = yieldMin(m);
-  return m.sp ? ((m.sp - menuCost(m) / y) / m.sp) * 100 : 0;
+  return m.sp && completeRecipeCost(m) ? ((m.sp - menuCost(m) / y) / m.sp) * 100 : 0;
 }
 function isProfit(m) {
   return hasClr(m) || hasDrop(m) || marginOf(m) >= 45;
@@ -140,7 +146,7 @@ function thumbOf(id) {
     return '<div class="nophoto">' + (it && it.ic ? it.ic : '📷') + '</div>';
   }
   return (
-    '<img class="pthumb" src="' +
+    '<img alt="รูปจากการซื้อครั้งล่าสุด" class="pthumb" src="' +
     S.buys[i].ph +
     '" onclick="event.stopPropagation();lbShow(S.buys[' +
     i +

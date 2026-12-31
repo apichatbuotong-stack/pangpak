@@ -627,3 +627,17 @@ body.pp-mode {
 #pickAllLineBtn[aria-pressed="true"] {background:#21683c;color:white}
 #pickAllLineBtn[aria-pressed="true"]::before {content:"✓ "}
 #pickAllLineBtn:disabled {opacity:.55}
+
+.account-dialog {
+  margin:auto;width:min(390px,92vw);max-height:90dvh;padding:24px;
+  border:0;border-radius:20px;color:var(--tx);background:white;
+  box-shadow:0 16px 54px #071f1940;overflow:auto;
+}
+.account-dialog::backdrop {background:#08261db3}
+.account-dialog h2 {color:#195635;font-size:1.32rem}
+.account-dialog label {display:block;margin:14px 0;font-weight:600}
+.account-dialog input {display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;padding:11px;border:1px solid #aacbb5;border-radius:10px}
+.account-dialog input:focus {outline:2px solid #28804a}
+#recBody .bigimg {height:clamp(98px,17vh,155px)}
+#recBody details {margin:10px 0}
+#recBody summary {cursor:pointer;color:#21683c;font-weight:700;padding:9px 0}

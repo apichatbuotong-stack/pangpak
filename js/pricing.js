@@ -4,7 +4,10 @@ function satang(value) {
   return Math.round((value + 1e-9) * 100) / 100;
 }
 function unitCost(item) {
-  return Number(item?.bp) || Number(item?.p) || 0;
+  if (!item) return 0;
+  const fallback = ingredientEstimates[item.id];
+  return Number(item.bp) || Number(item.p) || Number(item.estimate) ||
+    (fallback && fallback[0] === item.u ? fallback[1] : 0);
 }
 function quoteBuy(item, quantity, outside, cash = 0) {
   const rate = outside ? unitCost(item) : Number(pz(item));
@@ -25,7 +28,18 @@ function cartEntry(item, q, cash = 0) {
   const quote = quoteBuy(item, q, externalIngredient(item), cash);
   return quote.cash ? { q: quote.q, cash: quote.cash } : { q: quote.q };
 }
+// Store quantities in bottles. Convert only at the UI boundary.
+function volumeFactor(item) {
+  return item?.u === 'ขวด' ? ({d01:700,d03:1000,d11:600}[item.id] || 1) : 1;
+}
+function inputUnit(item) {
+  return volumeFactor(item)>1 ? 'มล.' : item.u;
+}
+function inputQuantity(item,q) {
+  return fmt(q * volumeFactor(item));
+}
 function qtyText(item, q) {
+  if (volumeFactor(item)>1) return inputQuantity(item,q) + ' มล.';
   if (item.u === 'กก.' && q < 1) return fmt(q * 1000) + ' กรัม';
   return fmt(q) + ' ' + item.u;
 }

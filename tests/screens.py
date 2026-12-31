@@ -59,6 +59,26 @@ with sync_playwright() as p:
                 page.evaluate('askNo()')
                 assert page.locator('#ppMobileCartBar' if w==390 else '.pp-right').is_visible()
                 page.set_viewport_size(dict(width=w,height=h))
+                assert page.locator('main').count()==1
+                assert page.locator('img:not([alt])').count()==0
+                page.evaluate('accountForm(false);void 0')
+                assert page.locator('.account-dialog').evaluate("el=>Math.abs(el.getBoundingClientRect().left*2+el.offsetWidth-innerWidth)<2")
+                page.locator('.account-dialog button[value=cancel]').click()
+                assert page.evaluate("""()=>{
+                    const m=M[0];
+                    const rate=unitCost({id:'ext_soup_012',p:0,u:'กก.'});
+                    const text=[];
+                    const ctx=document.getElementById('cv').getContext('2d');
+                    const original=ctx.fillText;
+                    ctx.fillText=t=>text.push(t);
+                    dishPricePreview[m.id]=87;
+                    document.getElementById('sFooter').value='ครัวทดสอบ';
+                    draw();
+                    ctx.fillText=original;
+                    delete dishPricePreview[m.id];
+                    return rate===80 && qtyText({id:'d01',u:'ขวด'},90/700)==='90 มล.' &&
+                      text.includes('฿87') && text.includes('ครัวทดสอบ');
+                }""")
             snapshots.append(screens)
             if file=='index.html':
                 page.evaluate("""()=>{
@@ -70,6 +90,8 @@ with sync_playwright() as p:
                     shopCatUI();shopList();scrollTo(0,500);
                 }""")
                 if w==390:
+                    page.wait_for_function("getComputedStyle(document.querySelector('#p5')).transform==='none'")
+                    page.evaluate('scrollTo(0,500)')
                     page.wait_for_function("Math.abs(document.querySelector('#shopFilters').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom)<1",timeout=4000)
                     for selector,count in [('#shopStore button',24),('#shopCat button',8)]:
                         page.evaluate('scrollTo(0,500)')
@@ -139,7 +161,7 @@ with sync_playwright() as p:
                 page.locator('#ppReview').evaluate('el=>el.click()')
                 shops=page.locator('#ppReceiptLines h3').all_text_contents()
                 assert len(shops)==2 and 'แผงผัก' in shops[0] and 'ร้านอื่น' in shops[1],shops
-                assert page.locator('#ppReceiptLines .pp-store-total').count()==1
+                assert page.locator('#ppReceiptLines .pp-store-total').count()==2
                 assert page.locator('#ppReceiptTotal').inner_text() in page.locator('#orderSummary').inner_text()
                 page.locator('#ppCloseReceipt').click()
                 toggle=page.locator('#pickAllLineBtn')

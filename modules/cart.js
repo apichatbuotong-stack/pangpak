@@ -71,9 +71,9 @@ function cartQuantityInput(it, order) {
   input.autocomplete = 'off';
   input.dataset.id = it.id;
   input.dataset.action = 'quantity';
-  input.setAttribute('aria-label', 'จำนวน ' + it.n + ' (' + it.u + ')');
-  input.title = 'จำนวน (' + it.u + ')';
-  input.value = fmt(order.q);
+  input.setAttribute('aria-label', 'จำนวน ' + it.n + ' (' + inputUnit(it) + ')');
+  input.title = 'จำนวน (' + inputUnit(it) + ')';
+  input.value = inputQuantity(it,order.q);
   input.defaultValue = input.value;
   input.onfocus = () => input.select();
   input.onkeydown = e => {
@@ -93,9 +93,10 @@ function cartQuantityInput(it, order) {
       return;
     }
     if (!S.cart[it.id] || qty === Number(input.defaultValue)) return;
-    wSet(it.id, qty);
+    const stockQty = qty / volumeFactor(it);
+    wSet(it.id, stockQty);
     const actual = cartQuote(it, S.cart[it.id]).q;
-    if (actual > qty) toast('ปรับตามยอดขั้นต่ำ ' + MIN_BAHT + ' บาท เป็น ' + qtyText(it, actual));
+    if (actual > stockQty + 1e-8) toast('ปรับตามยอดขั้นต่ำ ' + MIN_BAHT + ' บาท เป็น ' + qtyText(it, actual));
   };
   return input;
 }
@@ -115,7 +116,7 @@ function cartList() {
     return;
   }
   var groups = Object.create(null),
-    total = 0,
+    total = 0, outside = 0, unknown = 0,
     selectedCount = 0,
     sentCount = 0;
   ks.forEach(function (id) {
@@ -129,7 +130,9 @@ function cartList() {
       store = defaultBuyStore(it);
     if (picked) selectedCount++;
     if (sent) sentCount++;
-    if (!externalIngredient(it)) total += cost;
+    if (o.unknown) unknown++;
+    if (externalIngredient(it)) outside += cost;
+    else total += cost;
     if (!groups[store]) groups[store] = [];
     groups[store].push(
       '<div class="cartrow ' +
@@ -145,18 +148,13 @@ function cartList() {
         it.n +
         '</div>' +
         '<div class="mini">' +
-        fmt(o.q) +
-        ' ' +
-        it.u +
-        ' × ฿' +
-        (o.rate || 0) +
+        inputQuantity(it,o.q) + ' ' + inputUnit(it) +
+        (o.rate ? ' · ฿' + o.rate + '/' + it.u : '') +
         (pp ? ' · ' + PREP[pp] : '') +
-        ' = ฿' +
-        cost.toFixed(2) +
+        (o.unknown ? ' · รอตรวจราคา' : '') +
         '</div>' +
         '</div><div class="pz">' +
-        (externalIngredient(it) ? 'ประเมิน ฿' : '฿') +
-        cost.toFixed(2) +
+        (o.unknown ? '—' : (externalIngredient(it) ? 'ประเมิน ฿' : '฿') + cost.toFixed(2)) +
         '</div>' +
         '<div class="qty" data-item="' + dishEsc(id) + '"><button onclick="qc(\'' +
         id +
@@ -178,8 +176,10 @@ function cartList() {
     ' รายการ</div>' +
     '<div class="sub">เตรียมส่ง ' +
     sentCount +
-    (groups['ร้านอื่น'] ? ' รายการ · รวมเฉพาะที่มีราคา ฿' : ' รายการ · รวมตะกร้า ฿') +
-    total.toFixed(2) +
+    (groups['ร้านอื่น'] ? ' รายการ · งบรวมโดยประมาณ ฿' : ' รายการ · รวมตะกร้า ฿') +
+    (total+outside).toFixed(2) +
+    (groups['ร้านอื่น'] ? '<br>สั่งซื้อ ฿'+total.toFixed(2)+' · ซื้อเอง ≈ ฿'+outside.toFixed(2) : '') +
+    (unknown ? ' · ขาดราคา '+unknown+' รายการ' : '') +
     '</div></div>';
   var html = '';
   orderedStores(groups).forEach(function (store) {

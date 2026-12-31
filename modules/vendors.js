@@ -52,7 +52,7 @@ function vpRender() {
             for (var z = 0; z < (x.qt || 2); z++) st += '⭐';
             var th =
               typeof x.ph === 'string' && x.ph.length > 100
-                ? '<img class="pthumb" src="' + x.ph + '" onclick="lbShow(S.vps[' + x._i + '].ph)">'
+                ? '<img alt="ภาพราคาจากผู้ขาย" class="pthumb" src="' + x.ph + '" onclick="lbShow(S.vps[' + x._i + '].ph)">'
                 : '<div class="nophoto">📷</div>';
             return (
               '<div class="row nowrap" style="margin-top:7px">' +

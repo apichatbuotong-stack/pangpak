@@ -160,7 +160,7 @@ function rsOpen(id) {
     '"></div></div>' +
     '<div class="f"><label>ซื้อจากแผง</label><input id="rsS" placeholder="เช่น แผงเจ๊หมวย"></div>' +
     '<div class="f"><label>รูปหลักฐาน</label>' +
-    '<img id="rsImg" class="photo" style="display:none" onclick="lbShow(rsPhoto)">' +
+    '<img alt="รูปสินค้าที่เติมสต๊อก" id="rsImg" class="photo" style="display:none" onclick="lbShow(rsPhoto)">' +
     '<button class="btn b" id="rsCamBtn" onclick="camOpenRS()">📷 ถ่ายรูป</button></div>' +
     '<div class="card mini" id="rsCalc"></div>' +
     '<button class="btn" onclick="rsSave()">💾 บันทึก</button>' +
