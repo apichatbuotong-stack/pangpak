@@ -184,18 +184,21 @@
  <div class="mini">LINE Login ต้องตั้งค่า LINE Developers เพิ่มเติม ตอนนี้ระบบยังไม่สามารถยืนยันตัวตน LINE หรือทราบว่าใครเป็นผู้ส่งข้อความจริงได้</div>
  <button class="btn gh sm" onclick="saveBuyerProfile()">💾 บันทึกชื่อผู้สั่ง</button>
  </div>
- <div id="cartBox"></div>
- <div class="card"><div class="nm">📋 ประวัติรายการสั่งซื้อบนคลาวด์</div><div class="mini">สถานะ “เตรียมส่ง LINE” หมายถึงสร้างรายการแล้ว ไม่ได้ยืนยันว่า LINE ส่งสำเร็จ</div><div id="orderHistory"><div class="mini">เข้าสู่ระบบเพื่อดูประวัติ</div></div><button class="btn gh sm" onclick="refreshOrderHistory()">🔄 โหลดประวัติสั่งซื้อ</button></div>
-  <div class="card">
+  <div class="card" id="orderSelection">
     <div class="nm">เลือกรายการและร้านที่จะส่งซื้อ</div>
     <div class="mini">ติ๊กได้หลายรายการ และกำหนดร้านของแต่ละรายการ ระบบจะจัดกลุ่มรายการตามร้านให้อัตโนมัติ</div>
     <div class="line-tools">
-      <button class="btn gh sm" onclick="pickAllLine(true)">เลือกทั้งหมด</button>
-      <button class="btn gh sm" onclick="pickUnsentLine()">เฉพาะที่ยังไม่ส่ง</button>
-      <button class="btn gh sm" onclick="pickAllLine(false)">ไม่เลือกทั้งหมด</button>
+      <button class="btn gh sm" id="pickAllLineBtn" aria-pressed="false" onclick="pickAllLine()">เลือกทั้งหมด</button>
+      <button class="btn gh sm" onclick="pickUnsentLine()">เฉพาะยังไม่ส่ง</button>
       <button class="btn ghr sm" onclick="clearSentLine()">ล้างสถานะส่งแล้ว</button>
     </div>
   </div>
+  <div id="cartBox"></div>
+  <div class="order-actions">
+    <button class="btn o" onclick="toLine()">ส่งรายการที่ติ๊กเข้า LINE</button>
+    <button class="btn ghr" onclick="clearCart()">ล้างตะกร้า</button>
+  </div>
+ <div class="card"><div class="nm">📋 ประวัติรายการสั่งซื้อบนคลาวด์</div><div class="mini">สถานะ “เตรียมส่ง LINE” หมายถึงสร้างรายการแล้ว ไม่ได้ยืนยันว่า LINE ส่งสำเร็จ</div><div id="orderHistory"><div class="mini">เข้าสู่ระบบเพื่อดูประวัติ</div></div><button class="btn gh sm" onclick="refreshOrderHistory()">🔄 โหลดประวัติสั่งซื้อ</button></div>
   <datalist id="storeSuggestions">
     <option value="แผงผัก">
     <option value="แผงเจ๊หมวย">
@@ -205,9 +208,6 @@
     <option value="Makro">
     <option value="Big C">
   </datalist>
-  <div class="f2"><div><button class="btn b" onclick="budgetMode()">💵 สั่งตามงบ</button></div>
-    <div><button class="btn o" onclick="toLine()">💬 ส่งรายการที่ติ๊กเข้า LINE</button></div></div>
-  <button class="btn gh" onclick="clearCart()">🧹 ล้างตะกร้า</button>
   <h2 id="ppLegacyShelfTitle">📋 เลือกผักที่ร้านมีขาย</h2>
   <div id="vfilters"></div>
   <div id="vlist"></div>

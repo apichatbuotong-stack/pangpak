@@ -1306,7 +1306,7 @@
     if (!items.length) {
       announce('กรุณาติ๊กรายการที่จะส่งในรายการด้านล่างก่อน');
 
-      $('cartBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('orderSelection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       return;
     }

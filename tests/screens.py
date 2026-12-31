@@ -67,6 +67,26 @@ with sync_playwright() as p:
                 page.locator('#ppMobileCartBar').click(timeout=3000)
             if file=='index.html':
                 assert 'แผงผักตลาดศรีเมือง' not in page.locator('#cartBox').inner_text()
+                assert page.locator('#orderSelection + #cartBox + .order-actions button').count()==2
+                assert page.locator('#orderSelection .line-tools button').count()==3
+                assert page.locator('button[onclick="budgetMode()"]').count()==0
+                page.evaluate("""()=>{
+                    const [a,b]=S.V;
+                    qc(b.id,1);
+                    S.sentLine[a.id]=1;
+                    S.buyStore[b.id]='ร้านอื่น';
+                    cartList();
+                }""")
+                toggle=page.locator('#pickAllLineBtn')
+                for expected in [0,2]:
+                    toggle.evaluate('el=>el.click()')
+                    assert page.locator('#cartBox .ck:checked').count()==expected
+                    assert toggle.get_attribute('aria-pressed')==str(bool(expected)).lower()
+                page.locator('#orderSelection button').nth(1).evaluate('el=>el.click()')
+                assert page.evaluate('!lineIsPicked(S.V[0].id) && lineIsPicked(S.V[1].id)')
+                toggle.evaluate('el=>el.click()')
+                assert page.locator('#cartBox .ck:checked').count()==2
+                page.evaluate('()=>{delete S.sentLine[S.V[0].id];delCart(S.V[1].id)}')
                 quantity=page.locator('.pp-qty .cart-quantity').first
                 quantity.fill('1.25')
                 quantity.press('Enter')

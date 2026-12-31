@@ -605,3 +605,16 @@ body.pp-mode {
   font-weight:600;font-variant-numeric:tabular-nums;
 }
 #p3 .cart-quantity:focus {outline:2px solid #29834b}
+
+#orderSelection {scroll-margin-top:calc(var(--menu-header-height,0px) + 8px)}
+#orderSelection .line-tools, .order-actions {
+  display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.order-actions {grid-template-columns:1.7fr 1fr;margin:0 0 14px}
+#orderSelection .btn, .order-actions .btn {
+  min-width:0;margin:0;padding:6px 3px;line-height:1.35;min-height:44px;
+  white-space:normal;text-wrap:balance;font-size:clamp(12px,3.3vw,14px);
+}
+#pickAllLineBtn[aria-pressed="true"] {background:#21683c;color:white}
+#pickAllLineBtn[aria-pressed="true"]::before {content:"✓ "}
+#pickAllLineBtn:disabled {opacity:.55}

@@ -10,13 +10,16 @@ function setBuyStore(id, store) {
   S.buyStore[id] = String(store || '').trim();
   save();
 }
-function pickAllLine(checked) {
-  Object.keys(S.cart).forEach(function (id) {
+function pickAllLine() {
+  const ids = Object.keys(S.cart);
+  if (!ids.length) return;
+  const checked = !ids.every(lineIsPicked);
+  ids.forEach(function (id) {
     S.linePick[id] = checked ? 1 : 0;
   });
   save();
   cartList();
-  toast(checked ? 'เลือกรายการทั้งหมดทั้งหมดแล้ว' : 'ยกเลิกการเลือกทั้งหมดแล้ว');
+  toast(checked ? 'เลือกรายการทั้งหมดแล้ว' : 'ยกเลิกการเลือกทั้งหมดแล้ว');
 }
 function pickUnsentLine() {
   Object.keys(S.cart).forEach(function (id) {
@@ -95,6 +98,9 @@ function cartList() {
   var box = document.getElementById('cartBox');
   if (!box) return;
   var ks = Object.keys(S.cart);
+  const selectAll = document.getElementById('pickAllLineBtn');
+  selectAll.disabled = !ks.length;
+  selectAll.setAttribute('aria-pressed', String(ks.length > 0 && ks.every(lineIsPicked)));
   if (!ks.length) {
     box.innerHTML =
       '<div class="card" style="text-align:center;padding:16px;color:var(--mut);font-size:.85rem">' +
@@ -234,44 +240,5 @@ function clearCart() {
     badge();
     save();
     toast('🧹 ล้างแล้ว');
-  });
-}
-function budgetMode() {
-  askVal('💵 สั่งตามงบ', 'ระบุงบประมาณ (บาท)', '500', function (inp) {
-    var b = parseFloat(inp);
-    if (!b || b <= 0) return;
-    var pool = S.V.filter(function (x) {
-      return x.ok === 1 && x.core;
-    }).sort(function (a, c) {
-      return pz(a) - pz(c);
-    });
-    S.cart = {};
-    S.linePick = {};
-    S.buyStore = {};
-    S.sentLine = {};
-    var left = b;
-    pool.forEach(function (x) {
-      var st = x.u === 'กก.' ? 1 : 2,
-        c = quoteBuy(x, st, false).total;
-      if (left >= c && Object.keys(S.cart).length < 10) {
-        S.cart[x.id] = cartEntry(x, st);
-        S.linePick[x.id] = 1;
-        left -= c;
-      }
-    });
-    vlist();
-    cartList();
-    badge();
-    save();
-    say(
-      '💵 จัดชุดผักในงบ ฿' + b,
-      'ใช้ไป ฿' +
-        (b - left).toFixed(0) +
-        '\nเหลือ ฿' +
-        left.toFixed(0) +
-        '\nได้ ' +
-        Object.keys(S.cart).length +
-        ' รายการ',
-    );
   });
 }
