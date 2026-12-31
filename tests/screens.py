@@ -120,6 +120,21 @@ with sync_playwright() as p:
                 assert page.locator('#mlist .card').count()==3
                 page.locator('#dishReset').click()
                 page.evaluate("dishApplyRows(samplePicks)")
+                if w==390:
+                    page.evaluate("window.scrollTo(0,document.querySelector('#dishTypeStart').getBoundingClientRect().top+scrollY+850)")
+                    page.wait_for_function("Math.abs(document.querySelector('#dishTypes').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom)<1")
+                    page.locator('#mcat button').filter(has_text='ผัด').click()
+                    assert page.locator('#mlist .card').count()==3
+                    assert page.evaluate("""() => {
+                      const bar=document.querySelector('#dishTypes').getBoundingClientRect();
+                      const top=document.querySelector('#mlist .card').getBoundingClientRect().top;
+                      return top>=bar.bottom-1 && top<innerHeight-140;
+                    }""")
+                    page.locator('#mcat button').filter(has_text='ทั้งหมด').click()
+                    page.evaluate("window.scrollTo(0,0)")
+                    assert page.evaluate("document.querySelector('#dishTypes').getBoundingClientRect().top>document.querySelector('header').getBoundingClientRect().bottom+100")
+                else:
+                    assert page.evaluate("getComputedStyle(document.querySelector('#dishTypes')).position!=='sticky'")
                 assert page.locator('#menuPicks h2').inner_text()=='วันนี้จะแกงอะไรดี'
                 assert page.evaluate('''() => {
                   const [a,b]=Array.from(document.querySelectorAll('#menuPicks .pick-choice'),el=>el.getBoundingClientRect());

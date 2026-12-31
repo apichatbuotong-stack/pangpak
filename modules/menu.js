@@ -22,12 +22,30 @@ function dishStrip(id, options, active, choose) {
   strip.scrollLeft = left;
   if (focused) strip.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
+const menuHeader = document.querySelector('body > header');
+const typeStart = document.getElementById('dishTypeStart');
+function syncMenuHeader() {
+  document.getElementById('p1').style.setProperty('--menu-header-height', menuHeader.getBoundingClientRect().height+'px');
+}
+syncMenuHeader();
+if (typeof ResizeObserver === 'function') new ResizeObserver(syncMenuHeader).observe(menuHeader);
+else window.addEventListener('resize',syncMenuHeader);
+
+function chooseDishType(key) {
+  const pinned = matchMedia('(max-width:600px)').matches &&
+    typeStart.getBoundingClientRect().top <= menuHeader.getBoundingClientRect().bottom + 1;
+  mf = key;
+  mcat();
+  mlist();
+  // A new category can change the height of the recommendations above the list.
+  if (pinned) typeStart.scrollIntoView({block:'start',behavior:'instant'});
+}
 function mcat() {
   const seen = new Set(M.map(m=>m.c).filter(Boolean));
   if (!seen.has(mf)) mf='all';
   const types = [...new Set([...Object.keys(MIC), ...seen])].filter(c=>seen.has(c));
   dishStrip('mcat', [['all','🍽️','ทั้งหมด'], ...types.map(c=>[c,MIC[c] || '🍴',c])], mf,
-    key=>{mf=key; mcat(); mlist();});
+    chooseDishType);
   dishStrip('mflt',menuFilters,hf==='all'?prf:hf,
     key=>key==='เมนูสุขภาพ'||key==='เมนูเด็ก'?setHF(key):setPRF(key));
   document.getElementById('dishReset').disabled = mf==='all' && prf==='all' && hf==='all';
