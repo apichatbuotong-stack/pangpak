@@ -36,6 +36,27 @@ with sync_playwright() as p:
               return screens;
             }""")
             snapshots.append(screens)
+            if file=='index.html':
+                page.evaluate("""()=>{
+                    go(5);
+                    SHOP=Array.from({length:48},(_,i)=>({
+                        title:'น้ำปลา '+i,price:45,category:'sauce',featured:i%3===0,
+                        store:i%2?'bigc':'makro',url:'https://example.com/'
+                    }));
+                    shopCatUI();shopList();scrollTo(0,500);
+                }""")
+                if w==390:
+                    page.wait_for_function("Math.abs(document.querySelector('#shopFilters').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom)<1",timeout=4000)
+                    for selector,count in [('#shopStore button',24),('#shopCat button',8)]:
+                        page.evaluate('scrollTo(0,500)')
+                        page.locator(selector).nth(1).click()
+                        assert page.locator('#shopList article').count()==count
+                        assert page.evaluate("Math.abs(document.querySelector('#shopFilterStart').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom)<1")
+                    page.evaluate('scrollTo(0,0)')
+                    assert page.evaluate("document.querySelector('#shopFilters').getBoundingClientRect().top>document.querySelector('header').getBoundingClientRect().bottom+10")
+                else:
+                    assert page.locator('#shopFilters').evaluate("el=>getComputedStyle(el).position!='sticky'")
+                page.reload()
             page.evaluate('go(2)')
             page.locator('#p2 input[onchange^="tick("]').first.check()
             assert page.evaluate('S.done.length===1')

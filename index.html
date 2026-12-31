@@ -260,8 +260,11 @@
   <div class="shop-head"><h2>ร้านค้า</h2><span id="shopCount" aria-live="polite"></span>
     <input type="search" id="shopSearch" placeholder="ค้นหาสินค้า" aria-label="ค้นหาสินค้า" oninput="shopList()">
   </div>
-  <div id="shopStore" role="group" aria-label="เลือกร้านค้า"></div>
-  <div id="shopCat" role="group" aria-label="ประเภทสินค้า"></div>
+  <div id="shopFilterStart"></div>
+  <div id="shopFilters">
+    <div id="shopStore" role="group" aria-label="เลือกร้านค้า"></div>
+    <div id="shopCat" role="group" aria-label="ประเภทสินค้า"></div>
+  </div>
   <div id="shopList"></div>
   <p class="mini" id="partnerDisclosure" hidden>โฆษณา · แผงผักอาจได้รับค่าคอมมิชชันจากการซื้อผ่านลิงก์ โปรดตรวจราคาและเงื่อนไขที่ร้านปลายทาง</p>
   <dialog id="shopDetail" aria-labelledby="shopDetailTitle">

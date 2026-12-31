@@ -52,9 +52,13 @@ function shopCatUI() {
     stores.append(button);
   }
   function select(button) {
+    const start = document.getElementById('shopFilterStart');
+    const pinned = matchMedia('(max-width:600px)').matches &&
+      start.getBoundingClientRect().top <= menuHeader.getBoundingClientRect().bottom + 1;
     for(const b of button.parentElement.children) b.setAttribute('aria-pressed',String(b===button));
     button.scrollIntoView({block:'nearest',inline:'nearest'});
     shopList();
+    if (pinned) start.scrollIntoView({block:'start',behavior:'instant'});
   }
 }
 function partnerNode(tag, cls, label) {

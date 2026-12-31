@@ -101,3 +101,15 @@ body:has(#p5.on) #ppMobileCartBar {display:none!important}
   #p5 .shop-store {padding:6px 8px}
   #p5 .shop-cat {flex-basis:74px}
 }
+
+@media (max-width:600px) {
+  body:has(#p5.on) {overflow-x:visible}
+  #shopFilterStart {scroll-margin-top:var(--menu-header-height,0px)}
+  #shopFilters {
+    position:sticky;top:var(--menu-header-height,0px);z-index:40;background:white;
+  }
+  #shopStore,#shopCat {padding-block:7px;scrollbar-width:none}
+  #p5 .shop-cat {gap:3px;flex-basis:72px}
+  .shop-icon {width:44px;height:44px}
+  .shop-icon img {width:34px;height:34px}
+}
