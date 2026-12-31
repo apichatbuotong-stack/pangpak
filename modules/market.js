@@ -104,7 +104,7 @@
 
            role="button" aria-label="ตะกร้า: วางสินค้าที่หยิบไว้">
 
-        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><div style="display:flex;gap:5px;align-items:center"><button class="pp-cancel-held" id="ppCancelHeld" type="button" disabled>ยกเลิกที่หยิบ</button><button class="pp-cancel-held" id="ppMobileCartClose" type="button" aria-label="ย่อตะกร้า" style="display:none">ย่อ ✕</button></div></div>
+        <div class="pp-basket-title" id="ppDragHandle"><span>ตะกร้าความสด · ลากย้ายได้</span><div style="display:flex;gap:5px;align-items:center"><button class="pp-cancel-held" id="ppCancelHeld" type="button" disabled>ยกเลิกที่หยิบ</button><button class="pp-cancel-held" id="ppMobileCartClose" type="button" aria-label="ย่อตะกร้า">ย่อ ✕</button></div></div>
 
         <div class="pp-liner" id="ppLiner"></div>
 
@@ -177,9 +177,6 @@
     market.querySelector('.pp-right').classList.remove('pp-mobile-open');
     mobileCartBar.hidden = false;
   });
-  if (matchMedia('(max-width:600px)').matches) {
-    $('ppMobileCartClose').style.display = 'inline-flex';
-  }
 
   const ghost = document.createElement('div');
 
@@ -970,12 +967,6 @@
       panel.classList.remove('pp-mobile-open');
       if ($('ppMobileCartBar')) $('ppMobileCartBar').hidden = false;
     }
-    if (!panel.dataset.positioned) {
-      panel.style.left = 'auto';
-      panel.style.top = 'auto';
-      panel.style.right = '12px';
-      panel.style.bottom = 'calc(78px + env(safe-area-inset-bottom))';
-    }
   }
 
   function selectProduct(id, x, y, type) {
@@ -1386,13 +1377,18 @@
     const panel = panelHandle.closest('.pp-right');
     const maxLeft = Math.max(8, document.documentElement.clientWidth - panel.offsetWidth - 8);
     const maxTop = Math.max(8, document.documentElement.clientHeight - panel.offsetHeight - 8);
-    const left = Math.max(8, Math.min(maxLeft, panelDrag.left + e.clientX - panelDrag.x));
+    const minLeft = Math.min(maxLeft, market.getBoundingClientRect().right + 8);
+    const left = Math.max(minLeft, Math.min(maxLeft, panelDrag.left + e.clientX - panelDrag.x));
     const top = Math.max(8, Math.min(maxTop, panelDrag.top + e.clientY - panelDrag.y));
     panel.style.left = left + 'px';
     panel.style.top = top + 'px';
     panel.style.right = 'auto';
     panel.style.bottom = 'auto';
-    panel.dataset.positioned = '1';
+  });
+  window.addEventListener('resize', () => {
+    panelDrag = null;
+    const panel = panelHandle.closest('.pp-right');
+    for (const edge of ['left','top','right','bottom']) panel.style.removeProperty(edge);
   });
   window.addEventListener('pointerup', (e) => {
     if (panelDrag && panelDrag.id === e.pointerId) panelDrag = null;

@@ -35,6 +35,30 @@ with sync_playwright() as p:
               }
               return screens;
             }""")
+            if file=='index.html':
+                if w==390:
+                    page.evaluate('go(1);recOpen(M[0].id)')
+                    assert page.locator('#recbox.on').is_visible()
+                    assert not page.locator('#ppMobileCartBar').is_visible()
+                    page.evaluate('recClose()')
+                    assert page.locator('#ppMobileCartBar').is_visible()
+                else:
+                    page.set_viewport_size(dict(width=1280,height=712))
+                page.evaluate('go(3)')
+                page.wait_for_function("document.body.classList.contains('pp-mode') && getComputedStyle(document.querySelector('#p3')).transform==='none'")
+                if w!=390:
+                    assert page.evaluate("""()=>{
+                        const cart=document.querySelector('.pp-right').getBoundingClientRect();
+                        return cart.left>=document.querySelector('#ppMarket').getBoundingClientRect().right &&
+                               cart.right<=innerWidth && cart.bottom<=document.querySelector('nav').getBoundingClientRect().top;
+                    }""")
+                page.locator('#ppHelp').click()
+                assert page.locator('#askbox.on').is_visible()
+                assert not page.locator('.pp-right').is_visible()
+                assert not page.locator('#ppMobileCartBar').is_visible()
+                page.evaluate('askNo()')
+                assert page.locator('#ppMobileCartBar' if w==390 else '.pp-right').is_visible()
+                page.set_viewport_size(dict(width=w,height=h))
             snapshots.append(screens)
             if file=='index.html':
                 page.evaluate("""()=>{

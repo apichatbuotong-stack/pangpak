@@ -45,7 +45,6 @@
   #ppMarket .pp-right.pp-popup-open.pp-mobile-open {
     display: block;
     position: fixed;
-    z-index: 145;
     left: 8px;
     right: 8px;
     bottom: calc(76px + env(safe-area-inset-bottom));
@@ -67,7 +66,7 @@
   #ppMobileCartBar {
     display: flex;
     position: fixed;
-    z-index: 144;
+    z-index: 70;
     left: 10px;
     right: 10px;
     bottom: calc(68px + env(safe-area-inset-bottom));
@@ -139,8 +138,28 @@
     font-weight: 700;
   }
 }
+/* Keep the cart above navigation (60) and below drawers (90). */
+body:has(.drawer.on) :is(#ppMobileCartBar, #ppMarket .pp-right) {
+  visibility: hidden;
+}
 @media (min-width: 601px) {
-  #ppMobileCartBar {
+  body.pp-mode, body.pp-mode nav {
+    max-width: 1020px;
+  }
+  #p3 {
+    --cart-width: min(42vw, 460px);
+    margin-right: calc(var(--cart-width) + 16px);
+  }
+  #ppMarket .pp-right.pp-popup-open {
+    width: var(--cart-width);
+    right: max(10px, calc(50% - 500px));
+    max-height: min(620px, 100dvh - var(--menu-header-height, 90px) - 90px);
+  }
+  #ppMobileCartClose, #ppMobileCartBar {
     display: none !important;
   }
+}
+@media (min-width: 601px) and (max-width: 799px) {
+  .pp-basket-items {grid-template-columns: minmax(0,1fr)}
+  #ppMarket .pp-tools {flex-wrap:wrap}
 }
