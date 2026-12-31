@@ -49,6 +49,11 @@ function externalIngredient(it) {
 function storeLabel(store) {
   return store === 'แผงผักตลาดศรีเมือง' ? 'แผงผัก' : store;
 }
+function orderedStores(groups) {
+  const shop = 'แผงผักตลาดศรีเมือง';
+  const stores = Object.keys(groups);
+  return stores.includes(shop) ? [shop, ...stores.filter(store => store !== shop)] : stores;
+}
 function defaultBuyStore(it) {
   if (externalIngredient(it)) return 'ร้านอื่น';
   if (S.buyStore[it.id] === 'แผงผัก') return 'แผงผักตลาดศรีเมือง';
@@ -101,13 +106,15 @@ function cartList() {
   const selectAll = document.getElementById('pickAllLineBtn');
   selectAll.disabled = !ks.length;
   selectAll.setAttribute('aria-pressed', String(ks.length > 0 && ks.every(lineIsPicked)));
+  const summary = document.getElementById('orderSummary');
   if (!ks.length) {
+    summary.replaceChildren();
     box.innerHTML =
       '<div class="card" style="text-align:center;padding:16px;color:var(--mut);font-size:.85rem">' +
       '🛒 ตะกร้ายังว่าง<br><span class="mini">เลือกจากสไลด์ด้านบน หรือหน้าแผนซื้อ</span></div>';
     return;
   }
-  var groups = {},
+  var groups = Object.create(null),
     total = 0,
     selectedCount = 0,
     sentCount = 0;
@@ -122,7 +129,7 @@ function cartList() {
       store = defaultBuyStore(it);
     if (picked) selectedCount++;
     if (sent) sentCount++;
-    total += cost;
+    if (!externalIngredient(it)) total += cost;
     if (!groups[store]) groups[store] = [];
     groups[store].push(
       '<div class="cartrow ' +
@@ -147,7 +154,8 @@ function cartList() {
         ' = ฿' +
         cost.toFixed(2) +
         '</div>' +
-        '</div><div class="pz">฿' +
+        '</div><div class="pz">' +
+        (externalIngredient(it) ? 'ประเมิน ฿' : '฿') +
         cost.toFixed(2) +
         '</div>' +
         '<div class="qty" data-item="' + dishEsc(id) + '"><button onclick="qc(\'' +
@@ -161,7 +169,7 @@ function cartList() {
         '\')">✕</button></div></div>',
     );
   });
-  var html =
+  summary.innerHTML =
     '<div class="bar b"><div style="font-size:.78rem;opacity:.85">รายการสำหรับส่งซื้อหลายร้าน</div>' +
     '<div class="big">' +
     selectedCount +
@@ -170,10 +178,11 @@ function cartList() {
     ' รายการ</div>' +
     '<div class="sub">เตรียมส่ง ' +
     sentCount +
-    ' รายการ · รวมตะกร้า ฿' +
+    (groups['ร้านอื่น'] ? ' รายการ · รวมเฉพาะที่มีราคา ฿' : ' รายการ · รวมตะกร้า ฿') +
     total.toFixed(2) +
     '</div></div>';
-  Object.keys(groups).forEach(function (store) {
+  var html = '';
+  orderedStores(groups).forEach(function (store) {
     html +=
       '<div class="card"><div class="row nowrap" style="margin-bottom:5px"><b>🏪 ' +
       dishEsc(storeLabel(store)) +

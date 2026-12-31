@@ -21,7 +21,7 @@ async function toLine() {
   }
   if (ids.some((id) => !itm(id) || (!externalIngredient(itm(id)) && !(pz(itm(id)) > 0))))
     return toast('กรุณาตรวจสอบราคาและสินค้าก่อนส่ง');
-  var groups = {},
+  var groups = Object.create(null),
     grandTotal = 0,
     items = [];
   ids.forEach(function (id) {
@@ -88,7 +88,7 @@ async function toLine() {
       '\nผู้สั่ง: ' +
       buyer +
       '\n';
-    Object.keys(groups).forEach(function (store) {
+    orderedStores(groups).forEach(function (store) {
       var group = groups[store];
       message += '\nร้าน: ' + storeLabel(store) + '\n';
       group.rows.forEach(function (row, index) {

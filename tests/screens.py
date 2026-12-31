@@ -64,19 +64,39 @@ with sync_playwright() as p:
                 assert page.evaluate("id=>S.cart[id].cash===5",offer_id)
                 page.evaluate("id=>delCart(id)",offer_id)
             if w==390:
+                if file=='index.html':
+                    page.evaluate("""()=>{
+                        S.V.slice(1,12).forEach(it=>qc(it.id,1));
+                        document.querySelector('#orderSelection').scrollIntoView();
+                        scrollBy(0,300);
+                    }""")
+                    page.wait_for_function("Math.abs(document.querySelector('#orderSelection').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom)<1",timeout=4000)
+                    assert page.locator('#orderSelection #orderSummary .bar').is_visible()
+                    page.evaluate("scrollBy(0,-450)")
+                    page.wait_for_function("document.querySelector('#orderSelection').getBoundingClientRect().top>document.querySelector('header').getBoundingClientRect().bottom+5",timeout=4000)
+                    page.evaluate("S.V.slice(1,12).forEach(it=>delCart(it.id))")
                 page.locator('#ppMobileCartBar').click(timeout=3000)
             if file=='index.html':
                 assert 'แผงผักตลาดศรีเมือง' not in page.locator('#cartBox').inner_text()
-                assert page.locator('#orderSelection + #cartBox + .order-actions button').count()==2
+                assert page.locator('#orderList + .order-actions button').count()==2
                 assert page.locator('#orderSelection .line-tools button').count()==3
                 assert page.locator('button[onclick="budgetMode()"]').count()==0
                 page.evaluate("""()=>{
                     const [a,b]=S.V;
                     qc(b.id,1);
                     S.sentLine[a.id]=1;
-                    S.buyStore[b.id]='ร้านอื่น';
+                    S.buyStore[a.id]='ร้านอื่น';
+                    S.buyStore[b.id]='แผงผัก';
                     cartList();
                 }""")
+                assert page.locator('.order-actions + #buyerOrderPanel').count()==1
+                assert 'แผงผัก' in page.locator('#cartBox .card').first.inner_text()
+                page.locator('#ppReview').evaluate('el=>el.click()')
+                shops=page.locator('#ppReceiptLines h3').all_text_contents()
+                assert len(shops)==2 and 'แผงผัก' in shops[0] and 'ร้านอื่น' in shops[1],shops
+                assert page.locator('#ppReceiptLines .pp-store-total').count()==1
+                assert page.locator('#ppReceiptTotal').inner_text() in page.locator('#orderSummary').inner_text()
+                page.locator('#ppCloseReceipt').click()
                 toggle=page.locator('#pickAllLineBtn')
                 for expected in [0,2]:
                     toggle.evaluate('el=>el.click()')
@@ -86,7 +106,7 @@ with sync_playwright() as p:
                 assert page.evaluate('!lineIsPicked(S.V[0].id) && lineIsPicked(S.V[1].id)')
                 toggle.evaluate('el=>el.click()')
                 assert page.locator('#cartBox .ck:checked').count()==2
-                page.evaluate('()=>{delete S.sentLine[S.V[0].id];delCart(S.V[1].id)}')
+                page.evaluate('()=>{delete S.buyStore[S.V[0].id];delete S.sentLine[S.V[0].id];delCart(S.V[1].id)}')
                 quantity=page.locator('.pp-qty .cart-quantity').first
                 quantity.fill('1.25')
                 quantity.press('Enter')

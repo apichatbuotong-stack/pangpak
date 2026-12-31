@@ -178,26 +178,31 @@
 
 <!-- 3 สั่งผัก -->
 <section id="p3" class="page">
+  <div class="card">
+    <div class="nm">เลือกรายการและร้านที่จะส่งซื้อ</div>
+    <div class="mini">ติ๊กได้หลายรายการ และกำหนดร้านของแต่ละรายการ ระบบจะจัดกลุ่มรายการตามร้านให้อัตโนมัติ</div>
+  </div>
+  <div id="orderList">
+    <div id="orderSelection">
+      <div class="line-tools">
+        <button class="btn gh sm" id="pickAllLineBtn" aria-pressed="false" onclick="pickAllLine()">เลือกทั้งหมด</button>
+        <button class="btn gh sm" onclick="pickUnsentLine()">เฉพาะยังไม่ส่ง</button>
+        <button class="btn ghr sm" onclick="clearSentLine()">ล้างสถานะส่งแล้ว</button>
+      </div>
+      <div id="orderSummary"></div>
+    </div>
+    <div id="cartBox"></div>
+  </div>
+  <div class="order-actions">
+    <button class="btn o" onclick="toLine()">ส่งรายการที่ติ๊กเข้า LINE</button>
+    <button class="btn ghr" onclick="clearCart()">ล้างตะกร้า</button>
+  </div>
   <div class="card" id="buyerOrderPanel"><div class="nm">👤 ข้อมูลผู้สั่งซื้อ</div>
  <div class="mini" id="buyerAuthStatus">ระบุชื่อแล้วสั่งซื้อได้เลย ไม่ต้องเข้าสู่ระบบ</div>
  <div class="f"><label>ชื่อผู้สั่ง (แสดงในข้อความ LINE)</label><input id="orderBuyerName" placeholder="ชื่อผู้สั่งซื้อ" autocomplete="name"></div>
  <div class="mini">LINE Login ต้องตั้งค่า LINE Developers เพิ่มเติม ตอนนี้ระบบยังไม่สามารถยืนยันตัวตน LINE หรือทราบว่าใครเป็นผู้ส่งข้อความจริงได้</div>
  <button class="btn gh sm" onclick="saveBuyerProfile()">💾 บันทึกชื่อผู้สั่ง</button>
  </div>
-  <div class="card" id="orderSelection">
-    <div class="nm">เลือกรายการและร้านที่จะส่งซื้อ</div>
-    <div class="mini">ติ๊กได้หลายรายการ และกำหนดร้านของแต่ละรายการ ระบบจะจัดกลุ่มรายการตามร้านให้อัตโนมัติ</div>
-    <div class="line-tools">
-      <button class="btn gh sm" id="pickAllLineBtn" aria-pressed="false" onclick="pickAllLine()">เลือกทั้งหมด</button>
-      <button class="btn gh sm" onclick="pickUnsentLine()">เฉพาะยังไม่ส่ง</button>
-      <button class="btn ghr sm" onclick="clearSentLine()">ล้างสถานะส่งแล้ว</button>
-    </div>
-  </div>
-  <div id="cartBox"></div>
-  <div class="order-actions">
-    <button class="btn o" onclick="toLine()">ส่งรายการที่ติ๊กเข้า LINE</button>
-    <button class="btn ghr" onclick="clearCart()">ล้างตะกร้า</button>
-  </div>
  <div class="card"><div class="nm">📋 ประวัติรายการสั่งซื้อบนคลาวด์</div><div class="mini">สถานะ “เตรียมส่ง LINE” หมายถึงสร้างรายการแล้ว ไม่ได้ยืนยันว่า LINE ส่งสำเร็จ</div><div id="orderHistory"><div class="mini">เข้าสู่ระบบเพื่อดูประวัติ</div></div><button class="btn gh sm" onclick="refreshOrderHistory()">🔄 โหลดประวัติสั่งซื้อ</button></div>
   <datalist id="storeSuggestions">
     <option value="แผงผัก">

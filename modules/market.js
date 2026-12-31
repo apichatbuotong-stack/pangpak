@@ -39,8 +39,7 @@
   let history = [],
     restoring = false,
     frame = 0,
-    noticeTimer,
-    printTimer;
+    noticeTimer;
 
   let previousFocus = null;
 
@@ -242,9 +241,9 @@
 
   <div class="pp-paper">
 
-    <h2 id="ppReceiptTitle">แผงผัก</h2>
+    <h2 id="ppReceiptTitle">สรุปตะกร้า</h2>
 
-    <div class="pp-paper-sub">ความสดเต็มตะกร้า · สรุปรายการที่เลือกส่ง</div>
+    <div class="pp-paper-sub">เฉพาะรายการที่เลือกส่ง แยกตามร้าน</div>
 
     <div id="ppReceiptLines"></div>
 
@@ -1313,58 +1312,52 @@
 
     previousFocus = document.activeElement;
 
-    clearInterval(printTimer);
 
-    $('ppReceiptLines').replaceChildren();
-
-    $('ppReceiptTotal').textContent = currency(
-      items.reduce((sum, x) => sum + (externalIngredient(x.it) ? 0 : x.order.total), 0),
-    );
-
-    $('ppBuyer').value = $('orderBuyerName').value || '';
-
-    receipt.showModal();
-
-    let index = 0;
-
-    const print = () => {
-      if (!receipt.open || index >= items.length) {
-        clearInterval(printTimer);
-
-        return;
+    const lines = $('ppReceiptLines');
+    lines.replaceChildren();
+    const groups = Object.create(null);
+    let total = 0;
+    for (const item of items) {
+      const store = defaultBuyStore(item.it);
+      (groups[store] ??= []).push(item);
+    }
+    for (const store of orderedStores(groups)) {
+      const group = groups[store];
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.textContent = '🏪 ' + storeLabel(store) + ' · ' + group.length + ' รายการ';
+      section.append(heading);
+      let subtotal = 0;
+      for (const { it, order } of group) {
+        const row = document.createElement('div');
+        row.className = 'pp-receipt-line';
+        const left = document.createElement('div');
+        left.textContent = it.n;
+        const detail = document.createElement('small');
+        const prep = prepOf(it.id);
+        detail.textContent =
+          qtyText(it, order.q) + (prep ? ' · ' + PREP[prep] : '');
+        left.append(detail);
+        const right = document.createElement('b');
+        right.textContent = externalIngredient(it) ? 'เช็กราคา' : currency(order.total);
+        row.append(left, right);
+        section.append(row);
+        if (!externalIngredient(it)) subtotal += order.total;
       }
-
-      const { it, order } = items[index++];
-
-      const row = document.createElement('div');
-
-      row.className = 'pp-receipt-line';
-
-      const left = document.createElement('div');
-
-      left.textContent = it.n;
-
-      const detail = document.createElement('small');
-
-      const prep = prepOf(it.id);
-
-      detail.textContent =
-        qtyText(it, order.q) + ' · ' + storeLabel(defaultBuyStore(it)) + (prep ? ' · ' + PREP[prep] : '');
-
-      left.append(detail);
-
-      const right = document.createElement('b');
-
-      right.textContent = externalIngredient(it) ? 'เช็กราคา' : currency(order.total);
-
-      row.append(left, right);
-
-      $('ppReceiptLines').append(row);
-    };
-
-    print();
-
-    printTimer = setInterval(print, 110);
+      if (store !== 'ร้านอื่น') {
+        const sum = document.createElement('div');
+        sum.className = 'pp-store-total';
+        sum.textContent = 'รวมร้านนี้ ' + currency(subtotal);
+        section.append(sum);
+      }
+      total += subtotal;
+      lines.append(section);
+    }
+    $('ppReceiptTotal').previousElementSibling.textContent = groups['ร้านอื่น'] ? 'รวมเฉพาะรายการที่มีราคา' : 'ยอดรวม';
+    $('ppReceiptTotal').textContent = currency(total);
+    $('ppBuyer').value = $('orderBuyerName').value || '';
+    receipt.showModal();
+    receipt.scrollTop = 0;
   }
 
   $('ppReview').onclick = review;
@@ -1411,7 +1404,6 @@
   $('ppCloseReceipt').onclick = () => receipt.close();
 
   receipt.addEventListener('close', () => {
-    clearInterval(printTimer);
 
     previousFocus?.focus({ preventScroll: true });
   });

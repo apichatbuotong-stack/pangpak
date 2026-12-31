@@ -385,6 +385,7 @@ body.pp-mode {
   display: none;
 }
 #ppReceipt {
+  margin:auto;
   padding: 0;
   border: 0;
   background: transparent;
@@ -606,7 +607,15 @@ body.pp-mode {
 }
 #p3 .cart-quantity:focus {outline:2px solid #29834b}
 
-#orderSelection {scroll-margin-top:calc(var(--menu-header-height,0px) + 8px)}
+#orderSelection {scroll-margin-top:var(--menu-header-height,0px);padding:6px 0 8px;background:var(--bg)}
+#orderSelection .line-tools {margin:0}
+#orderSummary .bar {margin:6px 0 0;padding:9px 12px}
+#ppReceiptLines h3 {background:#eaf5eb;color:#195635;border-radius:8px;padding:7px 9px;font-size:.88rem;margin:12px 0 3px}
+#ppReceiptLines .pp-store-total {text-align:right;font-weight:700;font-size:.83rem;padding-top:5px}
+#ppReceiptLines .pp-receipt-line b {white-space:nowrap}
+@media (max-width:600px) {
+  #orderSelection {position:sticky;top:var(--menu-header-height,0px);z-index:39}
+}
 #orderSelection .line-tools, .order-actions {
   display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));
 }
