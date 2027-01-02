@@ -1,5 +1,14 @@
 # บันทึกการอัปเดตแผงผัก
 
+## ยังไม่เผยแพร่ — เอกสารโครงการ 2 มกราคม 2570 (2027-01-02)
+
+อ้างอิงสาขา `refactor/v1` ที่ [e8507ae](https://github.com/apichatbuotong-stack/pangpak/commit/e8507ae3813d7f5ce83aac5ef07daabfad4d1880)
+
+- เพิ่ม [แนวทางทำงาน](AGENTS.md) ระบุบทบาท การตรวจข้อขัดแย้ง การดูแลข้อมูลจริง เงื่อนไขก่อนขึ้น Production และการย้อนกลับ
+- เพิ่ม [ภาพรวมโครงการ](PROJECT.md) เชื่อมกับ [คู่มือเดิม](docs/PROJECT.md) พร้อมระบุจุดเริ่มอ่านโค้ดและข้อควรระวังเมื่อทดสอบ
+- เพิ่ม [แผนงาน](ROADMAP.md) และ [บันทึกการตัดสินใจ](DECISIONS.md) แยกงานที่มีหลักฐานแล้วจากข้อเสนอรอเจ้าของยืนยัน
+- รอบนี้เปลี่ยนเฉพาะเอกสาร ไม่มีการแก้โค้ดแอป ฐานข้อมูล หรือ Deploy
+
 ## 31 ธันวาคม 2569 (2026-12-31) — แผงผัก v1
 
 เผยแพร่บน [เว็บไซต์หลัก](https://pangpak.vercel.app/) จากสาขา `refactor/v1` ที่ [40ffb8f](https://github.com/apichatbuotong-stack/pangpak/commit/40ffb8fb84faafa38db59102c6c7e0175c1ddd64) · [ดูการเปลี่ยนแปลงจาก Production รอบก่อน](https://github.com/apichatbuotong-stack/pangpak/compare/2267ec7765d326bb5e177952aae1c1a5e8a28ca8...40ffb8fb84faafa38db59102c6c7e0175c1ddd64)
